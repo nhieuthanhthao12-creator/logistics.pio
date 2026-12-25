@@ -418,6 +418,8 @@ body.dangnhap nav,body.dangnhap main>h1{display:none}body.dangnhap #st{position:
 .hang2 .sapdi{flex:1 1 320px;min-width:0;flex-wrap:nowrap;overflow-x:auto;margin:0;white-space:nowrap}
 .hang2 .sapdi>*{flex:none}.hang2 .nhanh{margin:0;gap:8px}
 @media(max-width:700px){#view .thanhloc select{flex:1 1 140px;max-width:none}}
+/* các nước thẳng cột sau nhãn Xuất / Nhập */
+#view .xnk{display:flex;align-items:flex-start;gap:6px}#view .xnk>span{flex:0 0 40px;text-align:center;margin:1px 0 0;padding:0}#view .xnk>div{flex:1;min-width:0}
 </style></head><body><main>
 <h1><span class="logo">HT</span><span>HT Sale<small>Logistics CRM</small></span></h1>
 <nav id="nav"></nav>
@@ -620,7 +622,7 @@ function trangKhach(v){
  };
  const oXNK=r=>{const l=[...(r.lo||[])].sort((a,b)=>(b.etd||b.eta||'').localeCompare(a.etd||a.eta||''))[0];
   const phan=String(r.tuyen||'').normalize('NFC').split(/(?=(?:Nhập|Xuất)(?![\p{L}]))/iu).map(x=>x.replace(/^[\s,;/+&|-]+|[\s,;/+&|-]+$/g,'')).filter(Boolean);
-  const nhan=x=>{const m=x.match(/^(Nhập|Xuất)(?![\p{L}])[\s:]*([\s\S]*)$/iu);if(!m)return el('div',{className:'nhieu',textContent:x});const n=m[1].toLowerCase()==='nhập';return el('div',{className:'xnk nhieu'},el('span',{className:n?'nhapk':'xuatk',textContent:n?'Nhập':'Xuất'}),m[2])};
+  const nhan=x=>{const m=x.match(/^(Nhập|Xuất)(?![\p{L}])[\s:]*([\s\S]*)$/iu);if(!m)return el('div',{className:'nhieu',textContent:x});const n=m[1].toLowerCase()==='nhập';return el('div',{className:'xnk nhieu'},el('span',{className:n?'nhapk':'xuatk',textContent:n?'Nhập':'Xuất'}),el('div',{textContent:m[2].trim()}))};
   return el('td',{},...(phan.length?phan.map(nhan):['—']),...(l?[el('small',{className:'logan',textContent:'🚢 '+[day(l.etd||l.eta).slice(0,5),l.tuyen,l.loai,l.sl].filter(Boolean).join(' · ')})]:[]))};
  const dong=(r,stt)=>{
   const g=ganNhat(r),mo=XEM===r.id,p=(t,c='')=>el('div',{textContent:t,className:c}),td=(t,c='')=>el('td',{textContent:t,className:c});
