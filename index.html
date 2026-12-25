@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
 <title>Sổ tay khách và báo giá</title>
 <meta name="claude:search" content="Trang cá nhân bằng tiếng Việt để lưu khách hàng, tự nhập giá cước FCL, LCL, hàng không và soạn báo giá. Gồm các thẻ: Hôm nay, Khách, Hỏi giá, Bảng giá, Báo giá, Jobs.">
 <style>
@@ -96,8 +97,9 @@ main:has(.noibo){padding-right:364px}
 <nav id="nav"></nav>
 <p id="st">Đang tải dữ liệu…</p>
 <div id="view"></div>
-<p><button id="xuat">Sao chép toàn bộ dữ liệu</button></p>
+
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const F={
 kh:[['ten','Tên công ty'],['lh','Người liên hệ'],['sdt','SĐT / Zalo'],['tuyen','Tuyến hàng'],['tt','Tình trạng',['Mới','Đã báo giá','Đang theo','Đã chốt','Tạm ngưng']],['hen','Ngày liên hệ lại','date'],['note','Ghi chú']],
@@ -284,20 +286,31 @@ function quote(v){
  }
  calc();
 }
-$('xuat').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(items));$('xuat').textContent='Đã chép '+items.length+' mục'}catch(e){$('xuat').textContent='Không chép được'}};
 draw();
-(async()=>{
- const fail=()=>$('st').textContent='Không tải được dữ liệu. Hãy đăng nhập Claude và mở lại trang.';
- try{
-  const db=await window.claude.use('db'),user=await window.claude.use('user');
-  if(!db||!user)return fail();
-  const c=db.collection('data/users/'+await user.id());
-  c.onSnapshot(s=>{
-   const first=!col;col=c;
-   items=s.docs.map(d=>({...d.data(),id:d.id}));
-   $('st').textContent='';
-   if(first||(tab!=='bg'&&!document.activeElement.matches('input,select,textarea')&&!editing&&![...document.querySelectorAll('#view input[type=text]')].some(i=>i.value)))draw();
-  },fail);
- }catch(e){fail()}
-})();
+const sb=window.supabase&&window.supabase.createClient('https://descgmcmzijqprmwioju.supabase.co','sb_publishable_a1ydhegRSEuvgHZbYjv_fA_eeDP_6Ig');
+const LOI='Không tải được dữ liệu. Kiểm tra mạng rồi tải lại trang.';
+async function load(){
+ const {data,error}=await sb.from('items').select('id,data').limit(1000);
+ if(error){$('st').textContent=LOI;return}
+ items=data.map(r=>({...r.data,id:r.id}));$('st').textContent=items.length>=1000?'Đã đầy 1000 mục, cần nâng cấp web.':'';
+}
+const luu=async rows=>{const {error}=await sb.from('items').upsert(rows,{onConflict:'user_id,id'});if(error)throw error;await load()};
+const store={doc:id=>({set:o=>luu([{id,data:o}]),delete:async()=>{const {error}=await sb.from('items').delete().eq('id',id);if(error)throw error;await load();draw()}})};
+async function vao(){col=store;await load();draw();extra()}
+function extra(){
+ if($('them'))return;
+ const t=el('textarea',{rows:3,placeholder:'Dán dữ liệu đã chép từ web cũ'});
+ const nhap=el('button',{textContent:'Nhập dữ liệu cũ',onclick:async()=>{try{const d=JSON.parse(t.value);await luu(d.map(({id,...o})=>({id,data:o})));t.value='';draw();$('st').textContent='Đã nhập '+d.length+' mục.'}catch(e){$('st').textContent='Chưa nhập được. Kiểm tra đã dán đủ chưa.'}}});
+ document.querySelector('main').append(el('details',{id:'them',className:'card'},el('summary',{textContent:'Dữ liệu cũ và đăng xuất'}),t,el('div',{className:'row'},nhap,el('button',{textContent:'Đăng xuất',onclick:async()=>{await sb.auth.signOut();location.reload()}}))));
+}
+function login(){
+ $('st').textContent='';
+ const e=el('input',{type:'email',autocomplete:'username'}),m=el('input',{type:'password',autocomplete:'current-password'});
+ const go=async()=>{$('st').textContent='Đang đăng nhập…';const {error}=await sb.auth.signInWithPassword({email:e.value.trim(),password:m.value});if(error){$('st').textContent='Sai email hoặc mật khẩu, hoặc mất mạng.';return}await vao()};
+ m.onkeydown=k=>{if(k.key==='Enter')go()};
+ $('view').replaceChildren(el('div',{className:'card'},el('label',{},'Email',e),el('label',{},'Mật khẩu',m),el('div',{className:'row'},el('button',{className:'pri',textContent:'Đăng nhập',onclick:go}))));
+}
+if(!sb)$('st').textContent=LOI;
+else sb.auth.getSession().then(({data})=>data.session?vao():login());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&col)load().then(()=>{if(tab==='hn')draw()})});
 </script></body></html>
