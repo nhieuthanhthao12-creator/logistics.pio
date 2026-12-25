@@ -92,6 +92,19 @@ main:has(.noibo){padding-right:364px}
 #pdf .ps{border:1px dashed #8b95a7;padding:0 14px 8px;margin-top:16px}
 #pdf .ps h4{border:0;margin:0;padding:12px 0 8px}
 #pdf .ps th{background:none;padding:4px 0}
+@media screen{
+:root:root:root{--acc:#ff7a1a}
+html:root:root[data-mau=sang]{--bg:#f3f6fb;--card:#fff;--fg:#172033;--mute:#5b6478;--line:#d9e0ec;color-scheme:light}
+html:root:root[data-mau=hong]{--bg:#fff5f8;--card:#fff;--fg:#3b2233;--mute:#7d6273;--line:#f3d3e0;color-scheme:light}
+.mau{flex:1 0 100%;display:grid;gap:6px;font-size:13px;color:var(--mute);margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.mau input{height:38px;padding:4px}
+nav button{border-color:transparent}
+.dn{max-width:380px;width:100%;margin:40px auto;justify-self:center}
+.dn .pri{width:100%}
+#view[data-tab=hn]{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;align-content:start}
+#view[data-tab=hn] .card{margin:0;border-top:4px solid var(--acc)}
+#view[data-tab=hn] strong{display:block;font-size:40px;color:var(--acc);margin:8px 0}
+}
 </style></head><body><main>
 <h1>Sổ tay khách và báo giá</h1>
 <nav id="nav"></nav>
@@ -107,6 +120,18 @@ gia:[['loai','Loại',['FCL','LCL','Hàng không']],['tuyen','Tuyến (cảng đ
 iq:[['khach','Khách hỏi giá'],['tuyen','Tuyến'],['hang','Hàng hóa, khối lượng'],['tt','Tình trạng',['Chờ giá','Đã báo','Chờ khách','Chốt','Rớt']],['hen','Ngày theo lại','date'],['note','Ghi chú']],
 job:[['khach','Khách'],['tuyen','Tuyến'],['bk','Số booking / vận đơn'],['etd','ETD (ngày đi dự kiến)','date'],['eta','ETA (ngày đến dự kiến)','date'],['tt','Tình trạng',['Đã booking','Đang làm chứng từ','Đang đi','Đã đến','Hoàn tất']],['note','Ghi chú']]};
 const TAB={hn:'Hôm nay',kh:'Khách',iq:'Hỏi giá',gia:'Bảng giá',bg:'Báo giá',job:'Jobs'};
+const MAU=(()=>{
+ const luu=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},doc_=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+ const R=document.documentElement,s=document.createElement('select'),c=document.createElement('input'),box=document.createElement('div');
+ [['toi','Tối'],['sang','Sáng'],['hong','Pastel']].forEach(([v,t])=>s.add(new Option(t,v)));c.type='color';
+ const nhan=h=>{const n=parseInt(h.slice(1),16),l=.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255);R.style.setProperty('--acc',h,'important');R.style.setProperty('--on',l>140?'#111':'#fff','important');c.value=h};
+ const nen=v=>{R.dataset.mau=v;s.value=v};
+ const macDinh={toi:'#ff7a1a',sang:'#1d5fd6',hong:'#d6457f'};
+ nen(macDinh[doc_('nen')]?doc_('nen'):'toi');nhan(doc_('nhan')||macDinh[s.value]);
+ s.onchange=()=>{nen(s.value);nhan(macDinh[s.value]);luu('nen',s.value);luu('nhan',c.value)};
+ c.oninput=()=>{nhan(c.value);luu('nhan',c.value)};
+ box.className='mau';box.append('Giao diện',s,'Màu nhấn',c);return box;
+})();
 let tab='hn',items=[],col=null,editing=null;
 const $=id=>document.getElementById(id);
 const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
@@ -122,9 +147,9 @@ function field([k,l,t],v){
 }
 async function run(fn){try{await fn();$('st').textContent='';return true}catch(e){$('st').textContent='Chưa lưu được, hãy thử lại.';return false}}
 function draw(){
- $('nav').replaceChildren(...Object.keys(TAB).map(k=>el('button',{textContent:TAB[k],className:k===tab?'on':'',onclick:()=>{tab=k;editing=null;draw()}})));
- const v=$('view');v.replaceChildren();
- if(!col)return;
+ $('nav').replaceChildren(...Object.keys(TAB).map(k=>el('button',{textContent:({hn:'🏠',kh:'👥',iq:'💬',gia:'🏷️',bg:'🧾',job:'📦'})[k]+'  '+TAB[k],className:k===tab?'on':'',onclick:()=>{tab=k;editing=null;draw()}})));
+ const v=$('view');v.replaceChildren();v.dataset.tab=tab;$('nav').append(MAU);
+ if(!col){window.dangNhap&&window.dangNhap();return}
  if(tab==='bg')return quote(v);
  if(tab==='hn')return home(v);
  const k=tab,old=items.find(i=>i.id===editing)||{};
@@ -152,7 +177,7 @@ function draw(){
 }
 function home(v){
  const t=today(),in3=new Date(Date.now()+3*864e5).toLocaleDateString('en-CA'),in7=new Date(Date.now()+7*864e5).toLocaleDateString('en-CA'),soon=d=>d&&d>=t&&d<=in3;
- const block=(title,a,f)=>v.append(el('div',{className:'card'},el('b',{textContent:title+' ('+a.length+')'}),el('small',{textContent:a.map(f).join('\n')||'Không có'})));
+ const block=(title,a,f)=>v.append(el('div',{className:'card'},el('b',{textContent:title}),el('strong',{textContent:a.length}),el('small',{textContent:a.map(f).join('\n')||'Không có'})));
  block('Khách cần gọi',list('kh').filter(x=>x.hen&&x.hen<=t),x=>x.ten+' · '+(x.sdt||''));
  block('Yêu cầu hỏi giá cần theo',list('iq').filter(x=>x.hen&&x.hen<=t&&!['Chốt','Rớt'].includes(x.tt)),x=>x.khach+' · '+x.tuyen+' · '+x.tt);
  block('Lô đi hoặc đến trong 3 ngày',list('job').filter(x=>x.tt!=='Hoàn tất'&&(soon(x.etd)||soon(x.eta))),x=>x.khach+' · '+x.tuyen+' · '+(soon(x.etd)?'ETD '+day(x.etd):'ETA '+day(x.eta)));
@@ -308,9 +333,9 @@ function login(){
  const e=el('input',{type:'email',autocomplete:'username'}),m=el('input',{type:'password',autocomplete:'current-password'});
  const go=async()=>{$('st').textContent='Đang đăng nhập…';const {error}=await sb.auth.signInWithPassword({email:e.value.trim(),password:m.value});if(error){$('st').textContent='Sai email hoặc mật khẩu, hoặc mất mạng.';return}await vao()};
  m.onkeydown=k=>{if(k.key==='Enter')go()};
- $('view').replaceChildren(el('div',{className:'card'},el('label',{},'Email',e),el('label',{},'Mật khẩu',m),el('div',{className:'row'},el('button',{className:'pri',textContent:'Đăng nhập',onclick:go}))));
+ $('view').replaceChildren(el('div',{className:'card dn'},el('b',{textContent:'Đăng nhập'}),el('label',{},'Email',e),el('label',{},'Mật khẩu',m),el('div',{className:'row'},el('button',{className:'pri',textContent:'Đăng nhập',onclick:go}))));
 }
 if(!sb)$('st').textContent=LOI;
-else sb.auth.getSession().then(({data})=>data.session?vao():login());
+else sb.auth.getSession().then(({data})=>data.session?vao():(window.dangNhap=login)());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&col)load().then(()=>{if(tab==='hn')draw()})});
 </script></body></html>
