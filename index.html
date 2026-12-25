@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>HT Sale - Logistics CRM</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <meta name="claude:search" content="Trang cá nhân bằng tiếng Việt để lưu khách hàng, tự nhập giá cước FCL, LCL, hàng không và soạn báo giá. Gồm các thẻ: Hôm nay, Khách, Hỏi giá, Bảng giá, Báo giá, Jobs.">
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--fg:#172033;--mute:#667;--line:#d8dce3;--acc:#0b6e6e;--on:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
@@ -107,7 +107,7 @@ nav button{border-color:transparent}
 #view[data-tab=hn] strong{display:block;font-size:40px;color:var(--acc);margin:8px 0}
 }
 @media screen{
-body,button,input,select,textarea{font-family:Inter,system-ui,sans-serif;font-size:14px}
+body,button,input,select,textarea{font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:14px;letter-spacing:-.01em}
 h1{display:flex;gap:10px;align-items:center;font-size:17px;color:var(--fg);border:0;margin:0;padding:0 0 12px}
 h1 small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
 .logo{background:var(--acc);color:var(--on);border-radius:8px;padding:8px}
@@ -146,6 +146,7 @@ nav{align-self:stretch;height:auto}
 @media screen and (min-width:1100px){
 #view[data-tab=hn]{grid-template-columns:repeat(4,minmax(0,1fr))}
 #view[data-tab=hn] .rong2{grid-column:span 2}
+ #view[data-tab=hn] .card:nth-child(6){grid-column:span 2}
 }
 .the{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;align-items:start}
 .the .card{margin:0}.kh.mo{grid-column:1/-1;order:-1}.kh>b{display:block;font-size:15px}.kh>div{margin-top:8px}.nhieu{white-space:pre-line}.tem{font-weight:600}.dong2{border-left:3px solid var(--acc);padding:2px 0 2px 10px}
@@ -181,6 +182,74 @@ nav{align-self:stretch;height:auto}
 @keyframes du{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
 @media(prefers-reduced-motion:reduce){:root[data-noel="1"] #view>.card::after{animation:none}}
 @media print{#view>.card::after{display:none}}
+
+/* HT Sale visual refresh: typography, spacing and responsive dashboard */
+@media screen{
+ :root{--bg:#171d30;--card:#222b43;--fg:#f2f5fc;--mute:#aab5cc;--line:#394663;--acc:#ff7a1a;--on:#241306}
+ body{font-family:"Be Vietnam Pro",system-ui,sans-serif;background:radial-gradient(ellipse at 85% 0%,#26385c 0,transparent 38%),var(--bg);font-size:14px;line-height:1.55}
+ h1{font-weight:700;letter-spacing:-.035em}
+ #view::before{font-size:22px;letter-spacing:-.035em;font-weight:700;margin-bottom:18px}
+ nav{background:rgba(26,34,54,.96);backdrop-filter:blur(14px)}
+ nav button{min-height:42px;border-radius:11px;padding:10px 12px;color:#d8e0f1;font-weight:600;transition:background .18s,border-color .18s,transform .18s}
+ nav button:hover{background:color-mix(in srgb,var(--acc) 13%,var(--card));transform:translateX(2px)}
+ nav button.on{box-shadow:0 5px 18px #ff7a1a30}
+ .card{background:linear-gradient(145deg,color-mix(in srgb,var(--card) 96%,#fff 4%),var(--card));border:1px solid color-mix(in srgb,var(--line) 88%,#8da8d6 12%);border-radius:16px;box-shadow:0 8px 24px #050a1830;padding:18px;}
+ .card b,.card strong{letter-spacing:-.025em}
+ button{transition:filter .15s,transform .15s,border-color .15s}
+ button:active{transform:translateY(1px)}
+ button.pri,nav button.on{background:linear-gradient(135deg,#ff8a24,#f26512);border-color:#ff8a24;color:#fff}
+ input,select,textarea{border:1px solid #465371;background:#19233a;color:var(--fg);border-radius:10px;padding:11px 12px;min-height:42px}
+ input::placeholder,textarea::placeholder{color:#8491aa}
+ input:focus,select:focus,textarea:focus{border-color:#ff963f;box-shadow:0 0 0 3px #ff7a1a20;outline:0}
+ label{font-size:12px;font-weight:600;letter-spacing:.005em;color:#b7c2d8;gap:6px}
+ label input,label select,label textarea{margin-top:6px}
+ h3{font-size:16px;font-weight:700;letter-spacing:-.025em}
+ .chao{border:1px solid #3d527b!important;background:linear-gradient(110deg,#263e67,#252e49 62%,#302d43)!important;min-height:128px;align-items:center}
+ .chao b{font-size:21px;letter-spacing:-.04em}
+ .dongho strong{color:#ff8a24;font-variant-numeric:tabular-nums}
+ .nhanh button{min-height:40px}
+ #view[data-tab=hn]{gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view[data-tab=hn] .card{min-width:0;border-top:3px solid var(--acc);}
+ #view[data-tab=hn] .card strong{font-size:34px;line-height:1.15;color:#ff8a24;font-weight:800}
+ #view[data-tab=hn] .rong2{grid-column:span 1}
+ #view[data-tab=hn] .card:nth-child(6){grid-column:span 2}
+ .thanh{grid-template-columns:minmax(105px,150px) minmax(40px,1fr) 26px;gap:12px;font-size:13px}
+ .thanh progress{height:9px;border-radius:99px;overflow:hidden}
+ .thanh progress::-webkit-progress-bar{background:#3b4763;border-radius:99px}
+ .thanh progress::-webkit-progress-value{background:linear-gradient(90deg,#ff9a3c,#ff6d16);border-radius:99px}
+ .bang{border-radius:15px;border-color:#3b4968;box-shadow:0 8px 24px #050a1825}
+ .bang th{background:#202a42;position:sticky;top:0;z-index:1}
+ .bang td,.bang th{padding:12px 10px;line-height:1.5}
+ .bang tr.kh:hover,.bang tr.mo{background:#ff7a1a14}
+ .item{border-left:3px solid var(--acc)}
+ .row{align-items:center;flex-wrap:wrap}
+ #st{color:#ffb36f;font-size:13px}
+ #pdf{background:#fff;color:#172033;border-radius:12px}
+}
+@media screen and (min-width:800px){
+ main{padding:24px 30px 32px 258px}
+ h1{width:232px;height:76px;padding:16px 18px}
+ nav{width:232px;top:76px;padding:12px 10px;gap:5px}
+ nav button{padding:11px 13px}
+ #view[data-tab=hn]{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+ #view[data-tab=hn] .chao{grid-column:1/-1}
+ #view[data-tab=hn] .rong2{grid-column:span 2}
+ #view[data-tab=hn] .card:nth-child(6){grid-column:span 2}
+ #view[data-tab=hn] .card{min-height:116px}
+}
+@media screen and (min-width:1300px){main{padding-right:36px}#view[data-tab=hn]{gap:18px}#view[data-tab=hn] .chao{min-height:145px}}
+@media screen and (max-width:799px){
+ main{padding:16px}
+ h1{position:static!important;width:auto!important;height:auto!important;background:transparent!important;margin-bottom:14px!important}
+ nav{position:static!important;width:auto!important;display:flex;flex-direction:row!important;overflow-x:auto;padding:8px!important;border:1px solid var(--line);border-radius:14px;margin-bottom:16px}
+ nav button{flex:0 0 auto!important;white-space:nowrap}
+ nav button:last-child{margin-top:0}
+ #view[data-tab=hn]{grid-template-columns:1fr}
+ #view[data-tab=hn] .rong2{grid-column:1/-1}
+ .chao{align-items:flex-start!important}
+ .dongho{text-align:left}
+}
+
 </style></head><body><main>
 <h1><span class="logo">HT</span><span>HT Sale<small>Logistics CRM</small></span></h1>
 <nav id="nav"></nav>
@@ -195,10 +264,11 @@ const F={
 kh:[['ten','Tên công ty'],['lh','Người liên hệ','area'],['sdt','SĐT / Zalo'],['tuyen','Thị trường / tuyến'],['tt','Tình trạng',['Mới','Đã báo giá','Đang theo','Đã chốt','Tạm ngưng']],['hen','Ngày liên hệ lại','date'],['note','Lô đã book / thông tin cập nhật','area'],['mst','MST (mã số thuế)'],['dc','Địa chỉ'],['hang','Hàng hóa'],['nhom','Nhóm khách',['Tiềm năng','Đang hợp tác','Khác']]],
 gia:[['loai','Loại',['FCL','LCL','Hàng không']],['tuyen','Tuyến (cảng đi - cảng đến)'],['hang','Hãng tàu / hãng bay'],['dv','Đơn vị (cont 20, cont 40, CBM, kg)'],['gia','Giá mua (USD / đơn vị)','number'],['han','Hiệu lực đến','date']],
 iq:[['khach','Khách hỏi giá'],['tuyen','Tuyến'],['hang','Hàng hóa, khối lượng'],['tt','Tình trạng',['Chờ giá','Đã báo','Chờ khách','Chốt','Rớt']],['hen','Ngày theo lại','date'],['note','Ghi chú']],
-job:[['khach','Khách'],['tuyen','Tuyến'],['bk','Số booking / vận đơn'],['etd','ETD (ngày đi dự kiến)','date'],['eta','ETA (ngày đến dự kiến)','date'],['tt','Tình trạng',['Đã booking','Đang làm chứng từ','Đang đi','Đã đến','Hoàn tất']],['note','Ghi chú']]};
-const TAB={hn:'Hôm nay',kh:'Khách',iq:'Hỏi giá',gia:'Bảng giá',bg:'Báo giá',job:'Jobs',cd:'Cài đặt'};
+job:[['khach','Khách'],['tuyen','Tuyến'],['bk','Số booking / vận đơn'],['etd','ETD (ngày đi dự kiến)','date'],['eta','ETA (ngày đến dự kiến)','date'],['tt','Tình trạng',['Đã booking','Đang làm chứng từ','Đang đi','Đã đến','Hoàn tất']],['note','Ghi chú']],
+op:[['khach','Khách hàng / công ty'],['nhucau','Nhu cầu vận chuyển','area'],['tuyen','Tuyến dự kiến'],['sanluong','Sản lượng dự kiến (cont / CBM / kg)'],['giatri','Doanh thu dự kiến (USD)','number'],['tt','Giai đoạn',['Mới phát hiện','Đang khai thác','Đang báo giá','Đàm phán','Thắng (Won)','Thua (Lost)']],['hen','Ngày follow tiếp theo','date'],['doithu','Đối thủ / giá tham khảo'],['note','Ghi chú']]};
+const TAB={hn:'Hôm nay',kh:'Khách',op:'Cơ hội',iq:'Hỏi giá',gia:'Bảng giá',bg:'Báo giá',job:'Jobs',cd:'Cài đặt'};
 let TEN='';
-const ICO={hn:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',kh:'M4 21V4h10v17M14 9h6v12M2 21h20M7 8h4M7 12h4M7 16h4',iq:'M4 4h16v13H9l-5 4z',gia:'M4 4h16v16H4zM4 10h16M10 10v10',bg:'M6 3h9l4 4v14H6zM9 11h7M9 15h7',job:'M3 8h18v12H3zM8 8V4h8v4',cd:'M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6'};
+const ICO={op:'M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',hn:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',kh:'M4 21V4h10v17M14 9h6v12M2 21h20M7 8h4M7 12h4M7 16h4',iq:'M4 4h16v13H9l-5 4z',gia:'M4 4h16v16H4zM4 10h16M10 10v10',bg:'M6 3h9l4 4v14H6zM9 11h7M9 15h7',job:'M3 8h18v12H3zM8 8V4h8v4',cd:'M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6'};
 const ico=k=>`<svg viewBox="0 0 24 24"><path d="${ICO[k]}"/></svg>`;
 const MAU=(()=>{
  const luu=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},doc_=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -239,7 +309,7 @@ function field([k,l,t],v){
 }
 async function run(fn){try{await fn();$('st').textContent='';return true}catch(e){$('st').textContent='Chưa lưu được, hãy thử lại.';return false}}
 function draw(){
- $('nav').replaceChildren(...Object.keys(TAB).map(k=>el('button',{textContent:({hn:'🏠',kh:'👥',iq:'💬',gia:'🏷️',bg:'🧾',job:'📦',cd:'⚙️'})[k]+'  '+TAB[k],className:k===tab?'on':'',onclick:()=>{tab=k;editing=null;draw()}})));
+ $('nav').replaceChildren(...Object.keys(TAB).map(k=>el('button',{textContent:({hn:'🏠',kh:'👥',op:'🎯',iq:'💬',gia:'🏷️',bg:'🧾',job:'📦',cd:'⚙️'})[k]+'  '+TAB[k],className:k===tab?'on':'',onclick:()=>{tab=k;editing=null;draw()}})));
  const v=$('view');v.replaceChildren();v.dataset.tab=tab;v.dataset.title=TAB[tab];
  if(!col){window.dangNhap&&window.dangNhap();return}
  if(tab==='cd')return caidat(v);
@@ -261,9 +331,9 @@ function draw(){
  const rows=list(k).sort((a,b)=>(a.hen||a.han||'9').localeCompare(b.hen||b.han||'9'));
  if(!rows.length)v.append(el('p',{textContent:'Chưa có dữ liệu.'}));
  rows.forEach(r=>{
-  const due=k==='kh'?(r.hen&&r.hen<=today()?' · ĐẾN HẸN':''):(r.han&&r.han<today()?' · HẾT HẠN':'');
+  const due=k==='kh'||k==='op'?(r.hen&&r.hen<=today()?' · ĐẾN HẸN':''):(r.han&&r.han<today()?' · HẾT HẠN':'');
   const head=k==='kh'?r.ten:k==='gia'?r.loai+' · '+r.tuyen:r.khach+' · '+r.tuyen;
-  const sub=k==='kh'?[r.lh,r.sdt,r.tuyen,r.tt,r.hen&&'Hẹn '+day(r.hen),r.note]:k==='gia'?[r.hang,r.gia+' USD/'+r.dv,r.han&&'Đến '+day(r.han)]:k==='iq'?[r.hang,r.tt,r.hen&&'Theo lại '+day(r.hen),r.note]:[r.bk,r.etd&&'ETD '+day(r.etd),r.eta&&'ETA '+day(r.eta),r.tt,r.note];
+  const sub=k==='kh'?[r.lh,r.sdt,r.tuyen,r.tt,r.hen&&'Hẹn '+day(r.hen),r.note]:k==='gia'?[r.hang,r.gia+' USD/'+r.dv,r.han&&'Đến '+day(r.han)]:k==='iq'?[r.hang,r.tt,r.hen&&'Theo lại '+day(r.hen),r.note]:k==='op'?[r.nhucau,r.sanluong,r.giatri&&r.giatri+' USD dự kiến',r.tt,r.hen&&'Follow '+day(r.hen),r.doithu]:[r.bk,r.etd&&'ETD '+day(r.etd),r.eta&&'ETA '+day(r.eta),r.tt,r.note];
   const del=el('button',{textContent:'Xóa',onclick:()=>{if(del.textContent==='Xóa'){del.textContent='Bấm lần nữa để xóa';return}run(()=>col.doc(r.id).delete())}});
   v.append(el('div',{className:'card item'},el('b',{textContent:head+due}),el('small',{textContent:sub.filter(Boolean).join(' · ')}),
    el('div',{className:'row'},el('button',{textContent:'Sửa',onclick:()=>{editing=r.id;draw();scrollTo(0,0)}}),del)));
@@ -369,9 +439,11 @@ function home(v){
  block('💬 Hỏi giá cần theo',list('iq').filter(x=>x.hen&&x.hen<=t&&!['Chốt','Rớt'].includes(x.tt)),x=>x.khach+' · '+x.tuyen+' · '+x.tt);
  block('🚢 Lô đi/đến trong 3 ngày',list('job').filter(x=>x.tt!=='Hoàn tất'&&(soon(x.etd)||soon(x.eta))),x=>x.khach+' · '+x.tuyen+' · '+(soon(x.etd)?'ETD '+day(x.etd):'ETA '+day(x.eta)));
  block('⏰ Giá sắp hết hạn (7 ngày)',list('gia').filter(x=>x.han&&x.han>=t&&x.han<=in7),x=>x.loai+' · '+x.tuyen+' · '+day(x.han));
+ block('🎯 Cơ hội cần follow',list('op').filter(x=>x.hen&&x.hen<=t&&!['Thắng (Won)','Thua (Lost)'].includes(x.tt)),x=>x.khach+' · '+x.tuyen+' · '+x.tt);
  const dem=(title,a,ds)=>v.append(el('div',{className:'card rong2'},el('b',{textContent:title}),...ds.map(t=>{const n=a.filter(x=>x.tt===t).length;return el('div',{className:'thanh'},el('span',{textContent:t}),el('progress',{max:a.length||1,value:n}),el('span',{textContent:n}))})));
  dem('🌱 Khách theo tình trạng',list('kh'),F.kh[4][2]);
  dem('💌 Hỏi giá theo tình trạng',list('iq'),F.iq[3][2]);
+ dem('🎯 Cơ hội theo giai đoạn',list('op'),F.op[5][2]);
 }
 function importer(v){
  const a=el('textarea',{rows:4,placeholder:'Loại | Tuyến | Hãng | Đơn vị | Giá mua | Hạn (31/12/2026)'});
