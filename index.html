@@ -341,7 +341,7 @@ html[data-mau=sang] .nhapk,html[data-mau=hong] .nhapk{color:#1d4ed8}html[data-ma
 .dauds{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin:4px 0 8px}.dauds small{display:block}.dauds select{width:auto}.dauds .nhanh{align-items:center;margin:0}
 .nhan{display:inline-block;font-size:12.5px;white-space:nowrap}.nhan.xanh::before,.nhan.vang::before,.nhan.lam::before,.nhan.do::before,.nhan.xam::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#8b93a7}.nhan.xanh::before{background:#22c55e}.nhan.vang::before{background:#f59e0b}.nhan.lam::before{background:#a855f7}.nhan.do::before{background:#ef4444}
 .nhan.ngay::before{display:none}.nhan.ngay.do{color:#f0676b;font-weight:700}.nhan.ngay.xl{color:#22a75a;font-weight:700}.nhan.ngay.vg{color:#d99a00;font-weight:700}.nhan.lo{color:var(--acc);font-weight:600;margin-top:4px}
-#view .bang td.thaotac{white-space:normal}#view .bang td.thaotac button{padding:5px 6px;margin:0 4px 4px 0;line-height:0}
+#view .bang td.thaotac{white-space:normal}#view .bang td.thaotac button{padding:3px 4px;margin:0 3px 3px 0;line-height:0;border-radius:6px}#view .bang td.thaotac .bieu,#view .bang td.thaotac .bieu svg{width:14px;height:14px}
 .boloc{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.boloc[hidden]{display:none}.boloc label{margin:0;min-width:160px}
 .lich .dauL select{width:auto;margin:0;padding:4px 6px}
 .ct .formkh{margin:0}
@@ -420,7 +420,7 @@ body.dangnhap nav,body.dangnhap main>h1{display:none}body.dangnhap #st{position:
 @media(max-width:700px){#view .thanhloc select{flex:1 1 140px;max-width:none}}
 /* các nước thẳng cột sau nhãn Xuất / Nhập */
 #view .xnk{display:flex;align-items:flex-start;gap:6px}#view .xnk>span{flex:0 0 40px;text-align:center;margin:1px 0 0;padding:0}#view .xnk>div{flex:1;min-width:0}
-.bang td .logan.cu{color:var(--mute);font-weight:400}
+.bang td .logan.cu{color:var(--mute);font-weight:400;filter:grayscale(1)}
 /* khung và viền */
 #view .thanhtren{align-items:center;justify-content:flex-start;border:1px solid var(--line);border-radius:16px;padding:10px 12px}
 #view .thanhtren>.nhanh{margin:0;gap:8px}
@@ -434,6 +434,7 @@ body.dangnhap nav,body.dangnhap main>h1{display:none}body.dangnhap #st{position:
 #view .khungloc .hang2 select{width:auto}
 @media(max-width:700px){#view .thanhtren>.nhacviec{border:0;padding:0}#view .thanhtren>.nhanh:last-child{margin-left:0}}
 #view .thanhtren button{padding:8px 10px;font-size:13px}#view .thanhtren>.nhanh{gap:6px}
+.hnl{grid-column:1/-1;display:grid;gap:14px;min-width:0}.hnl .card{margin:0;min-width:0}.hn4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.hn2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.hnl .ohn{display:flex;align-items:center;gap:12px;text-align:left}.ohn>span:nth-child(2){flex:1}.ohn small{display:block}.ohn strong{font-size:26px}.ohn .ich{font-size:26px}.cuonv{max-height:340px;overflow:auto}.hnl .dongv{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:inherit;padding:8px 0}.dongv>span:nth-child(2){flex:1;min-width:0}.dongv small{display:block;color:var(--mute)}@media(max-width:900px){.hn4{grid-template-columns:repeat(2,minmax(0,1fr))}.hn2{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><main>
 <h1><span class="logo">HT</span><span>HT Sale<small>Logistics CRM</small></span></h1>
 <nav id="nav"></nav>
@@ -637,7 +638,7 @@ function trangKhach(v){
  const oXNK=r=>{const l=[...(r.lo||[])].sort((a,b)=>(b.etd||b.eta||'').localeCompare(a.etd||a.eta||''))[0];
   const phan=String(r.tuyen||'').normalize('NFC').split(/(?=(?:Nhập|Xuất)(?![\p{L}]))/iu).map(x=>x.replace(/^[\s,;/+&|-]+|[\s,;/+&|-]+$/g,'')).filter(Boolean);
   const nhan=x=>{const m=x.match(/^(Nhập|Xuất)(?![\p{L}])[\s:]*([\s\S]*)$/iu);if(!m)return el('div',{className:'nhieu',textContent:x});const n=m[1].toLowerCase()==='nhập';return el('div',{className:'xnk nhieu'},el('span',{className:n?'nhapk':'xuatk',textContent:n?'Nhập':'Xuất'}),el('div',{textContent:m[2].trim()}))};
-  return el('td',{},...(phan.length?phan.map(nhan):['—']),...(l?[el('small',{className:(l.etd||l.eta||'9')<today()?'logan cu':'logan',textContent:((l.etd||l.eta||'9')<today()?'✓ ':'🚢 ')+[day(l.etd||l.eta).slice(0,5),l.tuyen,l.loai,l.sl].filter(Boolean).join(' · ')})]:[]))};
+  return el('td',{},...(phan.length?phan.map(nhan):['—']),...(l?[el('small',{className:(l.etd||l.eta||'9')<today()?'logan cu':'logan',textContent:'🚢 '+[day(l.etd||l.eta).slice(0,5),l.tuyen,l.loai,l.sl].filter(Boolean).join(' · ')})]:[]))};
  const dong=(r,stt)=>{
   const g=ganNhat(r),mo=XEM===r.id,p=(t,c='')=>el('div',{textContent:t,className:c}),td=(t,c='')=>el('td',{textContent:t,className:c});
   const giuCho=(dau,f)=>{const y=dau?.getBoundingClientRect().top;f();const m=[...document.querySelectorAll('tr.kh')].find(x=>x.dataset.id===r.id);if(m&&y!=null)scrollBy({top:m.getBoundingClientRect().top-y,behavior:'instant'})};
@@ -838,15 +839,31 @@ function home(v){
  if(document.documentElement.dataset.tet==='1'){const n=Math.round((Date.parse('2027-02-06')-Date.parse(today()))/864e5);const chu=el('span',{textContent:'🧧 Chúc mừng năm mới 2027 · Xuân Đinh Mùi 🐐'+(n>0?' · còn '+n+' ngày nữa tới Tết':'')}),hv=(c,h)=>el('i',{className:c,innerHTML:h});v.append(el('div',{className:'card bantet'},hv('mai',MAI),chu,hv('den',DEN),hv('dao',DAO)))}
  const den_=(ic,n,t,loc)=>el('button',{className:'viec',onclick:()=>{tab='kh';NK='Tất cả';BL.nam='';XEM=SUA='';LOC=loc;draw()}},el('strong',{textContent:n}),el('span',{textContent:ic+' '+t}));
  v.querySelector('.chao').append(el('div',{className:'viecnhanh'},den_('🔴',list('kh').filter(tre).length,'cần hỏi thăm',LOC_TRE),den_('📅',list('kh').filter(x=>x.hen&&x.hen<=t).length,'đến hẹn','Đến hẹn')));
- mucTieu(v);
- let so_=0;const block=(title,a,f)=>v.append(el('div',{className:'card o o'+(++so_)},el('b',{textContent:title}),el('strong',{textContent:a.length}),el('small',{textContent:a.map(f).join('\n')||'Không có'})));
- block('📞 Khách cần gọi',list('kh').filter(x=>x.goi||(x.hen&&x.hen<=t)),x=>x.ten+' · '+(x.sdt||x.lh||''));
- block('💬 Hỏi giá cần theo',list('iq').filter(x=>x.hen&&x.hen<=t&&!['Chốt','Rớt'].includes(x.tt)),x=>x.khach+' · '+x.tuyen+' · '+x.tt);
- block('🚢 Lô đi/đến trong 3 ngày',list('job').filter(x=>x.tt!=='Hoàn tất'&&(soon(x.etd)||soon(x.eta))),x=>x.khach+' · '+x.tuyen+' · '+(soon(x.etd)?'ETD '+day(x.etd):'ETA '+day(x.eta)));
- block('⏰ Giá sắp hết hạn (7 ngày)',list('gia').filter(x=>x.han&&x.han>=t&&x.han<=in7),x=>x.loai+' · '+x.tuyen+' · '+day(x.han));
- const dem=(title,a,ds)=>v.append(el('div',{className:'card rong2'},el('b',{textContent:title}),...ds.map(t=>{const n=a.filter(x=>x.tt===t).length;return el('div',{className:'thanh'},el('span',{textContent:t}),el('progress',{max:a.length||1,value:n}),el('span',{textContent:n}))})));
- dem('🌱 Khách theo tình trạng',list('kh'),F.kh[3][2]);
- dem('💌 Hỏi giá theo tình trạng',list('iq'),F.iq[3][2]);
+ const box=el('div',{className:'hnl'}),o4=el('div',{className:'hn4'}),hai=el('div',{className:'hn2'}),duoi=el('div',{className:'hn2'});
+ const moKH=r=>{Object.assign(BL,{nam:'',tg:'',q:r.ten,tu:'',den:'',xn:''});NK=LOC='Tất cả';SUA='';XEM=r.id;TABKH='tt';tab='kh';draw()},moTab=k=>()=>{tab=k;draw()};
+ const nhomViec=[
+  ['📞','Khách cần gọi',list('kh').filter(x=>x.goi||(x.hen&&x.hen<=t)).map(x=>({ten:x.ten,phu:[x.viec,x.sdt||x.lh].filter(Boolean).join(' · '),d:x.hen,mo:()=>moKH(x)}))],
+  ['💬','Hỏi giá cần theo',list('iq').filter(x=>x.hen&&x.hen<=t&&!['Chốt','Rớt'].includes(x.tt)).map(x=>({ten:x.khach,phu:x.tuyen+' · '+x.tt,d:x.hen,mo:moTab('iq')}))],
+  ['🚢','Lô đi/đến (3 ngày)',list('job').filter(x=>x.tt!=='Hoàn tất'&&(soon(x.etd)||soon(x.eta))).map(x=>({ten:x.khach,phu:x.tuyen,d:soon(x.etd)?x.etd:x.eta,mo:moTab('job')}))],
+  ['⏰','Giá sắp hết hạn (7 ngày)',list('gia').filter(x=>x.han&&x.han>=t&&x.han<=in7).map(x=>({ten:x.tuyen,phu:x.loai,d:x.han,mo:moTab('gia')}))]];
+ const dsViec=el('div',{className:'cuonv'}),tenViec=el('b');let chon=-1;
+ const veViec=()=>{const a=nhomViec.flatMap((n,i)=>chon<0||chon===i?n[2].map(x=>({...x,ic:n[0]})):[]).sort((a,b)=>String(a.d||'').localeCompare(String(b.d||'')));
+  tenViec.textContent='✅ Công việc cần làm ('+a.length+')'+(chon<0?'':' · '+nhomViec[chon][1]);
+  dsViec.replaceChildren(...(a.length?a.slice(0,50).map(x=>el('button',{className:'dongv',onclick:x.mo},el('span',{textContent:x.ic}),el('span',{},el('b',{textContent:x.ten}),el('small',{textContent:[day(x.d),x.phu].filter(Boolean).join(' · ')})),el('span',{textContent:'›'}))):[el('small',{textContent:'Không có việc nào.'})]))};
+ nhomViec.forEach(([ic,ten,a],i)=>o4.append(el('button',{className:'card ohn',onclick:()=>{chon=chon===i?-1:i;veViec()}},el('span',{className:'ich',textContent:ic}),el('span',{},el('small',{textContent:ten}),el('strong',{textContent:a.length})),el('span',{textContent:'›'}))));
+ veViec();
+ const tam=el('div');mucTieu(tam);
+ const kpi=[...tam.children];
+ if(kpi.length===2){const nutK=['Tuần này','Tháng này'].map((n,i)=>el('button',{textContent:n,onclick:()=>chonK(i)}));
+  const chonK=i=>kpi.forEach((c,j)=>{c.hidden=i!==j;nutK[j].className=i===j?'pri':''});chonK(0);
+  hai.append(el('div',{},el('div',{className:'row'},...nutK),...kpi))}
+ else hai.append(...kpi);
+ const dem=(title,a,ds)=>el('div',{className:'card'},el('b',{textContent:title}),...ds.map(x=>{const n=a.filter(y=>y.tt===x).length;return el('div',{className:'thanh'},el('span',{textContent:x}),el('progress',{max:a.length||1,value:n}),el('span',{textContent:n}))}));
+ hai.append(dem('🌱 Khách theo tình trạng',list('kh'),F.kh[3][2]));
+ const sap=[...list('kh').filter(x=>x.hen>t).map(x=>({d:x.hen,ten:x.ten,phu:x.viec||'Chăm sóc',mo:()=>moKH(x)})),...list('iq').filter(x=>x.hen>t&&!['Chốt','Rớt'].includes(x.tt)).map(x=>({d:x.hen,ten:x.khach,phu:'Theo dõi hỏi giá',mo:moTab('iq')}))].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,8);
+ duoi.append(el('div',{className:'card'},tenViec,dsViec),el('div',{className:'card'},el('b',{textContent:'📅 Lịch chăm sóc sắp tới'}),...(sap.length?sap.map(x=>el('button',{className:'dongv',onclick:x.mo},el('span',{textContent:day(x.d).slice(0,5)}),el('span',{},el('b',{textContent:x.ten}),el('small',{textContent:x.phu})),el('span',{textContent:'›'}))):[el('small',{textContent:'Chưa có hẹn nào sắp tới.'})])));
+ box.append(o4,hai,duoi,dem('💌 Hỏi giá theo tình trạng',list('iq'),F.iq[3][2]));
+ v.append(box);
 }
 function mucTieu(v){
  const t=today(),thang=t.slice(0,7),M=items.find(i=>i.id==='muc_'+thang)||(thang==='2026-12'?{kh:20,book:4,gp:600,weeks:[{tu:'2026-12-01',den:'2026-12-04',lh:52,kh:3,bg:7,gap:1},{tu:'2026-12-07',den:'2026-12-11',lh:65,kh:4,bg:10,gap:2},{tu:'2026-12-14',den:'2026-12-18',lh:65,kh:5,bg:10,gap:2},{tu:'2026-12-21',den:'2026-12-25',lh:65,kh:4,bg:9,gap:1},{tu:'2026-12-28',den:'2026-12-31',lh:53,kh:4,bg:9,gap:1}]}:null);
