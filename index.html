@@ -341,7 +341,7 @@ html[data-mau=sang] .nhapk,html[data-mau=hong] .nhapk{color:#1d4ed8}html[data-ma
 .dauds{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin:4px 0 8px}.dauds small{display:block}.dauds select{width:auto}.dauds .nhanh{align-items:center;margin:0}
 .nhan{display:inline-block;font-size:12.5px;white-space:nowrap}.nhan.xanh::before,.nhan.vang::before,.nhan.lam::before,.nhan.do::before,.nhan.xam::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#8b93a7}.nhan.xanh::before{background:#22c55e}.nhan.vang::before{background:#f59e0b}.nhan.lam::before{background:#a855f7}.nhan.do::before{background:#ef4444}
 .nhan.ngay::before{display:none}.nhan.ngay.do{color:#f0676b;font-weight:700}.nhan.lo{color:var(--acc);font-weight:600;margin-top:4px}
-#view .bang td.thaotac{white-space:nowrap}#view .bang td.thaotac button{padding:5px 6px;margin-right:4px;line-height:0}
+#view .bang td.thaotac{white-space:normal}#view .bang td.thaotac button{padding:5px 6px;margin:0 4px 4px 0;line-height:0}
 .boloc{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.boloc[hidden]{display:none}.boloc label{margin:0;min-width:160px}
 .lich .dauL select{width:auto;margin:0;padding:4px 6px}
 .ct .formkh{margin:0}
@@ -622,16 +622,16 @@ function trangKhach(v){
   ds.replaceChildren(bang(a.slice(0,GH).flatMap((r,i)=>{try{return dong(r,i)}catch(e){const c=el('td',{colSpan:8,textContent:'Lỗi mở khách '+r.ten+': '+e.message});return[el('tr',{},c)]}})),...(a.length>GH?[el('button',{textContent:'Xem thêm ('+(a.length-GH)+' khách còn lại)',style:'margin:10px',onclick:()=>{GH+=100;ve()}})]:[]));
  };
  const bang=rows=>{
-  const ten=['Công ty / MST','Hàng hóa','Xuất nhập / Thị trường','Liên hệ','Tình trạng','Liên hệ gần nhất','Hẹn / việc tiếp','Thao tác'];
-  let w=[23,14,16,13,10,8,7,9];try{const x=JSON.parse(localStorage.getItem('cot9'));if(x?.length===8)w=x}catch(e){}
+  const ten=['Công ty / MST','Hàng hóa','Xuất nhập / Thị trường','Liên hệ','Tình trạng','Gần nhất','Hẹn / việc tiếp','Thao tác'];
+  let w=[23,14,16,13,10,8,7,9];try{const x=COT||JSON.parse(localStorage.getItem('cot9'));if(x?.length===8)w=x}catch(e){}
   const cols=w.map(n=>{const c=el('col');c.style.width=n+'%';return c}),t=el('table');
   t.style.width='100%';t.style.minWidth='980px';
   const th=ten.map((n,i)=>{if(i===ten.length-1)return el('th',{},n);
    const keo=el('span',{className:'keo',title:'Kéo để chỉnh độ rộng'});
-   keo.onpointerdown=e=>{e.preventDefault();const x0=e.clientX,a0=w[i],tong=w[i]+w[i+1],rong=t.offsetWidth,min=Math.min(60/rong*100,tong/2);keo.setPointerCapture(e.pointerId);
-    keo.onpointermove=m=>{w[i]=Math.min(tong-min,Math.max(min,a0+(m.clientX-x0)/rong*100));w[i+1]=tong-w[i];cols[i].style.width=w[i]+'%';cols[i+1].style.width=w[i+1]+'%'};
-    keo.onpointerup=()=>{keo.onpointermove=null;try{localStorage.setItem('cot9',JSON.stringify(w))}catch(z){}}};
-   return el('th',{},n,i?keo:'')});cols[0].style.width='48px';
+   keo.onpointerdown=e=>{e.preventDefault();const x0=e.clientX,a0=w[i],tong=w[i]+w[i+1],rong=t.offsetWidth,min=Math.min(60/rong*100,tong/2),minP=i===w.length-2?Math.min(130/rong*100,w[i+1]):min;keo.setPointerCapture(e.pointerId);
+    keo.onpointermove=m=>{w[i]=Math.min(tong-minP,Math.max(min,a0+(m.clientX-x0)/rong*100));w[i+1]=tong-w[i];cols[i].style.width=w[i]+'%';cols[i+1].style.width=w[i+1]+'%'};
+    keo.onlostpointercapture=()=>{keo.onpointermove=null;COT=[...w];try{localStorage.setItem('cot9',JSON.stringify(w))}catch(z){}sb.auth.updateUser({data:{cot:COT}}).then(({error})=>{if(error)$('st').textContent='Chưa lưu được độ rộng cột vào tài khoản.'}).catch(()=>{$('st').textContent='Chưa lưu được độ rộng cột vào tài khoản.'});}};
+   return el('th',{},n,keo)});
   t.append(el('colgroup',{},...cols),el('tr',{},...th),...rows);return t;
  };
  const oXNK=r=>{const l=[...(r.lo||[])].sort((a,b)=>(b.etd||b.eta||'').localeCompare(a.etd||a.eta||''))[0];
@@ -1046,7 +1046,8 @@ async function load(){
 }
 const luu=async rows=>{const {error}=await sb.from('items').upsert(rows,{onConflict:'user_id,id'});if(error)throw error;await load()};
 const store={doc:id=>({set:o=>luu([{id,data:o}]),delete:async()=>{const {error}=await sb.from('items').delete().eq('id',id);if(error)throw error;await load();draw()}})};
-async function vao(){document.body.classList.remove('dangnhap');col=store;const {data}=await sb.auth.getSession();TEN=data.session?.user.user_metadata?.ten||'';await load();draw()}
+let COT=null;
+async function vao(){document.body.classList.remove('dangnhap');col=store;const {data}=await sb.auth.getSession();TEN=data.session?.user.user_metadata?.ten||'';COT=data.session?.user.user_metadata?.cot||null;try{const u=await sb.auth.getUser();COT=u.data.user?.user_metadata?.cot||COT}catch(e){}await load();draw()}
 function caidat(v){
  const bao=t=>$('st').textContent=t;
  const nut=(t,f,c='pri')=>el('div',{className:'row'},el('button',{className:c,textContent:t,onclick:f}));
