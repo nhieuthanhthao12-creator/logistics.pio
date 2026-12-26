@@ -340,7 +340,7 @@ html[data-mau=sang] .nhapk,html[data-mau=hong] .nhapk{color:#1d4ed8}html[data-ma
 .sapdi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.sapdi button{border-color:var(--acc);font-size:13px}
 .dauds{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin:4px 0 8px}.dauds small{display:block}.dauds select{width:auto}.dauds .nhanh{align-items:center;margin:0}
 .nhan{display:inline-block;font-size:12.5px;white-space:nowrap}.nhan.xanh::before,.nhan.vang::before,.nhan.lam::before,.nhan.do::before,.nhan.xam::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#8b93a7}.nhan.xanh::before{background:#22c55e}.nhan.vang::before{background:#f59e0b}.nhan.lam::before{background:#a855f7}.nhan.do::before{background:#ef4444}
-.nhan.ngay::before{display:none}.nhan.ngay.do{color:#f0676b;font-weight:700}.nhan.lo{color:var(--acc);font-weight:600;margin-top:4px}
+.nhan.ngay::before{display:none}.nhan.ngay.do{color:#f0676b;font-weight:700}.nhan.ngay.xl{color:#22a75a;font-weight:700}.nhan.ngay.vg{color:#d99a00;font-weight:700}.nhan.lo{color:var(--acc);font-weight:600;margin-top:4px}
 #view .bang td.thaotac{white-space:normal}#view .bang td.thaotac button{padding:5px 6px;margin:0 4px 4px 0;line-height:0}
 .boloc{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.boloc[hidden]{display:none}.boloc label{margin:0;min-width:160px}
 .lich .dauL select{width:auto;margin:0;padding:4px 6px}
@@ -375,7 +375,7 @@ body.dangnhap nav,body.dangnhap main>h1{display:none}body.dangnhap #st{position:
 #view .xuatk{background:#2563eb;color:#fff}#view .nhapk{background:#f8cbad;color:#6b2d0b}
 .xnk.nhieu{white-space:pre-line}.xnk span{margin-bottom:2px}
 /* tiêu đề nổi bật */
-#view .bang tr>th{background:var(--acc);color:var(--on,#111);font-weight:700;border-color:#0003}
+#view .bang tr>th{background:var(--acc);color:var(--on,#111);font-weight:700;border-color:#0003}#view .bang tr>th{font-size:15px}#view .bang .lo tr>th{background:#3d4a70;color:#fff;font-size:13px}
 #view .ct .khung h4{background:var(--acc);color:var(--on,#111);padding:5px 12px;border-radius:8px}
 #view .ct .khung h4 button{color:var(--fg)}
 /* ô nhập đều nhau */
@@ -649,7 +649,7 @@ function trangKhach(v){
    el('td',{},el('b',{textContent:r.ten}),el('small',{textContent:r.mst||''}),...(sap?[el('span',{className:'nhan lo',textContent:'📦 '+day(sap.d)+' · '+conNgay(sap.d)})]:[])),
    td(r.hang||'—','nhieu'),oXNK(r),td(r.lh||r.sdt||'—','nhieu'),
    el('td',{},el('span',{className:'nhan '+({'Có booking':'xanh','Đã báo giá':'vang','Đang đàm phán':'vang','Đã liên hệ':'lam','Mất':'do'}[tt]||'xam'),textContent:tt})),
-   el('td',{},el('span',{className:'nhan ngay'+(so!==null&&so>30?' do':''),textContent:g?so+' ngày':'chưa có',title:g?day(g):''}),...(g?[el('small',{textContent:day(g)})]:[]),...((x=>x?[el('small',{textContent:'🔍 Recheck '+day(x).slice(0,5)})]:[])((r.ls||[]).filter(x=>x.rc).map(x=>x.ngay).sort().pop()))),
+   el('td',{},el('span',{className:'nhan ngay'+(so===null?'':so<=7?' xl':so<=14?' vg':' do'),textContent:g?so+' ngày':'chưa có',title:g?day(g):''}),...(g?[el('small',{textContent:day(g)})]:[]),...((x=>x?[el('small',{textContent:'🔍 Recheck '+day(x).slice(0,5)})]:[])((r.ls||[]).filter(x=>x.rc).map(x=>x.ngay).sort().pop()))),
    td([day(r.hen)||'Chưa hẹn',r.viec].filter(Boolean).join('\n'),'nhieu'),
    el('td',{className:'thaotac'},ic('mat','Xem chi tiết',bam),ic('goi',r.goi?'Bỏ đánh dấu cần gọi':'Đánh dấu cần gọi',async()=>{const {id,...o}=r;o.goi=r.goi?'':'1';if(await run(()=>col.doc(id).set(o)))draw()},r.goi?'pri':''),ic('but','Sửa hồ sơ',moSua)));
   row.dataset.id=r.id;
