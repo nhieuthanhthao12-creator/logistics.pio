@@ -458,7 +458,6 @@ html nav button.on{background:color-mix(in srgb,var(--acc) 14%,transparent)!impo
 
 </main>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const F={
 kh:[['ten','Tên công ty'],['lh','Người liên hệ','area'],['tuyen','Thị trường / tuyến','area'],['tt','Trạng thái',['Chưa liên hệ','Đã liên hệ','Đã báo giá','Đang đàm phán','Có booking','Không có nhu cầu','Mất']],['hen','Ngày làm','date'],['note','Ghi chú','area'],['mst','MST (mã số thuế)'],['dc','Địa chỉ'],['hang','Hàng hóa','area'],['nhomTay','Nhóm khách',['Tự động','Tiềm năng','Đang chăm sóc','Đang hợp tác','Tạm ngưng']],['hangkh','Hạng',['','A','B','C']],['viec','Việc tiếp theo']],
@@ -1072,7 +1071,32 @@ function quote(v){
  addEventListener('wheel',e=>{if(hop&&!hop.contains(e.target))dong()},{passive:true});addEventListener('resize',dong);
 })();
 draw();
-const sb=window.supabase&&window.supabase.createClient('https://descgmcmzijqprmwioju.supabase.co','sb_publishable_a1ydhegRSEuvgHZbYjv_fA_eeDP_6Ig');
+const API='https://ht-sale-api.htsale-logistics.workers.dev';
+// Kết nối tới Cloudflare (mã nguồn máy chủ: worker/worker.js)
+const sb=(()=>{
+ let tk='';try{tk=localStorage.getItem('ht_token')||''}catch(e){}
+ const giu=t=>{tk=t;try{t?localStorage.setItem('ht_token',t):localStorage.removeItem('ht_token')}catch(e){}};
+ const goi=async(duong,method='GET',body)=>{try{
+  const r=await fetch(API+duong,{method,headers:{...(tk?{authorization:'Bearer '+tk}:{}),...(body?{'content-type':'application/json'}:{})},body:body&&JSON.stringify(body)});
+  const j=await r.json();
+  if(r.status===401&&tk){giu('');location.reload()}
+  return r.ok?{data:j,error:null}:{data:null,error:j}
+ }catch(e){return{data:null,error:e}}};
+ return{
+  from:()=>({
+   select:()=>({order:()=>({range:f=>goi('/items?from='+f)})}),
+   upsert:async rows=>{for(let i=0;i<rows.length;i+=200){const r=await goi('/items','POST',{rows:rows.slice(i,i+200)});if(r.error)return r}return{error:null}},
+   delete:()=>({eq:(_,id)=>goi('/items?id='+encodeURIComponent(id),'DELETE')})
+  }),
+  auth:{
+   getSession:async()=>{if(!tk)return{data:{session:null}};const r=await goi('/me');return{data:{session:tk?{user:r.data||{}}:null}}},
+   getUser:async()=>({data:{user:(await goi('/me')).data}}),
+   updateUser:o=>goi('/me','PATCH',o),
+   signInWithPassword:async o=>{giu('');const r=await goi('/login','POST',o);if(r.data)giu(r.data.token);return r},
+   signOut:async()=>{await goi('/logout','POST');giu('')}
+  }
+ };
+})();
 const LOI='Không tải được dữ liệu. Kiểm tra mạng rồi tải lại trang.';
 async function load(){
  const data=[];
@@ -1107,7 +1131,7 @@ function login(){
  const mat=el('button',{type:'button',className:'mat',textContent:'👁',title:'Hiện / ẩn mật khẩu',onclick:()=>{m.type=m.type==='password'?'text':'password'}});
  const trai=el('div',{className:'dnt',innerHTML:'<div class="hieu"><i>HT</i><p><b>HT Sale</b>Logistics CRM</p></div><h2>HỆ THỐNG QUẢN LÝ<br>KHÁCH HÀNG <em>LOGISTICS</em></h2><p>Quản lý dữ liệu khách hàng, báo giá và cơ hội kinh doanh dịch vụ logistics.</p><div class="ba"><div>👥<span>Quản lý khách hàng</span></div><div>🧾<span>Theo dõi báo giá</span></div><div>📈<span>Quản lý cơ hội</span></div></div><svg viewBox="0 0 400 100" fill="none" stroke="#5578b8" stroke-width="2" aria-hidden="true"><path d="M0 96H400M20 96V55h70v41M32 55v41M44 55v41M56 55v41M68 55v41M80 55v41M125 82V50h90v32zM215 62h22l12 15v5h-34M275 96V15M305 96V15M250 15h100M250 25h100M290 2l-25 13M290 2l25 13M335 25v22M320 47h32v18h-32zM355 96V72h35v24"/><circle cx="145" cy="88" r="7"/><circle cx="163" cy="88" r="7"/><circle cx="230" cy="88" r="7"/></svg>'});
  const phai=el('div',{className:'dnp'},el('h3',{textContent:'Đăng nhập hệ thống'}),el('small',{textContent:'Vui lòng nhập thông tin tài khoản để tiếp tục'}),e,el('div',{className:'mk'},m,mat),
-  el('div',{className:'hai'},el('label',{},ck,' Ghi nhớ email'),el('button',{type:'button',className:'quen',textContent:'Quên mật khẩu?',onclick:()=>{$('st').textContent='Đặt lại mật khẩu trong trang quản trị Supabase (Authentication → Users).'}})),
+  el('div',{className:'hai'},el('label',{},ck,' Ghi nhớ email'),el('button',{type:'button',className:'quen',textContent:'Quên mật khẩu?',onclick:()=>{$('st').textContent='Quên mật khẩu thì nhờ Claude đặt lại trong database Cloudflare D1.'}})),
   el('button',{className:'vao',textContent:'Đăng nhập',onclick:go}));
  $('view').replaceChildren(el('div',{className:'dnw'},trai,phai));
 }
