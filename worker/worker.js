@@ -18,10 +18,20 @@ async function bam(matKhau, salt) {
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: H });
-    try { return await xuLy(req, env); }
+    try {
+      if (req.method === 'GET' && ['/', '/index.html'].includes(new URL(req.url).pathname)) return await trangWeb();
+      return await xuLy(req, env);
+    }
     catch (e) { console.error(e); return tra({ message: 'Lỗi máy chủ' }, 500); }
   }
 };
+
+// Trang web lấy từ GitHub (nhánh main), nên đẩy code lên GitHub là link này tự cập nhật
+async function trangWeb() {
+  const r = await fetch('https://raw.githubusercontent.com/nhieuthanhthao12-creator/logistics.pio/main/index.html', { cf: { cacheTtl: 60, cacheEverything: true } });
+  if (!r.ok) return new Response('Chưa tải được trang web, thử lại sau ít phút.', { status: 502, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  return new Response(r.body, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
+}
 
 async function xuLy(req, env) {
   const url = new URL(req.url), p = url.pathname, m = req.method, db = env.DB;
