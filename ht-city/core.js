@@ -55,6 +55,7 @@ const TT = (() => {
   // Nếu một script ảnh chưa tải được (cache CDN) thì dùng toàn bộ bản đồ trước đó.
   const MOI = typeof HT_MAP_PHO !== 'undefined' && typeof HT_MAP_TRO !== 'undefined' && typeof HT_MAP_PHONG !== 'undefined';
   const TRA_MOI = MOI && typeof HT_MAP_PHO_QUAN_TRA !== 'undefined';
+  const TRUONG_MOI = MOI && typeof HT_MAP_PHO_TRUONG !== 'undefined';
   const nen = {};
   if (MOI) for (const [ten, src] of Object.entries({lang:HT_MAP_PHO, trai:HT_MAP_TRO, nha:HT_MAP_PHONG})) {
     nen[ten] = new Image(); nen[ten].src = src;
@@ -81,10 +82,10 @@ const TT = (() => {
   };
   if (MOI) Object.assign(BD, {
     lang:{ ten:'Thành phố', w:512, h:288,
-      cua:{ 'truong-hoc':[44,175], 'ben-cang':[179,175], 'quan-tra':TRA_MOI ? [296,180] : [308,144], 'quan-ca-phe':[475,178] },
+      cua:{ 'truong-hoc':TRUONG_MOI ? [48,176] : [44,175], 'ben-cang':[179,175], 'quan-tra':TRA_MOI ? [296,180] : [308,144], 'quan-ca-phe':[475,178] },
       cay:[], duong:[],
       // Biển, nhà, chậu cây, ghế và các đồ vật cứng. Chừa vỉa hè, đường lớn, quảng trường.
-      vat:[[0,0,512,80],[11,50,59,125],[69,90,39,83],[108,55,153,120],[259,146,13,27],
+      vat:[[0,0,512,80],TRUONG_MOI ? [2,49,89,127] : [11,50,59,125],[69,90,39,83],[108,55,153,120],[259,146,13,27],
         ...(TRA_MOI ? [[267,168,6,14],[271,117,52,53],[320,164,22,13]] : [[274,168,6,14],[312,164,24,13],[286,134,14,18]]),
         [283,169,31,13],[400,164,24,13],[410,141,14,17],[308,84,24,11],[354,88,24,15],
         [430,102,82,74],[451,169,55,10],[66,183,43,9],
@@ -412,7 +413,7 @@ const TT = (() => {
   function diem() {
     if (MOI) {
       const vung = tenBD === 'lang' ? {
-        'truong-hoc':[10,49,60,127],
+        'truong-hoc':TRUONG_MOI ? [2,49,89,128] : [10,49,60,127],
         'ben-cang':[108,56,153,120],
         'quan-tra':TRA_MOI ? [271,116,53,66] : [284,123,39,31],
         'quan-ca-phe':[430,103,82,77]
@@ -624,7 +625,7 @@ const TT = (() => {
   function veNhanPho() {
     // Nhãn nhỏ ở phía trên cửa giúp nhận ra bốn khu trải nghiệm.
     const ds = MOI ? [
-      ['Trường học',44,81], ...(TRA_MOI ? [] : [['Quán trà',296,128]]), ['← Khu trọ',15,183]
+      ...(TRUONG_MOI ? [] : [['Trường học',44,81]]), ...(TRA_MOI ? [] : [['Quán trà',296,128]]), ['← Khu trọ',15,183]
     ] : [
       ['Trường học',187,27], ['Quán trà',67,198],
       ['Quán cà phê',183,198], ['← Khu trọ',23,157]

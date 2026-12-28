@@ -24,7 +24,7 @@ small{color:#806b58}
 .city-mark{display:flex;align-items:center;gap:10px;padding:7px 13px 7px 8px;background:var(--kem);min-height:55px}
 .city-emblem{display:grid;place-items:center;width:37px;height:37px;border-radius:4px;background:#d4e4dc;border:1px solid #9ab5a8;box-shadow:inset 0 0 0 2px #e5f1e7;font-size:20px;flex-shrink:0}
 .city-name{line-height:1.1;min-width:0}
-.city-name h1{margin:0 0 4px;font-family:Georgia,"Times New Roman",serif;font-size:22px;font-weight:700;color:var(--ink-dark);letter-spacing:.4px;white-space:nowrap}
+.city-name h1{margin:0 0 4px;font-family:system-ui,"Segoe UI",sans-serif;font-size:18px;font-weight:700;color:var(--ink-dark);letter-spacing:0;white-space:nowrap}
 #vi-tri{display:block;color:#766957;font-size:11px;font-weight:600;white-space:nowrap}
 .hud{display:flex;align-items:stretch;background:var(--kem);min-height:55px;padding:3px}
 .hud>button,.hud-level{min-height:47px;border:0;border-radius:4px;box-shadow:none;background:transparent;display:flex;align-items:center;padding:5px 12px}
