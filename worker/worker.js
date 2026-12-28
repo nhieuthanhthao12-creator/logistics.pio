@@ -92,5 +92,16 @@ async function xuLy(req, env) {
     await db.prepare('DELETE FROM items WHERE user_id=? AND id=?').bind(u.id, url.searchParams.get('id') || '').run();
     return tra({});
   }
+  // kho dữ liệu của HT City: mỗi tài khoản một ngăn riêng
+  if (p === '/kho' && m === 'GET') {
+    const v = await db.prepare('SELECT v FROM kho WHERE user_id=? AND k=?').bind(u.id, url.searchParams.get('k') || '').first('v');
+    return tra({ v: v === null ? null : JSON.parse(v) });
+  }
+  if (p === '/kho' && m === 'POST') {
+    const v = JSON.stringify(body.v);
+    if (typeof body.k !== 'string' || !body.k || body.k.length > 80 || v === undefined || v.length > 500000) return tra({ message: 'Dữ liệu không hợp lệ' }, 400);
+    await db.prepare('INSERT INTO kho(user_id,k,v) VALUES(?,?,?) ON CONFLICT(user_id,k) DO UPDATE SET v=excluded.v').bind(u.id, body.k, v).run();
+    return tra({});
+  }
   return tra({ message: 'Không tìm thấy' }, 404);
 }

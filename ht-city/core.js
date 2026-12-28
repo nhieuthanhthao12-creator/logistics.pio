@@ -2,9 +2,8 @@
 const TT = (() => {
   const khu = [];
   const KHOA = 'thitran:';
-  // Đang lưu tạm trên trình duyệt. Sau này đổi 2 hàm doc/luu sang Cloudflare là xong, các khu không phải sửa.
-  const doc = async (k, macDinh) => { try { const v = localStorage.getItem(KHOA + k); return v === null ? macDinh : JSON.parse(v); } catch (e) { return macDinh; } };
-  const luu = async (k, v) => { try { localStorage.setItem(KHOA + k, JSON.stringify(v)); } catch (e) {} };
+  // Dữ liệu lưu theo tài khoản trên Cloudflare (xem tk.js)
+  const { doc, luu } = TK;
   const el = (tag, thuocTinh = {}, ...con) => { const e = Object.assign(document.createElement(tag), thuocTinh); e.append(...con); return e; };
   const $ = id => document.getElementById(id);
   const dangMo = () => !!document.querySelector('dialog[open]');
@@ -516,7 +515,8 @@ const TT = (() => {
       so.push({ ten:ten.value.trim(), so:s0 }); luu('danhba', so); ten.value = sdt.value = ''; ve();
     }});
     v.append(el('div', { className:'apps' }, el('button', { textContent:'🏢 HT Sale', onclick:() => moKhu('ben-cang') }), el('button', { textContent:'📔 Nhật ký', onclick:() => moKhu('quan-ca-phe') }), el('button', { textContent:'🌤️ Thời tiết', onclick:moThoiTiet })),
-      el('p', { textContent:'Danh bạ người quen' }), ten, sdt, them, ds);
+      el('p', { textContent:'Danh bạ người quen' }), ten, sdt, them, ds,
+      el('p', {}, el('button', { textContent:'Đăng xuất (cả HT Sale)', onclick:TK.dangXuat })));
     ve();
   }
 

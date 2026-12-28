@@ -1,5 +1,7 @@
 # HT City: hướng dẫn cho Claude xây từng khu
 
+Dữ liệu lưu theo tài khoản trên Cloudflare qua `api.doc` / `api.luu` (tk.js). Cả hai có thể báo lỗi khi mất mạng, đừng bỏ qua lỗi rồi ghi đè.
+
 Mã nguồn: repo `nhieuthanhthao12-creator/logistics.pio`, thư mục `ht-city/`. Chỉ sửa trong thư mục này; `index.html` và `worker/` ở ngoài là web HT Sale, không đụng tới. Chạy `git pull` trước khi đẩy lên.
 
 ## Cách giao việc
@@ -35,7 +37,7 @@ Hàm `ve` chạy lại mỗi lần mở khu.
 | khu/vuon.js | Khu vườn | Mục tiêu |
 
 ## Hiện trạng
-Dữ liệu đang lưu tạm trên trình duyệt: đổi máy hoặc xoá dữ liệu duyệt web là mất. Chưa có đăng nhập.
+Cần đăng nhập (chung tài khoản HT Sale). Dữ liệu các khu lưu trên Cloudflare theo tài khoản.
 Đừng nhập nhật ký quan trọng cho tới khi nối database.
 
 ## Bản đồ

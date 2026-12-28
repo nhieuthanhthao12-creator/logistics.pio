@@ -38,3 +38,7 @@ small{opacity:.7}
 .co{display:flex;gap:4px}
 #nut .co button{width:31px;height:34px;font-size:14px}
 .nhac{margin:0;padding:4px 12px;font-size:13px}
+#dang-nhap{width:min(340px,92vw)}
+#dang-nhap form{display:flex;flex-direction:column;gap:10px;padding:20px;text-align:center}
+#dang-nhap h2,#dang-nhap p{margin:0}
+#dang-nhap input{margin:0}

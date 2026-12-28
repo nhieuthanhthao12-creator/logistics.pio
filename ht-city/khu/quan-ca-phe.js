@@ -7,9 +7,11 @@ TT.dangKy({ id:'quan-ca-phe', ten:'Quán cà phê', icon:'☕', mau:'#b98247', v
       el('small', { textContent:b.luc }), el('div', { textContent:b.chu, style:'white-space:pre-wrap' }))));
     const dang = el('button', { className:'chinh', textContent:'Đăng (+10 ⭐)', onclick:async () => {
       const chu = o.value.trim(); if (!chu) return;
-      o.value = '';
-      bai = [{ chu, luc:new Date().toLocaleString('vi-VN') }, ...bai];
-      await luu('bai', bai); await congDiem(10); veBang();
+      dang.disabled = true;
+      try {
+        const moi = [{ chu, luc:new Date().toLocaleString('vi-VN') }, ...bai];
+        await luu('bai', moi); bai = moi; o.value = ''; veBang(); await congDiem(10);
+      } finally { dang.disabled = false; }
     }});
     veBang(); vung.append(o, dang, bang);
   }
