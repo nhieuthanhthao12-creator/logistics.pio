@@ -28,8 +28,7 @@ const TT = (() => {
       $('hop').close();
       // khung web chỉ tạo một lần, đóng rồi mở lại vẫn giữ nguyên trang đang xem
       if (!$('khung-web').firstChild) $('khung-web').append(el('iframe', { src:k.web, title:'HT Sale' }));
-      document.querySelector('#web .nhac a').href = k.web;
-        $('web').showModal(); return;
+      $('web').showModal(); return;
     }
     $('hop-ten').textContent = k.icon + ' ' + k.ten;
     const vung = el('div');
