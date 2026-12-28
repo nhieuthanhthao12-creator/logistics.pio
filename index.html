@@ -323,21 +323,11 @@ textarea{resize:none}.khung .nhap{grid-template-columns:repeat(2,minmax(0,1fr))}
 .bang .ct .hangtt{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;padding:9px 0;margin:0;border-bottom:1px solid var(--line);white-space:pre-line}
 .hangtt:last-child{border:0}.hangtt span{color:var(--mute)}.hangtt b{font-weight:400}
 .dsls{flex:1 1 0;min-height:200px;overflow:auto}
-#view .ct .haikhung{grid-template-columns:minmax(0,1fr) minmax(300px,380px);align-items:start}
-#view .ct .haikhung>.khung.gop{padding:0;border:0;background:none;gap:10px}
-#view .ct .gop>.khung{margin:0;border:1px solid var(--line)}
-#view .ct .gop .dsls{flex:none;min-height:0;max-height:220px}
-#view .ct .gop .hangtt{padding:5px 0}
-@media(min-width:700px){#view .ct .gop>.khung:has(>.hangtt){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-content:start}#view .ct .gop>.khung:has(>.hangtt)>h4{grid-column:1/-1}}
+#view .ct .haikhung{grid-template-columns:minmax(0,1fr) minmax(300px,380px);align-items:stretch}
+#view .ct .haikhung.bacot{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(280px,360px)}
+#view .ct .haikhung.bacot .dsls{flex:1 1 0;min-height:240px}
 #view .ct .fcs textarea{flex:none;height:56px;min-height:56px}
-@media(max-width:1000px){#view .ct .haikhung{grid-template-columns:minmax(0,1fr)}}
-@media(min-width:1200px){
-#view .ct .haikhung:not(.dangsua){grid-template-columns:minmax(0,2fr) minmax(300px,360px);align-items:stretch}
-#view .ct .haikhung:not(.dangsua)>.khung.gop:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-#view .ct .haikhung:not(.dangsua) .gop>.khung{display:flex;flex-direction:column}
-#view .ct .haikhung:not(.dangsua) .gop>.khung:has(>.hangtt){display:block}
-#view .ct .haikhung:not(.dangsua) .gop .dsls{flex:1 1 0;min-height:200px;max-height:none}
-}.cuonlo{overflow:auto;max-height:240px}
+@media(max-width:900px){#view .ct .haikhung,#view .ct .haikhung.bacot{grid-template-columns:minmax(0,1fr)}}.cuonlo{overflow:auto;max-height:240px}
 .fcs .luoics{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto auto 1fr;gap:10px}
 .fcs .luoics label{grid-column:span 2;margin:0;font-size:12px;min-width:0}.fcs .luoics label:nth-child(4),.fcs .luoics label:nth-child(5){grid-column:span 3}
 .fcs .luoics .full{grid-column:1/-1;display:flex;flex-direction:column}
@@ -730,11 +720,11 @@ function trangKhach(v){
   const khungLo=el('div',{className:'khung'},el('h4',{textContent:'🚢 Lô đã book ('+lo.length+')'}),el('div',{className:'cuonlo'},bangLo),el('details',{},el('summary',{textContent:'➕ Thêm lô'}),el('div',{className:'nhap'},el('label',{},'ETD',etd),el('label',{},'ETA',eta),el('label',{},'Tuyến',tu),el('label',{},'Loại hàng',loai_),oCont,oLuong,el('label',{},'Ngày Lấy Booking',chotN),them)));
   const khungLS=el('div',{className:'khung'},el('h4',{textContent:'💬 Lịch sử chăm sóc ('+ls.length+')'}),el('div',{className:'dsls'},...(ls.length?ls.map(dongLS):[p('Chưa có lịch sử.')])));
   const khungCS=el('div',{className:'khung fcs'},el('h4',{textContent:'📞 Cập nhật chăm sóc'}),el('div',{className:'luoics'},el('label',{},'Ngày liên hệ',ngay),el('label',{},'Hình thức',ht),el('label',{},'Loại tương tác',loai),el('label',{},'Kết quả',kq),el('label',{},'Hẹn tiếp',hen),el('label',{className:'full'},'Nội dung',nd)),el('div',{className:'ghi'},ghi));
-  const khungGop=el('div',{className:'khung gop'},khungTT,khungLS);
-  const cacTab=[['tt','📋 Thông tin & lịch sử ('+ls.length+')',khungGop],['lo','🚢 Lô đã book ('+lo.length+')',khungLo]];
+  const cacTab=[['tt','📋 Thông tin chung',khungTT],['lo','🚢 Lô đã book ('+lo.length+')',khungLo]];
   const nutTab=cacTab.map(([k,t])=>el('button',{textContent:t,onclick:()=>{TABKH=k;doiTab()}}));
-  const doiTab=()=>cacTab.forEach(([k,,pane],i)=>{pane.hidden=k!==TABKH;nutTab[i].className=k===TABKH?'pri':''});doiTab();
-  c.append(el('div',{className:'tabkh'},...nutTab),el('div',{className:'haikhung'+(SUA===r.id?' dangsua':'')},...cacTab.map(x=>x[2]),khungCS));
+  const hk=el('div',{className:'haikhung'+(SUA===r.id?' dangsua':'')},khungTT,khungLS,khungLo,khungCS);
+  const doiTab=()=>{cacTab.forEach(([k,,pane],i)=>{pane.hidden=k!==TABKH;nutTab[i].className=k===TABKH?'pri':''});khungLS.hidden=TABKH!=='tt';hk.classList.toggle('bacot',TABKH==='tt'&&SUA!==r.id)};doiTab();
+  c.append(el('div',{className:'tabkh'},...nutTab),hk);
   if(SUA===r.id){xoa.className='xoa';form.querySelector('.row').append(xoa)}
   return[row,el('tr',{className:'ct'},c)];
  };
