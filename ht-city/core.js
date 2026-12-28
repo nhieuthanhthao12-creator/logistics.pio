@@ -51,6 +51,7 @@ const TT = (() => {
   // Ba nền đã duyệt: cùng tỷ lệ pixel, tách khỏi nhân vật và vật thể tương tác.
   // Nếu một script ảnh chưa tải được (cache CDN) thì dùng toàn bộ bản đồ trước đó.
   const MOI = typeof HT_MAP_PHO !== 'undefined' && typeof HT_MAP_TRO !== 'undefined' && typeof HT_MAP_PHONG !== 'undefined';
+  const TRA_MOI = MOI && typeof HT_MAP_PHO_QUAN_TRA !== 'undefined';
   const nen = {};
   if (MOI) for (const [ten, src] of Object.entries({lang:HT_MAP_PHO, trai:HT_MAP_TRO, nha:HT_MAP_PHONG})) {
     nen[ten] = new Image(); nen[ten].src = src;
@@ -77,12 +78,12 @@ const TT = (() => {
   };
   if (MOI) Object.assign(BD, {
     lang:{ ten:'Thành phố', w:512, h:288,
-      cua:{ 'truong-hoc':[44,175], 'ben-cang':[179,175], 'quan-tra':[308,144], 'quan-ca-phe':[475,178] },
+      cua:{ 'truong-hoc':[44,175], 'ben-cang':[179,175], 'quan-tra':TRA_MOI ? [296,180] : [308,144], 'quan-ca-phe':[475,178] },
       cay:[], duong:[],
       // Biển, nhà, chậu cây, ghế và các đồ vật cứng. Chừa vỉa hè, đường lớn, quảng trường.
       vat:[[0,0,512,80],[11,50,59,125],[69,90,39,83],[108,55,153,120],[259,146,13,27],
-        [274,168,6,14],[283,169,31,13],[312,164,24,13],[400,164,24,13],
-        [286,134,14,18],[410,141,14,17],[308,84,24,11],[354,88,24,15],
+        ...(TRA_MOI ? [[267,168,6,14],[271,117,52,53],[320,164,22,13]] : [[274,168,6,14],[312,164,24,13],[286,134,14,18]]),
+        [283,169,31,13],[400,164,24,13],[410,141,14,17],[308,84,24,11],[354,88,24,15],
         [430,102,82,74],[451,169,55,10],[66,183,43,9],
         [92,257,28,15],[423,256,27,16],[131,275,246,13],[0,278,40,10],[471,274,41,14]] },
     trai:{ ten:'Khu trọ', w:512, h:288,
@@ -410,7 +411,7 @@ const TT = (() => {
       const vung = tenBD === 'lang' ? {
         'truong-hoc':[10,49,60,127],
         'ben-cang':[108,56,153,120],
-        'quan-tra':[284,123,39,31],
+        'quan-tra':TRA_MOI ? [271,116,53,66] : [284,123,39,31],
         'quan-ca-phe':[430,103,82,77]
       } : tenBD === 'trai' ? {'rieng':[146,104,42,39], 'vuon':[341,58,90,83]} : {};
       const ds = Object.entries(CUA).map(([id,[x,y]]) => {
@@ -442,6 +443,35 @@ const TT = (() => {
   function doiMap(ten, x, y, huong) {
     tenBD = ten; const b = BD[ten]; CUA = b.cua; W = b.w; H = b.h;
     p.x = x; p.y = y; p.huong = huong; loTrinh = []; dich = null; khoaCua = null; toi = 1; bao = '📍 ' + b.ten; giu.clear(); canKhung();
+  }
+
+  // Ca làm việc theo giờ Việt Nam, không phụ thuộc múi giờ thiết bị.
+  // Mỗi ngày chỉ tự vào công ty một lần; người dùng vẫn có thể chủ động ra phố.
+  const GIO_VN = new Intl.DateTimeFormat('en-GB', {
+    timeZone:'Asia/Ho_Chi_Minh', year:'numeric', month:'2-digit', day:'2-digit',
+    weekday:'short', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+  });
+  function caLam(now = new Date()) {
+    const a = Object.fromEntries(GIO_VN.formatToParts(now).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
+    const phut = Number(a.hour)*60 + Number(a.minute);
+    const het = a.weekday==='Sat' ? 11*60+30 :
+      ['Mon','Tue','Wed','Thu','Fri'].includes(a.weekday) ? 17*60+30 : 0;
+    return phut>=8*60+30 && phut<het ? a.year+'-'+a.month+'-'+a.day : null;
+  }
+  let caDaVao = null;
+  function capNhatCa(now = new Date()) {
+    const ca = caLam(now);
+    if (!ca || ca===caDaVao) return;
+    // Đã ở trong HT Sale thì không tải lại iframe, tránh mất thông tin đang nhập.
+    if ($('web').open) { caDaVao=ca; return; }
+    // Không giành màn hình khi đang nhập nhật ký hoặc sử dụng tiện ích khác.
+    if (dangMo()) return;
+    const [x,y] = BD.lang.cua['ben-cang'];
+    doiMap('lang', x, y+(MOI?8:7), 'len');
+    khoaCua='ben-cang';
+    bao='🏢 Công ty · Giờ làm việc';
+    caDaVao=ca;
+    moKhu('ben-cang');
   }
 
   // ----- tìm đường trên lưới 8px -----
@@ -576,7 +606,7 @@ const TT = (() => {
   function veNhanPho() {
     // Nhãn nhỏ ở phía trên cửa giúp nhận ra bốn khu trải nghiệm.
     const ds = MOI ? [
-      ['Trường học',44,81], ['Quán trà',296,128], ['← Khu trọ',15,183]
+      ['Trường học',44,81], ...(TRA_MOI ? [] : [['Quán trà',296,128]]), ['← Khu trọ',15,183]
     ] : [
       ['Trường học',187,27], ['Quán trà',67,198],
       ['Quán cà phê',183,198], ['← Khu trọ',23,157]
@@ -682,6 +712,12 @@ const TT = (() => {
       $('dong').onclick = () => $('hop').close();
       $('ngay').textContent = '📅 ' + new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric' });
       veDiem();
+      capNhatCa();
+      setInterval(capNhatCa, 15000);
+      addEventListener('focus', ()=>capNhatCa());
+      if (document.addEventListener) document.addEventListener('visibilitychange', ()=> {
+        if (!document.hidden) capNhatCa();
+      });
     }
   };
 })();
