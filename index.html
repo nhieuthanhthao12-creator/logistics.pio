@@ -330,7 +330,14 @@ textarea{resize:none}.khung .nhap{grid-template-columns:repeat(2,minmax(0,1fr))}
 #view .ct .gop .hangtt{padding:5px 0}
 @media(min-width:700px){#view .ct .gop>.khung:has(>.hangtt){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-content:start}#view .ct .gop>.khung:has(>.hangtt)>h4{grid-column:1/-1}}
 #view .ct .fcs textarea{flex:none;height:56px;min-height:56px}
-@media(max-width:1000px){#view .ct .haikhung{grid-template-columns:minmax(0,1fr)}}.cuonlo{overflow:auto;max-height:240px}
+@media(max-width:1000px){#view .ct .haikhung{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1200px){
+#view .ct .haikhung:not(.dangsua){grid-template-columns:minmax(0,2fr) minmax(300px,360px);align-items:stretch}
+#view .ct .haikhung:not(.dangsua)>.khung.gop:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#view .ct .haikhung:not(.dangsua) .gop>.khung{display:flex;flex-direction:column}
+#view .ct .haikhung:not(.dangsua) .gop>.khung:has(>.hangtt){display:block}
+#view .ct .haikhung:not(.dangsua) .gop .dsls{flex:1 1 0;min-height:200px;max-height:none}
+}.cuonlo{overflow:auto;max-height:240px}
 .fcs .luoics{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto auto 1fr;gap:10px}
 .fcs .luoics label{grid-column:span 2;margin:0;font-size:12px;min-width:0}.fcs .luoics label:nth-child(4),.fcs .luoics label:nth-child(5){grid-column:span 3}
 .fcs .luoics .full{grid-column:1/-1;display:flex;flex-direction:column}
