@@ -667,7 +667,7 @@ function trangKhach(v){
  const dong=(r,stt)=>{
   const g=ganNhat(r),mo=XEM===r.id,p=(t,c='')=>el('div',{textContent:t,className:c}),td=(t,c='')=>el('td',{textContent:t,className:c});
   const giuCho=(dau,f)=>{const y=dau?.getBoundingClientRect().top;f();const m=[...document.querySelectorAll('tr.kh')].find(x=>x.dataset.id===r.id);if(m&&y!=null)scrollBy({top:m.getBoundingClientRect().top-y,behavior:'instant'})};
-  const bam=()=>{giuCho(row,()=>{XEM=mo?'':r.id;XO=!mo;TABKH='tt';if(SUA){SUA='';draw()}else ve();XO=false});if(!mo)setTimeout(()=>[...document.querySelectorAll('tr.kh')].find(x=>x.dataset.id===r.id)?.scrollIntoView({block:'start',behavior:'smooth'}),250)};
+  const bam=()=>{giuCho(row,()=>{XEM=mo?'':r.id;XO=!mo;TABKH='tt';if(SUA){SUA='';draw()}else ve();XO=false});if(!mo)setTimeout(()=>{const m=[...document.querySelectorAll('tr.kh')].pop();if(m?.dataset.id===r.id)m.scrollIntoView({block:'start',behavior:'smooth'})},250)};
   const moSua=()=>giuCho(row,()=>{XO=!mo;SUA=XEM=r.id;TABKH='tt';draw();XO=false});
   const ic=(h,t,f,c='')=>{const b=el('button',{type:'button',className:c,title:t,onclick:e=>{e.stopPropagation();f()}},bieu(HINH[h]));b.setAttribute('aria-label',t);return b};
   const sap=loSap(r),tt=r.tt||'Chưa liên hệ',so=g?cach(g):null;
