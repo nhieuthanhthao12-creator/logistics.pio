@@ -67,7 +67,7 @@ label{margin-top:12px}
 main{max-width:1500px;gap:0 32px}
 #view>#pdf{margin-top:0}
 #view>label{display:inline-block;vertical-align:top;width:calc(33.3% - 14px);margin:18px 14px 0 0}
-#view>.card:not(.item):not(.dong):not(.noibo):not(#pdf):has(select){display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 18px;align-items:end}
+#view>.card:not(.item):not(.dong):not(.noibo):not(#pdf):not(:where(.nhap-khach-excel)):has(select){display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 18px;align-items:end}
 #view>.card:has(select)>b,#view>.card:has(select)>.row{grid-column:1/-1}
 }
 @media screen and (min-width:800px){
@@ -618,7 +618,7 @@ function trangKhach(v){
  ['Tất cả',LOC_TRE,'Đến hẹn',...F.kh[3][2],'📞 Cần gọi'].forEach(x=>loc.append(el('option',{textContent:x})));
  loc.value=LOC;
  const dem=el('small'),ds=el('div',{className:'bang'});
- const px=el('div',{className:'card',hidden:true},el('small',{textContent:'Chọn file Excel (.xlsx, .xls), rồi chọn tab cần cập nhật'}),file,kq_);
+ const px=el('div',{className:'card nhap-khach-excel',hidden:true},el('small',{textContent:'Chọn file Excel (.xlsx, .xls), rồi chọn tab cần cập nhật'}),file,kq_);
  const mo=(a,b)=>{a.hidden=!a.hidden;b.hidden=true;n1.className=form.hidden?'':'pri';n2.className=px.hidden?'':'pri'};
  const n1=el('button',{textContent:'➕ Thêm khách ▾',onclick:()=>{if(SUA){SUA='';draw();document.querySelector('.thanhtren .nhanh:last-child button').click();return}mo(form,px)}});
  const n2=el('button',{textContent:'📥 Nhập Excel ▾',onclick:()=>mo(px,form)});
