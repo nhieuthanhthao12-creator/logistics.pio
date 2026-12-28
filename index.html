@@ -753,7 +753,7 @@ async function nhapExcel(file,hop){
   rows.forEach((row,i)=>{
    const r={};Object.entries(row).forEach(([k,x])=>r[k.trim().toLowerCase()]=String(x).trim());
    const ten=r['tên công ty'];if(!ten)return;
-   const ls=(r['lịch sử chăm sóc']||'').split(/\r?\n/).filter(x=>x.trim()).map(nd=>({ngay:ngayTrong(nd),nd:nd.trim()}));
+   const ls=(r['lịch sử chăm sóc']||'').split(/\r?\n/).filter(x=>x.trim()).map(nd=>({ngay:ngayTrong(nd),nd:boNgay(nd)}));
    const nlh=ngayTrong(r['ngày liên hệ']||'');if(nlh&&!ls.some(x=>x.ngay===nlh))ls.unshift({ngay:nlh,nd:'Đã liên hệ'});
    const note=r['thông tin cập nhật']||'';
    ds.push({id:'x'+Date.now()+'_'+i,kind:'kh',ten,mst:r['mst']||'',dc:r['địa chỉ']||'',hang:r['dữ liệu hàng hóa']||'',lh:r['liên hệ']||'',tuyen:r['thị trường']||'',note,ls,tt:/đã book/i.test(note)?'Có booking':ls.length?'Đã liên hệ':'Chưa liên hệ',hen:'',sdt:'',nhom:r['nhóm']||''});
@@ -770,25 +770,29 @@ function xemTruoc(ds,hop){
   if(!y){y=ca.find(r=>chuan(r.ten)===t)||ca.find(r=>(!m||!soMST(r.mst))&&giong(r.ten,x.ten));if(y)loai='nghi'}
   truoc.push(x);
   const chon=el('select',{},...(y?[['bo','Bỏ qua'],['gop','Gộp vào khách cũ'],['them','Thêm thành khách mới']]:[['them','Thêm'],['bo','Bỏ qua']]).map(([value,textContent])=>el('option',{value,textContent})));
-  return{x,y,loai,chon,trongFile:truoc.includes(y)};
+  const doan=nhomCua(x),nhom=el('select',{},...(y?[['','Giữ nhóm cũ']]:[]).concat(NHOMKH.map(n=>[n,n])).map(([value,textContent])=>el('option',{value,textContent})));nhom.value=y?'':doan;
+  return{x,y,loai,chon,nhom,doan,trongFile:truoc.includes(y)};
  });
  const o=(t,mau)=>{const c=el('td',{textContent:t});c.style.cssText='padding:6px;border-bottom:1px solid var(--line);vertical-align:top;white-space:pre-line'+(mau?';background:'+mau:'');return c};
  const tr=dong.map(d=>{const mau=d.loai==='trung'?'rgba(239,68,68,.45)':d.loai?'rgba(245,179,1,.4)':'';
   const c=el('td',{},d.chon);c.style.cssText='padding:6px;border-bottom:1px solid var(--line)';
+  const g=el('td',{},d.nhom);g.style.cssText=c.style.cssText;
   return el('tr',{},o(d.x.ten),o(d.x.mst||'(trống)',mau),o(d.x.lh||'—'),o(d.loai==='trung'?'Trùng MST':d.loai?'Nghi trùng (tên)':'Mới',mau),
-   o(d.y?d.y.ten+'\nMST: '+(d.y.mst||'—')+(d.trongFile?'\n(dòng trên trong file)':''):''),c)});
- const t=el('table',{},el('tr',{},...['Tên công ty','MST','Liên hệ','Kết quả','Trùng với','Xử lý'].map(n=>el('th',{textContent:n}))),...tr);t.style.cssText='width:100%;min-width:760px;text-align:left';
+   o(d.y?d.y.ten+'\nMST: '+(d.y.mst||'—')+(d.trongFile?'\n(dòng trên trong file)':''):''),g,c)});
+ const t=el('table',{},el('tr',{},...['Tên công ty','MST','Liên hệ','Kết quả','Trùng với','Nhóm','Xử lý'].map(n=>el('th',{textContent:n}))),...tr);t.style.cssText='width:100%;min-width:760px;text-align:left';
  const dem=k=>dong.filter(d=>d.loai===k).length;
  const ok=el('button',{className:'pri',textContent:'OK, đưa vào data',onclick:async()=>{
   ok.disabled=true;const dich=new Map(),luuLai=new Set();
-  for(const{x,y,chon}of dong){
+  for(const{x,y,chon,nhom,doan}of dong){
    const cuY=y&&(cu.includes(y)?y:dich.get(y));
    if(chon.value==='bo'){if(cuY)dich.set(x,cuY);continue}
    if(chon.value==='gop'&&cuY){let doi=false;
     ['mst','dc','hang','lh','tuyen','note','nhom'].forEach(k=>{if(!cuY[k]&&x[k]){cuY[k]=x[k];doi=true}});
-    const co=new Set((cuY.ls||[]).map(l=>chuan(l.nd))),them=x.ls.filter(l=>!co.has(chuan(l.nd)));
+    const co=new Set((cuY.ls||[]).map(khoaLS)),them=x.ls.filter(l=>!co.has(khoaLS(l)));
     if(them.length){cuY.ls=[...them,...(cuY.ls||[])];doi=true}
+    if(nhom.value&&nhom.value!==cuY.nhomTay){cuY.nhomTay=nhom.value;doi=true}
     dich.set(x,cuY);if(doi)luuLai.add(cuY);continue}
+   if(nhom.value&&(y||nhom.value!==doan))x.nhomTay=nhom.value;
    dich.set(x,x);luuLai.add(x);
   }
   try{const rows=[...luuLai].map(({id,...data})=>({id,data}));
@@ -815,6 +819,11 @@ function docTab(ws){
 }
 function ngayTrong(t){const m=t.match(/(?<![\d\/])(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?(?![\d\/])/);if(!m||+m[1]<1||+m[1]>31||+m[2]<1||+m[2]>12)return'';
  const md=m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'),nam=+today().slice(0,4);return(m[3]||(nam+'-'+md>today()?nam-1:nam))+'-'+md}
+// Bỏ ngày (và chữ "ngày" đứng trước) khỏi nội dung khi web đã đọc được ngày đó
+function boNgay(t){if(!ngayTrong(t))return t.trim();
+ const s=t.normalize('NFC').replace(/(?:(?<![\p{L}])ngày\s*)?(?<![\d\/])\d{1,2}\/\d{1,2}(?:\/\d{4})?(?![\d\/])/iu,'').replace(/[ \t]{2,}/g,' ').replace(/^(?:[\s:,.*]|[-–](?!>))+|[\s:,\-–]+$/g,'').replace(/ +([,.;:])/g,'$1');
+ return s||'Đã liên hệ'}
+const khoaLS=l=>(l.ngay||'')+'|'+chuan(boNgay(l.nd||''));
 function soSanh(tabs,wb){
  const theoTen=new Map(),theoMST=new Map();
  const ghi=r=>{theoTen.set(chuan(r.ten),r);const m=soMST(r.mst);if(m){const a=theoMST.get(m)||[];a.push(r);theoMST.set(m,a)}};
@@ -831,8 +840,8 @@ function soSanh(tabs,wb){
    const cu=r.xl?.[tab]||{},doi=[],snap={};
    TRUONG.forEach(([k,ten])=>{const v=g[k]||'';if(v)snap[k]=v;
     if(v&&v!==r[k]&&(!r[k]||(cu[k]!==undefined&&cu[k]!==v))){r[k]=v;doi.push(ten)}});
-   const co=new Set((r.ls||[]).map(l=>chuan(l.nd))),them=[];
-   g.su.forEach(nd=>{if(!co.has(chuan(nd))){co.add(chuan(nd));them.push({ngay:ngayTrong(nd),nd})}});
+   const co=new Set((r.ls||[]).map(khoaLS)),them=[];
+   g.su.forEach(t=>{const l={ngay:ngayTrong(t),nd:boNgay(t)};if(!co.has(khoaLS(l))){co.add(khoaLS(l));them.push(l)}});
    if(them.length){r.ls=[...them,...(r.ls||[])];doi.push('+'+them.length+' dòng lịch sử')}
    const khacXL=JSON.stringify(cu)!==JSON.stringify(snap);
    if(khacXL)r.xl={...r.xl,[tab]:snap};
