@@ -464,11 +464,11 @@ html nav button.on{background:color-mix(in srgb,var(--acc) 14%,transparent)!impo
 html:root:root #view .bang th{background:color-mix(in srgb,var(--acc) 16%,var(--card))!important;color:var(--fg)!important}
 .lichcs{max-height:360px;overflow:auto}.lichcs details{border-bottom:1px solid var(--line)}.lichcs summary{cursor:pointer;padding:10px 0;font-weight:600}.lichcs .dongv{width:100%;display:flex!important;justify-content:space-between;text-align:left}.lichcs .dongv>span:first-child{flex:1}
 html:root:root[data-mau=hong]{--bg:color-mix(in srgb,var(--acc) 6%,#fff);--line:color-mix(in srgb,var(--acc) 20%,#e8e8ee);--fg:#2f2a3a;--mute:#6f6b7d}
-html:root:root #view .bang th{background:color-mix(in srgb,#64748b 22%,var(--card))!important}
-html:root:root #view .bang tr.kh.mo{background:color-mix(in srgb,var(--acc) 34%,var(--card))}
-html:root:root #view .bang tr.ct,html:root:root #view .bang tr.ct>td{background:var(--card)}
-html:root:root:is([data-mau=hong],[data-mau=sang]) #view .bang th{background:#1f3a5f!important;color:#fff!important}
-html:root:root:is([data-mau=hong],[data-mau=sang]) #view .bang tr.kh.mo{background:#d6e8ff}
+#view>.nutthem{justify-content:flex-end;margin:0 0 8px;gap:8px}
+@media screen and (min-width:800px){#view[data-tab=kh]{position:relative}#view>.nutthem{position:absolute;top:-6px;right:0;margin:0}}
+#view .thanhtren>.nhanh:last-child{margin-left:0}
+html:root:root:is([data-mau=hong],[data-mau=sang]) #view .bang th{background:color-mix(in srgb,#8a6a50 11%,#fff)!important;color:var(--fg)!important;border-bottom:2px solid color-mix(in srgb,var(--acc) 55%,#fff)}
+html:root:root:is([data-mau=hong],[data-mau=sang]) #view .bang tr.kh.mo,html:root:root:is([data-mau=hong],[data-mau=sang]) #view .bang tr.ct>td{background:#fff}
 </style></head><body><main>
 <h1><span class="logo">HT</span><span>HT Sale<small>Logistics CRM</small></span></h1>
 <nav id="nav"></nav>
@@ -628,7 +628,7 @@ function trangKhach(v){
  const dem=el('small'),ds=el('div',{className:'bang'});
  const px=el('div',{className:'card nhap-khach-excel',hidden:true},el('small',{textContent:'Chọn file Excel (.xlsx, .xls), rồi chọn tab cần cập nhật'}),file,kq_);
  const mo=(a,b)=>{a.hidden=!a.hidden;b.hidden=true;n1.className=form.hidden?'':'pri';n2.className=px.hidden?'':'pri'};
- const n1=el('button',{textContent:'➕ Thêm khách ▾',onclick:()=>{if(SUA){SUA='';draw();document.querySelector('.thanhtren .nhanh:last-child button').click();return}mo(form,px)}});
+ const n1=el('button',{textContent:'➕ Thêm khách ▾',onclick:()=>{if(SUA){SUA='';draw();document.querySelector('.nutthem button').click();return}mo(form,px)}});
  const n2=el('button',{textContent:'📥 Nhập Excel ▾',onclick:()=>mo(px,form)});
  const nhanhLoc=[['🔴 Cần hỏi thăm',LOC_TRE,tre],['📅 Đến hẹn','Đến hẹn',r=>r.hen&&r.hen<=today()],['📞 Cần gọi','📞 Cần gọi',r=>r.goi]].map(([t,val,f])=>el('button',{textContent:t+' ('+kh.filter(f).length+')',onclick:()=>{loc.value=loc.value===val?'Tất cả':val;ve()}},));
  nhanhLoc.forEach((b,i)=>b.dataset.loc=[LOC_TRE,'Đến hẹn','📞 Cần gọi'][i]);
@@ -643,7 +643,7 @@ function trangKhach(v){
  tim.value=BL.q;sx.setAttribute('aria-label','Sắp xếp');
  const nutBL=el('button',{type:'button',onclick:()=>{BL.mo=!BL.mo;hopBL.hidden=!BL.mo}});
  const hopBL=el('div',{className:'card boloc',hidden:!BL.mo},el('label',{},'Liên hệ từ ngày',tuN),el('label',{},'Đến ngày',denN),el('label',{},'Xuất / nhập',xn),el('button',{type:'button',textContent:'Xóa lọc',onclick:()=>{tuN.value=denN.value=xn.value=sx.value=tim.value=tgS.value='';loc.value='Tất cả';BL.nam='';ve();draw()}}));
- v.append(el('div',{className:'thanhtren'},chip,el('div',{className:'nhanh nhacviec'},...nhanhLoc),el('div',{className:'nhanh'},n1,n2)),thongKe,...(SUA?[]:[form]),px,el('div',{className:'khungloc'},el('div',{className:'thanhloc'},tim,loc,tgS,namS,nutBL),hopBL,el('div',{className:'hang2'},daiLo,dem,sx)),ds);
+ v.append(el('div',{className:'nhanh nutthem'},n1,n2),el('div',{className:'thanhtren'},chip,el('div',{className:'nhanh nhacviec'},...nhanhLoc)),thongKe,...(SUA?[]:[form]),px,el('div',{className:'khungloc'},el('div',{className:'thanhloc'},tim,loc,tgS,namS,nutBL),hopBL,el('div',{className:'hang2'},daiLo,dem,sx)),ds);
  kh.sort((a,b)=>!!b.goi-!!a.goi||tre(b)-tre(a)||ganNhat(a).localeCompare(ganNhat(b)));
  const ve=()=>{
   LOC=loc.value;nhanhLoc.forEach(b=>b.className=b.dataset.loc===LOC?'pri':'');
