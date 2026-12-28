@@ -639,12 +639,12 @@ function trangKhach(v){
  const bang=rows=>{
   const ten=['Công ty / MST','Hàng hóa','Xuất nhập / Thị trường','Liên hệ','Tình trạng','Gần nhất','Hẹn / việc tiếp','Thao tác'];
   let w=[23,14,16,13,10,8,7,9];try{const x=COT||JSON.parse(localStorage.getItem('cot9'));if(x?.length===8)w=x}catch(e){}
-  const cols=w.map(n=>{const c=el('col');c.style.width=n+'%';return c}),t=el('table');
+  const pc=n=>n*100/(100-w[w.length-1])+'%',cols=w.map((n,i)=>{const c=el('col');c.style.width=i===w.length-1?'104px':pc(n);return c}),t=el('table');   // cột Thao tác vừa đủ 3 nút
   t.style.width='100%';t.style.minWidth='980px';
-  const th=ten.map((n,i)=>{if(i===ten.length-1)return el('th',{},n);
+  const th=ten.map((n,i)=>{if(i>=ten.length-2)return el('th',{},n);
    const keo=el('span',{className:'keo',title:'Kéo để chỉnh độ rộng'});
-   keo.onpointerdown=e=>{e.preventDefault();const x0=e.clientX,a0=w[i],tong=w[i]+w[i+1],rong=t.offsetWidth,min=Math.min(60/rong*100,tong/2),minP=i===w.length-2?Math.min(130/rong*100,w[i+1]):min;keo.setPointerCapture(e.pointerId);
-    keo.onpointermove=m=>{w[i]=Math.min(tong-minP,Math.max(min,a0+(m.clientX-x0)/rong*100));w[i+1]=tong-w[i];cols[i].style.width=w[i]+'%';cols[i+1].style.width=w[i+1]+'%'};
+   keo.onpointerdown=e=>{e.preventDefault();const x0=e.clientX,a0=w[i],tong=w[i]+w[i+1],rong=t.offsetWidth,min=Math.min(60/rong*100,tong/2),minP=min;keo.setPointerCapture(e.pointerId);
+    keo.onpointermove=m=>{w[i]=Math.min(tong-minP,Math.max(min,a0+(m.clientX-x0)/rong*100));w[i+1]=tong-w[i];cols[i].style.width=pc(w[i]);cols[i+1].style.width=pc(w[i+1])};
     keo.onlostpointercapture=()=>{keo.onpointermove=null;COT=[...w];try{localStorage.setItem('cot9',JSON.stringify(w))}catch(z){}sb.auth.updateUser({data:{cot:COT}}).then(({error})=>{if(error)$('st').textContent='Chưa lưu được độ rộng cột vào tài khoản.'}).catch(()=>{$('st').textContent='Chưa lưu được độ rộng cột vào tài khoản.'});}};
    return el('th',{},n,keo)});
   t.append(el('colgroup',{},...cols),el('tr',{},...th),...rows);return t;
