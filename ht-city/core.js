@@ -44,8 +44,17 @@ const TT = (() => {
   let S = 3;   // số điểm màn hình thật cho 1 điểm ảnh game, luôn là số nguyên để hình nét
   const NHA_RIENG = { id:'rieng', ten:'Phòng trọ của tôi', icon:'💛', mau:'#f2a03d' };
   // cua = chân cửa các nhà; cay = cây; vat = vật cản khác [x, y, rộng, cao]
+  // Cảnh đồ hoạ mới dùng toạ độ game 464×288, giữ bản đồ cũ nếu file ảnh không tải cùng bản cập nhật.
+  const ART = typeof HT_ART === 'undefined' ? null : HT_ART;
+  const nenMoi = new Image(), nhanVatMoi = new Image();
+  if (ART) { nenMoi.src = ART.nen; nhanVatMoi.src = ART.nguoi; }
   const BD = {
-    lang:{ ten:'Thành phố', w:480, h:320,
+    lang:ART ? { ten:'Thành phố', w:464, h:288,
+      cua:{ 'truong-hoc':[187,146], 'ben-cang':[330,146], 'quan-tra':[67,261], 'quan-ca-phe':[183,261] },
+      cay:[],
+      // Tường/nhà, vườn cây, bờ kè; đường chính và vỉa hè dưới cùng luôn thông nhau.
+      vat:[[0,0,416,145],[0,187,114,73],[122,187,15,73],[139,187,116,73],[270,187,116,73],[416,0,48,288],[0,278,416,10]],
+      duong:[] } : { ten:'Thành phố', w:480, h:320,
       cua:{ 'truong-hoc':[216,96], 'ben-cang':[360,96], 'quan-tra':[72,240], 'quan-ca-phe':[216,240] },
       cay:[[6,70],[132,70],[152,70],[400,70],[6,214],[132,214],[320,214],[390,214],[8,294],[100,294],[200,294],[340,294]],
       vat:[[424,0,56,150],[424,174,56,146],[36,20,72,76],[112,226,48,12]],
@@ -68,7 +77,7 @@ const TT = (() => {
   const vatCan = () => {
     const b = BD[tenBD];
     return [
-      ...Object.entries(b.cua).map(([id, [x, y]]) => { const cao = tenBD === 'lang' ? caoNha(id) : 48; return [x - 32, y - cao, 64, cao]; }),
+      ...(ART && tenBD === 'lang' ? [] : Object.entries(b.cua).map(([id, [x, y]]) => { const cao = tenBD === 'lang' ? caoNha(id) : 48; return [x - 32, y - cao, 64, cao]; })),
       ...b.cay.map(([x, y]) => [x + 4, y + 12, 12, 10]),
       ...b.vat
     ];
@@ -100,6 +109,11 @@ const TT = (() => {
   function veNen(t) {
     if (tenBD === 'nha') return veTrongNha(t);
     if (tenBD === 'trai') return veKhuTro(t);
+    if (ART) {
+      if (nenMoi.complete && nenMoi.naturalWidth) g.drawImage(nenMoi, 0, 0, W, H);
+      else o('#405565', 0, 0, W, H);
+      return;
+    }
     for (let y = 0; y < H; y += 16) for (let x = 0; x < W; x += 16) T(1, 20, x, y);
     // đường ngang hàng 7-8 và 16-17, đường dọc cột 17-18
     for (const r of [7, 16]) for (let i = 0; i < 26; i++) { T(10, 19, i * 16, r * 16); T(10, 19, i * 16, r * 16 + 16); o('#e9e9f0', i * 16 + 3, r * 16 + 15, 9, 2); }
@@ -213,7 +227,22 @@ const TT = (() => {
     len:['.....oooooo.....','...oonnnnnnoo...','...onnnnnnnno...','..oNNNNNNNNNNo..','oonnnnnnnnnnnnoo','.ooohhHhhHhhooo.','..ohhhhhhhhhho..','..ohhHhhhhHhho..','..ohhhhhhhhhho..','..ohhhhhhhhhho..','..oohhhhhhhhoo..','....oohhhhoo....'],
     ngang:['.....oooooo.....','...oonnnnnnoo...','...onnnnnnnno...','..oNNNNNNNNNNo..','oonnnnnnnnnnnnoo','.ooohHhhhhHhooo.','..osshhhhhhhhho.','..osssshhhhhhho.','..ossweshhhhhho.','..osseeshshhhho.','..osmsssshhhho..','...oossssoooo...']
   };
+  let nhinPhai = true;
   function veNguoi(t) {
+    if (ART && nhanVatMoi.complete && nhanVatMoi.naturalWidth) {
+      const x = Math.round(p.x), y = Math.round(p.y);
+      const di = p.buoc > 0, f = di ? Math.floor(p.buoc * 1.6) % 2 : Math.floor(t / 600) % 2;
+      const ngang = p.huong === 'trai' || p.huong === 'phai';
+      if (ngang) nhinPhai = p.huong === 'phai';
+      const cot = (ngang ? 0 : p.huong === 'xuong' ? 2 : 4) + f;
+      const nhun = di ? f : Math.floor(t / 600) % 2;
+      bong(x, y, 7);
+      g.save(); g.translate(x, y - nhun);
+      if (ngang && !nhinPhai) g.scale(-1, 1);
+      g.drawImage(nhanVatMoi, cot * 32, 0, 32, 55, -8, -27, 16, 27.5);
+      g.restore();
+      return;
+    }
     const x = Math.round(p.x), y = Math.round(p.y), di = p.buoc > 0, f = Math.floor(p.buoc) % 4;
     const nhun = di ? (f % 2) : (Math.floor(t / 600) % 2), ngang = p.huong === 'trai' || p.huong === 'phai', lat = p.huong === 'phai';
     bong(x, y, 8);
@@ -325,7 +354,9 @@ const TT = (() => {
 
   // ----- các điểm bấm vào được: r = vùng bấm, dung = chỗ đứng -----
   function diem() {
-    const ds = Object.entries(CUA).map(([id, [x, y]]) => ({ id, r:[x - 36, y - 72, 72, 78], dung:[x, y + 7],
+    const vungPho = { 'truong-hoc':[116,20,138,133], 'ben-cang':[260,15,126,138],
+      'quan-tra':[28,188,86,80], 'quan-ca-phe':[137,188,118,80] };
+    const ds = Object.entries(CUA).map(([id, [x, y]]) => ({ id, r:ART && tenBD === 'lang' ? vungPho[id] : [x - 36, y - 72, 72, 78], dung:[x, y + 7],
       ten: id === 'rieng' ? '🚪 Vào phòng trọ' : khu.find(k => k.id === id).icon + ' ' + khu.find(k => k.id === id).ten,
       lam: id === 'rieng' ? () => doiMap('nha', 120, 138, 'len') : () => moKhu(id) }));
     if (tenBD === 'nha') ds.push(
@@ -368,7 +399,7 @@ const TT = (() => {
     const x = camX + (e.clientX - r.left) / r.width * VW, y = camY + (e.clientY - r.top) / r.height * VH;
     dich = diem().find(d => x >= d.r[0] && x <= d.r[0] + d.r[2] && y >= d.r[1] && y <= d.r[1] + d.r[3]) || null;
     let [tx, ty] = dich ? dich.dung : [x, y];
-    if (!dich && tenBD === 'lang' && x < 20) [tx, ty] = [6, 122];
+    if (!dich && tenBD === 'lang' && x < 20) [tx, ty] = [6, ART ? 165 : 122];
     if (!dich && tenBD === 'trai' && x > W - 40 && y > 76 && y < 140) [tx, ty] = [W - 6, 122];
     if (!dich && tenBD === 'nha' && y > 144 && Math.abs(x - 120) < 24) [tx, ty] = [120, 156];
     loTrinh = timDuong(tx, ty); khoaCua = null;
@@ -393,7 +424,7 @@ const TT = (() => {
     p.x += dx; p.y += dy; p.buoc = phim || loTrinh.length ? p.buoc + dt * 9 : 0;
 
     // qua map khác
-    if (tenBD === 'trai' && p.x > W - 10) return doiMap('lang', 20, 122, 'phai');
+    if (tenBD === 'trai' && p.x > W - 10) return doiMap('lang', 20, ART ? 165 : 122, 'phai');
     if (tenBD === 'lang' && p.x < 10) return doiMap('trai', 340, 122, 'trai');
     if (tenBD === 'nha' && p.y > H - 8 && Math.abs(p.x - 120) < 18) return doiMap('trai', 90, 112, 'xuong');
 
@@ -415,12 +446,19 @@ const TT = (() => {
     g.imageSmoothingEnabled = false;
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#241a2e'; g.fillRect(0, 0, c.width, c.height);
     g.setTransform(S, 0, 0, S, -camX * S, -camY * S);
-    veRia(); veNen(t); veXe(t);
+    veRia(); veNen(t);
+    if (ART && tenBD === 'lang') {
+      // Chính ảnh nền đã có nhà, biển và công viên. Không vẽ đè bộ tile cũ.
+      veNhanPho();
+      veNguoi(t);
+    } else {
+    veXe(t);
     const nhaO = Object.keys(CUA).map(id => id === 'rieng' ? NHA_RIENG : khu.find(k => k.id === id));
     // vẽ theo thứ tự trên -> dưới để nhân vật đứng sau cây thì bị che
     [...BD[tenBD].cay.map(([x, y]) => [y + 22, () => veCay(x, y)]), ...nhaO.map(k => [CUA[k.id][1], () => veNha(k, t)]), ...THU.filter(v => v.map === tenBD).map(v => [v.y, () => veThu(v, t)]), [p.y, () => veNguoi(t)]]
       .sort((a, b) => a[0] - b[0]).forEach(v => v[1]());
     veTroi(t);
+    }
     // dấu chỗ sắp tới
     if (loTrinh.length) { const [x, y] = loTrinh[loTrinh.length - 1], r = 4 + Math.round(Math.sin(t / 120)); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(x, y, r + 2, r / 2 + 1, 0, 0, 7); g.stroke(); }
     if (toi > 0) { g.globalAlpha = Math.min(1, toi); o('#1b1026', camX, camY, VW, VH); g.globalAlpha = 1; }
@@ -432,7 +470,7 @@ const TT = (() => {
   function canKhung() {
     const dpr = window.devicePixelRatio || 1, rong = innerWidth * dpr, cao = innerHeight * dpr;
     const vua = Math.max(1, Math.floor(Math.min(rong / 200, cao / 280)));
-    S = Math.max(1, vua + chinh);
+    S = ART && tenBD === 'lang' ? Math.max(.75, Math.min(rong / W, cao / H) * Math.pow(1.25, chinh)) : Math.max(1, vua + chinh);
     VW = Math.ceil(rong / S); VH = Math.ceil(cao / S);
     c.width = VW * S; c.height = VH * S; c.style.width = c.width / dpr + 'px'; c.style.height = c.height / dpr + 'px';
   }
@@ -442,9 +480,23 @@ const TT = (() => {
     try { localStorage.setItem('thitran:phong', chinh); } catch (e) {}
   }
 
+  function veNhanPho() {
+    // Nhãn nhỏ ở phía trên cửa giúp nhận ra bốn khu trải nghiệm.
+    const ds = [
+      ['Trường học',187,27], ['Quán trà',67,198],
+      ['Quán cà phê',183,198], ['← Khu trọ',23,157]
+    ];
+    g.font = 'bold 7px system-ui,sans-serif'; g.textAlign = 'center';
+    for (const [ten,x,y] of ds) {
+      const w = g.measureText(ten).width + 10;
+      g.fillStyle = '#243a40e0'; g.beginPath(); g.roundRect(x-w/2,y-5,w,10,2); g.fill();
+      g.fillStyle = '#fff8e7'; g.fillText(ten,x,y+2.5);
+    }
+  }
+
   // phần ngoài rìa map: kéo dài cỏ, đường, biển cho kín màn hình
   function veRia() {
-    if (tenBD === 'nha') return;   // trong phòng thì để tối xung quanh
+    if (tenBD === 'nha' || (ART && tenBD === 'lang')) return;   // không kéo dài ảnh nền
     for (let y = Math.floor(camY / 16) * 16; y < camY + VH; y += 16) for (let x = Math.floor(camX / 16) * 16; x < camX + VW; x += 16) {
       if (x >= 0 && y >= 0 && x + 16 <= W && y + 16 <= H) continue;
       if (tenBD === 'lang' && x >= 416) { o('#3c82c0', x, y, 16, 16); if (nhieu(x, y) > .7) o('#bfe8ff', x + 4, y + 8, 7, 1); continue; }
