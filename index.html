@@ -672,7 +672,7 @@ function trangKhach(v){
    el('td',{},el('b',{textContent:r.ten}),el('small',{textContent:r.mst||''}),...(sap?[el('span',{className:'nhan lo',textContent:'📦 '+day(sap.d)+' · '+conNgay(sap.d)})]:[])),
    td(r.hang||'—','nhieu'),oXNK(r),td(r.lh||r.sdt||'—','nhieu'),
    el('td',{},el('span',{className:'nhan '+({'Có booking':'xanh','Đã báo giá':'vang','Đang đàm phán':'vang','Đã liên hệ':'lam','Mất':'do'}[tt]||'xam'),textContent:tt})),
-   el('td',{},el('span',{className:'nhan ngay'+(so===null?'':so<=7?' xl':so<=14?' vg':' do'),textContent:g?so+' ngày':'chưa có',title:g?day(g):''}),...(g?[el('small',{textContent:day(g)})]:[])),
+   el('td',{},el('span',{className:'nhan ngay'+(so===null?'':so<=7?' xl':so<=14?' vg':' do'),textContent:g?so+' ngày':'chưa có',title:g?day(g):''})),
    td([day(r.hen)||'Chưa hẹn',r.viec].filter(Boolean).join('\n'),'nhieu'),
    el('td',{className:'thaotac'},ic('mat','Xem chi tiết',bam),ic('goi',r.goi?'Bỏ đánh dấu cần gọi':'Đánh dấu cần gọi',async()=>{const {id,...o}=r;o.goi=r.goi?'':'1';if(await run(()=>col.doc(id).set(o)))draw()},r.goi?'pri':''),ic('but','Sửa hồ sơ',moSua)));
   row.dataset.id=r.id;
