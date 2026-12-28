@@ -5,26 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HT City</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏙️</text></svg>">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=city-life-4">
 </head>
 <body>
 <main><div id="ban-do"></div></main>
-<header>
-  <h1>🏙️ HT City</h1>
-  <div class="hud"><button id="troi">🌤️ …</button><span id="ngay"></span><span>⭐ <b id="diem">0</b> điểm</span><span id="cap"></span></div>
+<header class="game-hud">
+  <div class="city-mark" aria-label="HT City">
+    <span class="city-emblem" aria-hidden="true">🏙️</span>
+    <div class="city-name"><h1>HT City</h1><span id="vi-tri">Phòng trọ</span></div>
+  </div>
+  <div class="hud">
+    <button id="ngay" class="hud-calendar" type="button" aria-label="Mở lịch tháng" title="Mở lịch tháng">
+      <span class="hud-clock-icon" aria-hidden="true">◷</span>
+      <span class="hud-date"><b id="gio">--:--</b><span id="ngay-chu">Đang tải ngày</span></span>
+      <span class="hud-arrow" aria-hidden="true">▾</span>
+    </button>
+    <button id="troi" type="button" class="hud-weather" title="Xem thời tiết">🌤️ …</button>
+    <div class="hud-level" aria-label="Điểm kinh nghiệm">
+      <div class="hud-level-top"><span id="cap">Cấp 1</span><span class="hud-points">★ <b id="diem">0</b></span></div>
+      <progress id="xp" max="100" value="0" aria-label="Tiến độ lên cấp"></progress>
+    </div>
+  </div>
 </header>
 <nav id="nut" aria-label="Tiện ích">
   <button id="n-thoitiet">🌤️<small>Thời tiết</small></button>
   <button id="n-dienthoai">📱<small>Điện thoại</small></button>
   <button id="n-nhatky">📔<small>Nhật ký</small></button>
   <div class="co"><button id="n-nho" aria-label="Thu nhỏ">➖</button><button id="n-to" aria-label="Phóng to hình">➕</button></div>
-  <button id="n-full">⛶<small>Full</small></button>
+  <button id="n-full" aria-label="Toàn màn hình">⛶<small>Toàn màn</small></button>
 </nav>
 <dialog id="web" aria-label="HT Sale">
   <button id="dong-web" title="Về phố" aria-label="Về phố">✕</button>
   <div id="khung-web"></div>
 </dialog>
-<dialog id="hop">
+<dialog id="hop" aria-labelledby="hop-ten">
   <div class="dau"><h2 id="hop-ten"></h2><button id="dong" aria-label="Đóng">✕</button></div>
   <div id="hop-noi-dung"></div>
 </dialog>
@@ -34,7 +48,7 @@
 <script src="map-pho-2.js"></script>
 <script src="map-tro.js"></script>
 <script src="map-phong.js"></script>
-<script src="core.js?v=city-art-3"></script>
+<script src="core.js?v=city-life-4"></script>
 <script src="khu/nha.js"></script>
 <script src="khu/ben-cang.js"></script>
 <script src="khu/truong-hoc.js"></script>

@@ -12,6 +12,8 @@ const TT = (() => {
     const d = await doc('diem', 0);
     $('diem').textContent = d;
     $('cap').textContent = 'Cấp ' + (1 + Math.floor(d / 100));
+    const tienDo=Math.max(0,Number(d)||0)%100;
+    if($('xp')) { $('xp').value=tienDo; $('xp').title=tienDo+'/100 điểm lên cấp'; }
   }
   async function congDiem(n) { await luu('diem', (await doc('diem', 0)) + n); await veDiem(); }
 
@@ -30,6 +32,7 @@ const TT = (() => {
       if (!$('khung-web').firstChild) $('khung-web').append(el('iframe', { src:k.web, title:'HT Sale' }));
       $('web').showModal(); return;
     }
+    $('hop').dataset.kieu = k.id;
     $('hop-ten').textContent = k.icon + ' ' + k.ten;
     const vung = el('div');
     $('hop-noi-dung').replaceChildren(vung);
@@ -142,13 +145,13 @@ const TT = (() => {
       if (anh.complete && anh.naturalWidth) {
         g.drawImage(anh, 0, 0, W, H);
         if (tenBD === 'nha') {
-          const now = new Date();
-          // Đồng hồ chạy thật như bản cũ; cửa sổ sáng hơn vào ban ngày.
-          if (now.getHours() >= 6 && now.getHours() < 18) {
+          const now = phanGioVN();
+          // Đồng hồ và ánh sáng cùng theo múi giờ của HT City.
+          if (Number(now.hour) >= 6 && Number(now.hour) < 18) {
             o('#9fdbf4c0',169,57,20,26); o('#9fdbf4c0',193,57,19,26);
           }
           g.fillStyle = '#3a281d'; g.font = 'bold 9px system-ui,sans-serif'; g.textAlign = 'center';
-          g.fillText(now.toTimeString().slice(0,5),262,70);
+          g.fillText(now.hour+':'+now.minute,262,70);
         }
       } else o('#241a2e',0,0,W,H);
       return;
@@ -443,20 +446,36 @@ const TT = (() => {
   function doiMap(ten, x, y, huong) {
     tenBD = ten; const b = BD[ten]; CUA = b.cua; W = b.w; H = b.h;
     p.x = x; p.y = y; p.huong = huong; loTrinh = []; dich = null; khoaCua = null; toi = 1; bao = '📍 ' + b.ten; giu.clear(); canKhung();
+    if($('vi-tri'))$('vi-tri').textContent=b.ten;
   }
 
   // Ca làm việc theo giờ Việt Nam, không phụ thuộc múi giờ thiết bị.
-  // Mỗi ngày chỉ tự vào công ty một lần; người dùng vẫn có thể chủ động ra phố.
+  // Mỗi ngày chỉ đặt nhân vật trước PIO một lần; người dùng tự quyết định lúc vào HT Sale.
   const GIO_VN = new Intl.DateTimeFormat('en-GB', {
     timeZone:'Asia/Ho_Chi_Minh', year:'numeric', month:'2-digit', day:'2-digit',
     weekday:'short', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
   });
+  const THU_ANH=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const THU_VI=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+  const phanGioVN = (now=new Date()) => Object.fromEntries(GIO_VN.formatToParts(now).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
+  function lichCa(thu) {
+    return thu===0 ? {loai:'nghi',tu:0,den:0,gio:'Nghỉ'} :
+      thu===6 ? {loai:'sang',tu:510,den:690,gio:'08:30 – 11:30'} :
+      {loai:'ngay',tu:510,den:1050,gio:'08:30 – 17:30'};
+  }
   function caLam(now = new Date()) {
-    const a = Object.fromEntries(GIO_VN.formatToParts(now).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
-    const phut = Number(a.hour)*60 + Number(a.minute);
-    const het = a.weekday==='Sat' ? 11*60+30 :
-      ['Mon','Tue','Wed','Thu','Fri'].includes(a.weekday) ? 17*60+30 : 0;
-    return phut>=8*60+30 && phut<het ? a.year+'-'+a.month+'-'+a.day : null;
+    const a=phanGioVN(now), ca=lichCa(THU_ANH.indexOf(a.weekday));
+    const phut=Number(a.hour)*60+Number(a.minute);
+    return phut>=ca.tu && phut<ca.den ? a.year+'-'+a.month+'-'+a.day : null;
+  }
+  function capNhatGio(now=new Date()) {
+    const a=phanGioVN(now);
+    const gio=a.hour+':'+a.minute, ngay=THU_VI[THU_ANH.indexOf(a.weekday)]+', '+Number(a.day)+'/'+Number(a.month);
+    // Chịu được HTML cũ trong lúc bộ nhớ đệm của web đang cập nhật.
+    if($('gio')&&$('ngay-chu')){
+      $('gio').textContent=gio; $('ngay-chu').textContent=ngay;
+    } else $('ngay').textContent='📅 '+ngay;
+    $('ngay').setAttribute('aria-label','Mở lịch tháng, '+ngay+' lúc '+gio);
   }
   let caDaVao = null;
   function capNhatCa(now = new Date()) {
@@ -468,10 +487,9 @@ const TT = (() => {
     if (dangMo()) return;
     const [x,y] = BD.lang.cua['ben-cang'];
     doiMap('lang', x, y+(MOI?8:7), 'len');
-    khoaCua='ben-cang';
-    bao='🏢 Công ty · Giờ làm việc';
+    khoaCua=null; // có thể bấm hoặc đi lên cửa PIO ngay sau khi hiện cảnh
+    bao='🏢 Trước PIO · Bấm vào công ty để mở HT Sale';
     caDaVao=ca;
-    moKhu('ben-cang');
   }
 
   // ----- tìm đường trên lưới 8px -----
@@ -648,7 +666,81 @@ const TT = (() => {
   }
 
   // ---------- các nút tiện ích ----------
-  function moHop(ten) { $('hop-ten').textContent = ten; const v = el('div'); $('hop-noi-dung').replaceChildren(v); if (!$('hop').open) $('hop').showModal(); return v; }
+  function moHop(ten, kieu='') {
+    $('hop').dataset.kieu=kieu;
+    $('hop-ten').textContent=ten;
+    const v=el('div');
+    $('hop-noi-dung').replaceChildren(v);
+    if (!$('hop').open) $('hop').showModal();
+    return v;
+  }
+
+  // Lịch tháng dùng ngày Việt Nam, với thứ Hai là cột đầu và lịch làm việc chung với ca tự động.
+  const soNgayThang=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+  const thuCuaNgay=(y,m,d)=>new Date(Date.UTC(y,m-1,d)).getUTCDay();
+  function moLich() {
+    const v=moHop('🗓️ Lịch tháng','lich');
+    const ngayHT=()=>{const a=phanGioVN();return {y:Number(a.year),m:Number(a.month),d:Number(a.day)};};
+    let chon=ngayHT(), y=chon.y, m=chon.m;
+    const tieuDe=el('h3',{className:'lich-thang'});
+    const lui=el('button',{className:'lich-chuyen',type:'button',textContent:'‹',onclick:()=>chuyen(-1)});
+    const toi=el('button',{className:'lich-chuyen',type:'button',textContent:'›',onclick:()=>chuyen(1)});
+    lui.setAttribute('aria-label','Tháng trước'); toi.setAttribute('aria-label','Tháng sau');
+    const homNay=el('button',{className:'lich-hom-nay',type:'button',textContent:'Hôm nay',onclick:()=>{
+      chon=ngayHT(); y=chon.y; m=chon.m; veThang();
+    }});
+    const grid=el('div',{className:'lich-grid'});
+    const chiTiet=el('div',{className:'lich-chi-tiet'});
+    const legend=el('div',{className:'lich-chu-giai'},
+      ...[['ngay','Ngày làm việc'],['sang','Thứ Bảy · nửa ngày'],['nghi','Ngày nghỉ']].map(([loai,ten])=>
+        el('span',{},el('i',{className:'lich-cham ca-'+loai}),ten)));
+    const nutNgay=new Map();
+    function veChiTiet() {
+      const thu=thuCuaNgay(chon.y,chon.m,chon.d), ca=lichCa(thu);
+      chiTiet.className='lich-chi-tiet'+(ca.loai==='nghi'?' nghi':'');
+      chiTiet.replaceChildren(
+        el('div',{},el('b',{textContent:THU_VI[thu]+', '+chon.d+'/'+chon.m+'/'+chon.y}),
+          el('small',{textContent:ca.loai==='nghi'?'Nghỉ theo lịch tuần':'Lịch làm việc tại PIO'})),
+        el('span',{className:'lich-gio',textContent:ca.gio}));
+      for(const [d, nut] of nutNgay) {
+        const selected=chon.y===y&&chon.m===m&&chon.d===d;
+        nut.className=nut.dataset.co+(selected?' dang-chon':'');
+        nut.setAttribute('aria-pressed',String(selected));
+      }
+    }
+    function veThang() {
+      const hn=ngayHT();
+      tieuDe.textContent='Tháng '+m+' · '+y;
+      nutNgay.clear();
+      const ds=['T2','T3','T4','T5','T6','T7','CN'].map((ten,i)=>el('span',{
+        className:'lich-thu'+(i>=5?' cuoi-tuan':''),textContent:ten
+      }));
+      const dau=(thuCuaNgay(y,m,1)+6)%7, n=soNgayThang(y,m);
+      for(let i=0;i<dau;i++)ds.push(el('span',{className:'lich-trong'}));
+      for(let d=1;d<=n;d++){
+        const thu=thuCuaNgay(y,m,d), ca=lichCa(thu), laHomNay=hn.y===y&&hn.m===m&&hn.d===d;
+        const co='lich-o ca-'+ca.loai+(laHomNay?' hom-nay':'');
+        const nut=el('button',{className:co,type:'button',onclick:()=>{
+          chon={y,m,d};veChiTiet();
+        }},el('span',{textContent:String(d)}),el('i',{className:'lich-cham'}));
+        nut.dataset.co=co;
+        nut.setAttribute('aria-label',THU_VI[thu]+', '+d+'/'+m+'/'+y+' · '+ca.gio);
+        if(laHomNay)nut.setAttribute('aria-current','date');
+        nutNgay.set(d,nut);ds.push(nut);
+      }
+      for(let i=0;i<(7-(dau+n)%7)%7;i++)ds.push(el('span',{className:'lich-trong'}));
+      grid.replaceChildren(...ds);
+      veChiTiet();
+    }
+    function chuyen(n){
+      const next=new Date(Date.UTC(y,m-1+n,1));
+      y=next.getUTCFullYear(); m=next.getUTCMonth()+1;
+      chon={y,m,d:Math.min(chon.d,soNgayThang(y,m))};
+      veThang();
+    }
+    v.append(el('div',{className:'lich-dieu-huong'},lui,tieuDe,toi,homNay),grid,legend,chiTiet);
+    veThang();
+  }
   const TP = { 'TP. Hồ Chí Minh':[10.78,106.70], 'Hà Nội':[21.03,105.85], 'Hải Phòng':[20.86,106.68], 'Đà Nẵng':[16.05,108.22], 'Cần Thơ':[10.04,105.75], 'Bình Dương':[10.98,106.65] };
   const troi = m => m === 0 ? ['☀️','Trời quang'] : m <= 3 ? ['⛅','Có mây'] : m <= 48 ? ['🌫️','Sương mù'] : m <= 67 || (m >= 80 && m <= 82) ? ['🌧️','Mưa'] : m >= 95 ? ['⛈️','Dông'] : ['☁️','Nhiều mây'];
   async function layTroi(tp) {
@@ -710,13 +802,15 @@ const TT = (() => {
       $('n-nhatky').onclick = () => moKhu('quan-ca-phe');
       $('n-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
       $('dong').onclick = () => $('hop').close();
-      $('ngay').textContent = '📅 ' + new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric' });
+      $('ngay').onclick=moLich;
+      if($('vi-tri'))$('vi-tri').textContent=BD[tenBD].ten;
       veDiem();
-      capNhatCa();
-      setInterval(capNhatCa, 15000);
-      addEventListener('focus', ()=>capNhatCa());
-      if (document.addEventListener) document.addEventListener('visibilitychange', ()=> {
-        if (!document.hidden) capNhatCa();
+      const capNhatNgay=()=>{capNhatGio();capNhatCa();};
+      capNhatNgay();
+      setInterval(capNhatNgay,15000);
+      addEventListener('focus',capNhatNgay);
+      if(document.addEventListener)document.addEventListener('visibilitychange',()=>{
+        if(!document.hidden)capNhatNgay();
       });
     }
   };
