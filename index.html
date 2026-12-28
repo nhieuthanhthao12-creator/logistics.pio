@@ -889,13 +889,13 @@ function mucTieu(v){
  if(!M){v.append(el('div',{className:'card rong4',textContent:'🎯 Chưa có chỉ tiêu tháng này. Vào tab Khách, nhập file theo dõi tháng.'}));return}
  const w=M.weeks.find(x=>t<=x.den)||M.weeks[M.weeks.length-1];
  const ev=list('kh').flatMap(k=>{const dau=(k.ls||[]).filter(x=>!x.rc).map(x=>x.ngay).filter(Boolean).sort()[0];
-  return(k.ls||[]).filter(x=>!x.rc&&x.ngay&&x.ngay<=t).map(x=>({...x,ten:chuan(k.ten),moi:x.src?x.src==='nk':x.ngay===dau}))});
+  return(k.ls||[]).filter(x=>x.ngay&&x.ngay<=t).map(x=>({...x,ten:chuan(k.ten),moi:!x.rc&&(x.src?x.src==='nk':x.ngay===dau)}))});
  list('bq').forEach(q=>{if(q.ngay)ev.push({ngay:q.ngay,ten:chuan(q.khach),bg:1})});
  const dem=(tu,den)=>{const a=ev.filter(x=>x.ngay>=tu&&x.ngay<=den),u=(f,k)=>new Set(a.filter(f).map(k)).size;
-  return[a.filter(x=>x.moi).length,u(x=>x.bg,x=>x.ten),u(x=>x.bg,x=>x.ten+x.ngay),u(x=>x.gap,x=>x.ten+x.ngay)]};
+  return[a.filter(x=>x.moi).length,u(x=>x.bg,x=>x.ten),u(x=>x.bg,x=>x.ten+x.ngay),u(x=>x.gap,x=>x.ten+x.ngay),u(x=>x.rc,x=>x.ten+x.ngay)]};
  const tong=k=>M.weeks.reduce((n,x)=>n+x[k],0);
  const dong=(ten,n,m)=>el('div',{className:'thanh muc'},el('span',{textContent:ten}),el('progress',{max:m||1,value:n}),el('span',{textContent:n+' / '+m}));
- const khoi=(ten,so,muc)=>el('div',{},el('b',{textContent:ten}),...['Liên hệ khách mới','KH nhận báo giá','Lượt báo giá','Gặp khách'].map((l,i)=>dong(l,so[i],muc[i])));
+ const khoi=(ten,so,muc)=>el('div',{},el('b',{textContent:ten}),...['Liên hệ khách mới','KH nhận báo giá','Lượt báo giá','Gặp khách'].map((l,i)=>dong(l,so[i],muc[i])),el('div',{className:'thanh muc'},el('span',{textContent:'🔍 Recheck XNK'}),el('span'),el('span',{textContent:so[4]+' lượt'})));
  const tuan=dem(w.tu,w.den),ca=dem(thang+'-01',thang+'-31'),chot=ev.filter(x=>x.chot&&x.ngay.startsWith(thang));
  const the=(cl,ten,so,muc,n)=>{const k=khoi(ten,so,muc);k.className='card rong2 '+cl;k.append(dong('Booking chốt',n,M.book));v.append(k)};
  the('kt','🎯 Tuần '+day(w.tu).slice(0,5)+' - '+day(w.den).slice(0,5),tuan,[w.lh,w.kh,w.bg,w.gap],chot.filter(x=>x.ngay>=w.tu&&x.ngay<=w.den).length);
