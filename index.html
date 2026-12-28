@@ -571,7 +571,7 @@ function themKhach(v,rows){
  });
  loc();
 }
-const ganNhat=r=>(r.ls||[]).filter(x=>!x.rc).map(x=>x.ngay).filter(Boolean).sort().pop()||'';
+const ganNhat=r=>(r.ls||[]).map(x=>x.ngay).filter(Boolean).sort().pop()||'';
 const cach=d=>Math.round((Date.parse(today())-Date.parse(d))/864e5);
 const tre=r=>!['Không có nhu cầu','Mất'].includes(r.tt)&&!(r.hen>today())&&(!ganNhat(r)||cach(ganNhat(r))>14);
 const BL={nam:'',tg:'',q:'',sx:'',tu:'',den:'',xn:'',mo:false};
