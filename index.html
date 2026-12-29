@@ -535,6 +535,10 @@ html:root:root:root #view .formkh .luoi2 textarea#f_lh{flex:1;height:100%!import
 .bcloc{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}#view .bcloc label{margin:0}
 .bcso{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}#view .bcso .card{margin:0}.bcso b{display:block;font-size:24px}
 #view .bcbang th:first-child{width:110px}#view .bcbang th:nth-child(2){width:35%}
+
+html:root:root:root #view .bang tr>th{background:color-mix(in srgb,var(--acc) 68%,#fff)!important}
+#view .tt_dau{gap:6px}#view .tt_dau .tt_n,#view .tt_dau .tt_x{box-sizing:border-box;width:42px;min-width:0;padding:0}
+#view .tt_dong{display:flex;gap:5px}#view .tt_dong em{flex:1;min-width:0}#view .tt_dau~.tt_dong{padding-left:48px}
 </style></head><body><main>
 <h1><span class="logo">HT</span><span>HT Sale<small>Logistics CRM</small></span></h1>
 <nav id="nav"></nav>
@@ -552,7 +556,7 @@ addEventListener('unhandledrejection',e=>bao(String(e.reason&&e.reason.message||
 (() => {
  const bo = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
  let tai;
- const taiMa = () => tai || (tai = new Promise((ok, loi) => { const s = document.createElement('script'); s.src = 'https://nhieuthanhthao12-creator.github.io/logistics.pio/macang.js?v=4'; s.onload = () => ok(window.MACANG); s.onerror = () => { tai = null; loi() }; document.head.append(s) }));
+ const taiMa = () => tai || (tai = new Promise((ok, loi) => { const s = document.createElement('script'); s.src = 'https://nhieuthanhthao12-creator.github.io/logistics.pio/macang.js?v=5'; s.onload = () => ok(window.MACANG); s.onerror = () => { tai = null; loi() }; document.head.append(s) }));
  const tenNuoc = (c, l) => { try { return new Intl.DisplayNames([l], { type: 'region' }).of(c) } catch (e) { return c } };
  const TAT = { hongkong:'HK', 'hong kong':'HK', jpn:'JP', nhat:'JP', japan:'JP', han:'KR', korea:'KR', china:'CN', 'trung quoc':'CN', taiwan:'TW', 'dai loan':'TW', thai:'TH', 'thai lan':'TH', my:'US', usa:'US', uc:'AU', anh:'GB', uk:'GB', uae:'AE', sing:'SG', duc:'DE', phap:'FR', y:'IT', italy:'IT', vn:'VN', viet:'VN', 'viet nam':'VN', india:'IN', 'an do':'IN', malaysia:'MY', indo:'ID', cam:'KH', 'ha lan':'NL', netherlands:'NL', mexico:'MX', 'dan mach':'DK' };
  const maNuoc = (t, M) => { const k = bo(t); if (!k) return ''; if (TAT[k]) return TAT[k]; const c = k.toUpperCase(); if (c.length === 2 && M[c]) return c; return Object.keys(M).find(c => bo(tenNuoc(c, 'vi')) === k || bo(tenNuoc(c, 'en')) === k) || '' };
@@ -702,7 +706,7 @@ kh:[['ten','Tên công ty'],['tat','Tên viết tắt'],['tt','Trạng thái',['
 gia:[['loai','Loại',['FCL','LCL','Hàng không']],['tuyen','Tuyến (cảng đi - cảng đến)'],['hang','Hãng tàu / hãng bay'],['dv','Đơn vị (cont 20, cont 40, CBM, kg)'],['gia','Giá mua (USD / đơn vị)','number'],['han','Hiệu lực đến','date']],
 iq:[['khach','Khách hỏi giá'],['tuyen','Tuyến'],['hang','Hàng hóa, khối lượng'],['tt','Tình trạng',['Chờ giá','Đã báo','Chờ khách','Chốt','Rớt']],['hen','Ngày theo lại','date'],['note','Ghi chú']],
 job:[['khach','Khách'],['tuyen','Tuyến'],['bk','Số booking / vận đơn'],['etd','ETD (ngày đi dự kiến)','date'],['eta','ETA (ngày đến dự kiến)','date'],['tt','Tình trạng',['Đã booking','Đang làm chứng từ','Đang đi','Đã đến','Hoàn tất']],['note','Ghi chú']]};
-const TAB={hn:'Hôm nay',kpi:'KPI',kh:'Data',iq:'Hỏi giá',gia:'Bảng giá',bg:'Báo giá',job:'Jobs',mc:'Mã cảng',cd:'Cài đặt'};
+const TAB={hn:'Hôm nay',kh:'Data',kpi:'KPI',iq:'Hỏi giá',gia:'Bảng giá',bg:'Báo giá',job:'Jobs',mc:'Mã cảng',cd:'Cài đặt'};
 let TEN='';
 const ICO={hn:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',kh:'M4 21V4h10v17M14 9h6v12M2 21h20M7 8h4M7 12h4M7 16h4',iq:'M4 4h16v13H9l-5 4z',gia:'M4 4h16v16H4zM4 10h16M10 10v10',bg:'M6 3h9l4 4v14H6zM9 11h7M9 15h7',job:'M3 8h18v12H3zM8 8V4h8v4',cd:'M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6'};
 const ico=k=>`<svg viewBox="0 0 24 24"><path d="${ICO[k]}"/></svg>`;
