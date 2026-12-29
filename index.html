@@ -467,6 +467,7 @@ html:root:root #view .bang th{background:color-mix(in srgb,var(--acc) 16%,var(--
 .xemtruoc td:nth-child(1){min-width:180px}.xemtruoc td:nth-child(2){white-space:nowrap}.xemtruoc td:nth-child(3){min-width:160px}.xemtruoc td.tom{min-width:280px;max-width:420px;padding:6px;border-bottom:1px solid var(--line);vertical-align:top;font-size:12px}.tom div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.xemtruoc select{min-width:150px}
 .ctyc{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}.ctyc input{width:100%;margin:0}
 #view[data-tab=hn] .dau{margin-top:-10px}
+#view .bang .ct .hanggan{align-items:center}#view .bang .ct .ctyc,#view .bang .ct .ctyc input{margin:0}
 .lichcs{max-height:360px;overflow:auto}.lichcs details{border-bottom:1px solid var(--line)}.lichcs summary{cursor:pointer;padding:10px 0;font-weight:600}.lichcs .dongv{width:100%;display:flex!important;justify-content:space-between;text-align:left}.lichcs .dongv>span:first-child{flex:1}
 html:root:root[data-mau=hong]{--bg:color-mix(in srgb,var(--acc) 6%,#fff);--line:color-mix(in srgb,var(--acc) 20%,#e8e8ee);--fg:#2f2a3a;--mute:#6f6b7d}
 #view[data-tab=kh]::before{content:none}
@@ -708,7 +709,7 @@ function trangKhach(v){
  const dong=(r,stt)=>{
   const g=ganNhat(r),mo=XEM===r.id,p=(t,c='')=>el('div',{textContent:t,className:c}),td=(t,c='')=>el('td',{textContent:t,className:c});
   const giuCho=(dau,f)=>{const y=dau?.getBoundingClientRect().top;f();const m=[...document.querySelectorAll('tr.kh')].find(x=>x.dataset.id===r.id);if(m&&y!=null)scrollBy({top:m.getBoundingClientRect().top-y,behavior:'instant'})};
-  const bam=()=>{giuCho(row,()=>{XEM=mo?'':r.id;XO=!mo;TABKH='tt';if(SUA){SUA='';draw()}else ve();XO=false});if(!mo)setTimeout(()=>{const m=[...document.querySelectorAll('tr.kh')].pop();if(m?.dataset.id===r.id)m.scrollIntoView({block:'start',behavior:'smooth'})},250)};
+  const bam=e=>{const oTen=!!e&&e.currentTarget===row&&e.target.closest?.('td')===row.firstElementChild,mo=XEM===r.id;GHIM=oTen?r.id:'';if(oTen&&mo)return;giuCho(row,()=>{XEM=mo?'':r.id;XO=!mo;TABKH='tt';if(SUA){SUA='';draw()}else ve();XO=false});if(!mo)setTimeout(()=>{const m=[...document.querySelectorAll('tr.kh')].pop();if(m?.dataset.id===r.id)m.scrollIntoView({block:'start',behavior:'smooth'})},250)};
   const moSua=()=>giuCho(row,()=>{XO=!mo;SUA=XEM=r.id;TABKH='tt';draw();XO=false});
   const ic=(h,t,f,c='')=>{const b=el('button',{type:'button',className:c,title:t,onclick:e=>{e.stopPropagation();f()}},bieu(HINH[h]));b.setAttribute('aria-label',t);return b};
   const sap=loSap(r),tt=r.tt||'Chưa liên hệ',so=g?cach(g):null;
@@ -754,7 +755,7 @@ function trangKhach(v){
   const khungTT=el('div',{className:'khung'});
   const hangTT=(n,v)=>el('div',{className:'hangtt'},el('span',{textContent:n}),el('b',{textContent:v||'—'}));
   const hangChung=()=>{
-   const hang=(n,...v)=>el('div',{className:'hangtt'},el('span',{textContent:n}),el('div',{className:'ctyc'},...v));
+   const hang=(n,...v)=>el('div',{className:'hangtt hanggan'},el('span',{textContent:n}),el('div',{className:'ctyc'},...v));
    const mo=x=>{Object.assign(BL,{nam:'',tg:'',q:x.ten,tu:'',den:'',xn:''});NK=LOC='Tất cả';SUA='';XEM=x.id;TABKH='tt';draw()};
    const go=async x=>{const bo=async(a,b)=>{if((a.noi||[]).includes(b.id)){const {id,...o}=a;await col.doc(id).set({...o,noi:o.noi.filter(i=>i!==b.id)})}};if(await run(async()=>{await bo(x,r);await bo(r,x)}))draw()};
    const con=list('kh').filter(x=>x.id!==r.id&&!cungLH(r).includes(x));
@@ -1190,7 +1191,12 @@ async function load(){
 }
 const luu=async rows=>{const {error}=await sb.from('items').upsert(rows,{onConflict:'user_id,id'});if(error)throw error;await load()};
 const store={doc:id=>({set:o=>luu([{id,data:o}]),delete:async()=>{const {error}=await sb.from('items').delete().eq('id',id);if(error)throw error;await load();draw()}})};
-let COT=null;
+let COT=null,GHIM='';
+// Mở bằng ô Công ty/MST thì bấm ra ngoài bảng khách sẽ tự đóng (không đóng khi đang sửa hồ sơ hoặc đang gõ dở)
+document.addEventListener('click',e=>{
+ if(!GHIM||GHIM!==XEM||SUA||String(getSelection()).trim()||e.composedPath().some(x=>x.matches?.('tr.kh,tr.ct,.lich')))return;
+ const ct=document.querySelector('tr.ct');if(ct&&[...ct.querySelectorAll('.fcs textarea')].some(x=>x.value.trim()))return;
+ XEM=GHIM='';ct?.remove();document.querySelector('tr.kh.mo')?.classList.remove('mo')});
 async function vao(){document.body.classList.remove('dangnhap');col=store;const {data}=await sb.auth.getSession();TEN=data.session?.user.user_metadata?.ten||'';COT=data.session?.user.user_metadata?.cot||null;try{const u=await sb.auth.getUser();COT=u.data.user?.user_metadata?.cot||COT}catch(e){}await load();draw()}
 function caidat(v){
  const bao=t=>$('st').textContent=t;
