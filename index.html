@@ -507,6 +507,10 @@ html:root:root:is([data-mau=hong],[data-mau=sang]) #view .bang tr.kh.mo,html:roo
 body,button,input,select,textarea{font-family:system-ui,"Segoe UI",sans-serif}
 .thekh{border-bottom:1px solid var(--line)}.lichcs .thekh summary,.thekh summary{cursor:pointer;padding:8px 0;font-weight:400}.thekh summary b{font-weight:700}.thekh summary small{display:block;margin-left:18px;color:var(--mute)}
 .ttkh{padding:4px 0 10px 18px;display:grid;gap:6px}.ttkh>div>b{display:block;font-size:12px;color:var(--mute)}.ttkh span{white-space:pre-line;overflow-wrap:anywhere}.ttkh button{justify-self:start;padding:6px 10px}
+
+#view .bang tr>th{font-weight:400!important}
+.baotrung{background:color-mix(in srgb,#ef4444 18%,transparent);border:1px solid #ef4444;border-radius:8px;padding:8px 12px;margin-bottom:10px}
+.trungmst{display:inline-block;color:#ef4444;font-size:12px}
 </style></head><body><main>
 <h1><span class="logo">HT</span><span>HT Sale<small>Logistics CRM</small></span></h1>
 <nav id="nav"></nav>
@@ -632,16 +636,24 @@ addEventListener('unhandledrejection',e=>bao(String(e.reason&&e.reason.message||
   const tim = el('input', { placeholder: '🔎 Gõ mã, tên cảng hoặc tên nước (vd: JPNGO, Nagoya, Nhật)…' }), kq = el('div', { className: 'bang' }), bao = el('small', { textContent: 'Đang tải danh sách…' });
   v.append(el('div', { className: 'card' }, tim, bao), kq);
   taiMa().then(M => {
-   const tat = Object.keys(M).flatMap(c => { const vi = tenNuoc(c, 'vi'), en = tenNuoc(c, 'en'); return dsCang(M, c).map(x => ({ ...x, nuoc: vi, k: bo([x.ma, x.du, x.loai === 'S' ? x.ghi : '', vi, en].join(' ')) })) });
+   const UT = ['VN','CN','IN','PH','KR','JP','TW','TH','SG','MY','ID'], hang = c => { const i = UT.indexOf(c); return i < 0 ? 99 : i };
+   const tat = Object.keys(M).sort((a, b) => hang(a) - hang(b) || tenNuoc(a, 'vi').localeCompare(tenNuoc(b, 'vi'), 'vi')).flatMap(c => { const vi = tenNuoc(c, 'vi'), en = tenNuoc(c, 'en'); return dsCang(M, c).map(x => ({ ...x, nuoc: vi, k: bo([x.ma, x.du, x.loai === 'S' ? x.ghi : '', vi, en].join(' ')) })) });
+   const bay = x => x.loai === 'S' || x.loai === 'A', MOI = 50; let tabC = false, trangSo = 1;
+   const nutCang = el('button', { type: 'button', onclick: () => { tabC = false; trangSo = 1; ve() } }), nutBay = el('button', { type: 'button', onclick: () => { tabC = true; trangSo = 1; ve() } }), phanTr = el('div', { className: 'row', style: 'justify-content:center;align-items:center;gap:10px;margin:10px' });
+   tim.parentElement.prepend(el('div', { className: 'nhanh' }, nutCang, nutBay)); kq.after(phanTr);
    const ve = () => {
     const q = bo(tim.value).split(/\s+/).filter(Boolean);
-    const a = q.length ? tat.filter(x => q.every(t => x.k.includes(t))) : [];
-    a.sort((x, y) => (y.ma.toLowerCase() === q.join('')) - (x.ma.toLowerCase() === q.join('')) || (x.loai === 'A') - (y.loai === 'A'));
-    bao.textContent = q.length ? a.length + ' kết quả' + (a.length > 200 ? ', hiện 200 đầu tiên' : '') : tat.length + ' mã: danh mục của bạn, bổ sung từ UN/LOCODE.';
-    kq.hidden = !a.length;
-    kq.replaceChildren(el('table', {}, el('tr', {}, ...['Mã', 'Cảng / địa điểm / sân bay', 'Nước', 'Loại', 'Lưu ý'].map(t => el('th', { textContent: t }))), ...a.slice(0, 200).map(x => el('tr', {}, ...[x.ma, x.du, x.nuoc, LOAI[x.loai], x.loai === 'S' ? (x.ghi ? 'TP: ' + x.ghi : '') : x.ghi].map(t => el('td', { textContent: t }))))));
+    const khop = q.length ? tat.filter(x => q.every(t => x.k.includes(t))) : tat;
+    const cang = khop.filter(x => !bay(x)), sb_ = khop.filter(bay).sort((x, y) => (x.loai === 'A') - (y.loai === 'A'));
+    nutCang.textContent = '🚢 Mã cảng (' + cang.length + ')'; nutBay.textContent = '✈ Mã sân bay (' + sb_.length + ')';
+    nutCang.className = tabC ? '' : 'pri'; nutBay.className = tabC ? 'pri' : '';
+    const a = tabC ? sb_ : cang; if (q.length) a.sort((x, y) => (y.ma.toLowerCase() === q.join('')) - (x.ma.toLowerCase() === q.join('')));
+    const so = Math.max(1, Math.ceil(a.length / MOI)); trangSo = Math.min(Math.max(1, trangSo), so);
+    bao.textContent = a.length + ' mã'; kq.hidden = !a.length;
+    kq.replaceChildren(el('table', {}, el('tr', {}, ...['Mã', tabC ? 'Sân bay' : 'Cảng / địa điểm', 'Nước', 'Loại', 'Lưu ý'].map(t => el('th', { textContent: t }))), ...a.slice((trangSo - 1) * MOI, trangSo * MOI).map(x => el('tr', {}, ...[x.ma, x.du, x.nuoc, LOAI[x.loai], x.loai === 'S' ? (x.ghi ? 'TP: ' + x.ghi : '') : x.ghi].map(t => el('td', { textContent: t }))))));
+    phanTr.replaceChildren(...(so > 1 ? [el('button', { type: 'button', textContent: '‹ Trước', disabled: trangSo === 1, onclick: () => { trangSo--; ve() } }), el('small', { textContent: 'Trang ' + trangSo + ' / ' + so }), el('button', { type: 'button', textContent: 'Sau ›', disabled: trangSo === so, onclick: () => { trangSo++; ve() } })] : []));
    };
-   tim.oninput = ve; ve();
+   tim.oninput = () => { trangSo = 1; ve() }; ve();
   }).catch(() => { bao.textContent = 'Chưa tải được danh sách mã cảng. Thử tải lại trang.' });
  }
  window.ThiTruong = { gan, trang, tach, ghep };
@@ -789,9 +801,18 @@ function trangKhach(v){
  const luuKh=async()=>{
   const {id:_,...giu}=cu,o={...giu,kind:'kh',lo:cu.lo||[],ls:cu.ls||[],goi:cu.goi||''};F.kh.forEach(f=>o[f[0]]=$('f_'+f[0]).value.trim());
   if(!o.ten){$('st').textContent='Nhập tên công ty.';return}
+  const tr=timTrung(o.ten,o.mst),doiMST=soMST(o.mst)!==soMST(cu.mst),doiTen=chuan(o.ten)!==chuan(cu.ten);
+  if(tr.mst&&doiMST){kiemTrung();alert('Không lưu được: MST này đã có ở "'+tr.mst.ten+'".');return}
+  if(tr.ten&&doiTen&&!confirm('Đã có khách tên "'+tr.ten.ten+'". Bạn chắc chắn vẫn muốn lưu thêm?'))return;
   if(await run(()=>col.doc(SUA||'i'+Date.now()).set(o))){SUA='';draw()}};
  const form=el('div',{className:'card formkh',hidden:!SUA},el('div',{className:'luoi2'},...F.kh.map(f=>field(f,f[0]==='check'&&!cu.id?today():cu[f[0]]))),el('div',{className:'row'},el('button',{className:'pri',textContent:'Lưu',onclick:luuKh}),el('button',{textContent:'Đóng',onclick:()=>{SUA='';draw()}})));
  ThiTruong.gan(form.querySelector('#f_tuyen'));
+ form.querySelectorAll('input').forEach(i=>i.setAttribute('autocomplete','off'));
+ const baoTrung=el('div',{className:'baotrung',hidden:true});form.prepend(baoTrung);
+ const kiemTrung=()=>{const x=timTrung(form.querySelector('#f_ten').value,form.querySelector('#f_mst').value);baoTrung.hidden=!x.mst&&!x.ten;const r=x.mst||x.ten;
+  if(r)baoTrung.replaceChildren(el('b',{textContent:x.mst?'⛔ MST này đã được nhập rồi: ':'⚠ Tên công ty này đã có: '}),el('span',{textContent:r.ten+(r.mst?' · MST '+r.mst:'')+' '}),el('button',{type:'button',textContent:'Mở hồ sơ đó',onclick:()=>{Object.assign(BL,{nam:'',tg:'',q:r.ten,tu:'',den:'',xn:''});NK=LOC='Tất cả';SUA='';XEM=r.id;TABKH='tt';draw()}}))};
+ const timTrung=(ten,mst)=>{const m=soMST(mst),t=chuan(ten),khac=moiKH.filter(r=>r.id!==SUA);return{mst:m?khac.find(r=>soMST(r.mst)===m):null,ten:t?khac.find(r=>chuan(r.ten)===t):null}};
+ form.addEventListener('input',e=>{if(e.target.id==='f_ten'||e.target.id==='f_mst')kiemTrung()});
  // số liệu theo khoảng thời gian chọn: lô tính theo ngày lấy booking, chăm sóc tính theo ngày liên hệ
  const ky=BL.ky||'thang',thangChon=ky==='truoc'?new Date(+today().slice(0,4),+today().slice(5,7)-2,1).toLocaleDateString('en-CA').slice(0,7):ky==='chon'?BL.thang||today().slice(0,7):today().slice(0,7);
  const thu2=new Date();thu2.setDate(thu2.getDate()-(thu2.getDay()+6)%7);
@@ -852,20 +873,20 @@ function trangKhach(v){
   ds.replaceChildren(bang(a.slice(dau,dau+MOI).flatMap((r,i)=>{try{return dong(r,dau+i)}catch(e){const c=el('td',{colSpan:8,textContent:'Lỗi mở khách '+r.ten+': '+e.message});return[el('tr',{},c)]}})),...(thanhTr?[thanhTr]:[]));
  };
  const bang=rows=>{
-  const ten=['Công ty / MST','Hàng hóa','Xuất nhập / Thị trường','Liên hệ','Tình trạng','Gần nhất','Hẹn','Thao tác'];
+  const ten=['Công ty','Hàng hóa','Xuất nhập / Thị trường','Liên hệ','Tình trạng','Gần nhất','Hẹn','Thao tác'];
   let w=[23,14,16,13,10,8,7,9];try{const x=COT||JSON.parse(localStorage.getItem('cot9'));if(x?.length===8)w=x}catch(e){}
-  const MIN=[174,104,190,100,122,100,66],cols=ten.map((n,i)=>el('col')),t=el('table');   // px tối thiểu; cột Thao tác cố định
+  const MIN=[174,104,190,100,118,94,58],cols=ten.map((n,i)=>el('col')),t=el('table');   // px tối thiểu; cột Thao tác cố định
   t.style.width='100%';t.style.minWidth='980px';cols[7].style.width='104px';
   let px=[];
-  const xep=()=>{const khung=t.parentElement?.clientWidth;if(!khung)return;const R=Math.max(980,khung)-104-16;/* đo khung ngoài, đo chính bảng sẽ giãn mãi */const s=w.slice(0,7).reduce((a,b)=>a+b,0);let thieu=0;
-   px=w.slice(0,7).map((n,i)=>{const v=n/s*R;if(v<MIN[i]){thieu+=MIN[i]-v;return MIN[i]}return v});
+  const xep=()=>{const khung=t.parentElement?.clientWidth;if(!khung)return;const R=Math.max(980,khung)-104-16-270;/* đo khung ngoài, đo chính bảng sẽ giãn mãi */const s=w.slice(0,4).reduce((a,b)=>a+b,0);let thieu=0;
+   px=w.slice(0,4).map((n,i)=>{const v=n/s*R;if(v<MIN[i]){thieu+=MIN[i]-v;return MIN[i]}return v});
    const du=px.reduce((a,v,i)=>a+v-MIN[i],0);if(thieu&&du>0)px=px.map((v,i)=>v-(v-MIN[i])*Math.min(1,thieu/du));
-   px.forEach((v,i)=>cols[i].style.width=v+'px')};
+   px.push(...MIN.slice(4));px.forEach((v,i)=>cols[i].style.width=v+'px')};
   new ResizeObserver(xep).observe(t);
-  const th=ten.map((n,i)=>{if(i>=ten.length-2)return el('th',{},n);
+  const th=ten.map((n,i)=>{if(i>=3)return el('th',{},n);
    const keo=el('span',{className:'keo',title:'Kéo để chỉnh độ rộng'});
    keo.onpointerdown=e=>{e.preventDefault();const x0=e.clientX,p0=[...px],tong=p0[i]+p0[i+1];keo.setPointerCapture(e.pointerId);
-    keo.onpointermove=m=>{const a=Math.max(MIN[i],Math.min(tong-MIN[i+1],p0[i]+m.clientX-x0)),p=[...p0];p[i]=a;p[i+1]=tong-a;const s=p.reduce((x,y)=>x+y,0);w=[...p.map(v=>v/s*91),9];xep()};
+    keo.onpointermove=m=>{const a=Math.max(MIN[i],Math.min(tong-MIN[i+1],p0[i]+m.clientX-x0)),p=[...p0];p[i]=a;p[i+1]=tong-a;const s=p.reduce((x,y)=>x+y,0);w=[...p.map(v=>v/s*91),9];px=p;xep()};
     keo.onlostpointercapture=()=>{keo.onpointermove=null;COT=[...w];try{localStorage.setItem('cot9',JSON.stringify(w))}catch(z){}sb.auth.updateUser({data:{cot:COT}}).then(({error})=>{if(error)$('st').textContent='Chưa lưu được độ rộng cột vào tài khoản.'}).catch(()=>{$('st').textContent='Chưa lưu được độ rộng cột vào tài khoản.'});}};
    return el('th',{},n,keo)});
   t.append(el('colgroup',{},...cols),el('tr',{},...th),...rows);return t;
@@ -882,7 +903,7 @@ function trangKhach(v){
   const ic=(h,t,f,c='')=>{const b=el('button',{type:'button',className:c,title:t,onclick:e=>{e.stopPropagation();f()}},bieu(HINH[h]));b.setAttribute('aria-label',t);return b};
   const sap=loSap(r),tt=r.tt||'Chưa liên hệ',so=g?cach(g):null;
   const row=el('tr',{className:'kh n'+NHOMKH.indexOf(nhomCua(r))+(mo?' mo':''),title:'Nhóm: '+nhomCua(r),tabIndex:0,onclick:bam,onkeydown:e=>{if(e.key==='Enter')row.click()}},
-   el('td',{},el('b',{textContent:r.ten}),el('small',{textContent:r.mst||''}),...(cungLH(r).length?[el('small',{textContent:'🔗 Chung: '+cungLH(r).map(x=>x.ten).join(', ')})]:[]),...(sap?[el('span',{className:'nhan lo',textContent:'📦 '+day(sap.d)+' · '+conNgay(sap.d)})]:[])),
+   el('td',{},el('b',{textContent:r.ten}),el('small',{textContent:r.mst||''}),...(soMST(r.mst)&&moiKH.some(x=>x.id!==r.id&&soMST(x.mst)===soMST(r.mst))?[el('span',{className:'nhan trungmst',textContent:'⚠ Trùng MST'})]:[]),...(cungLH(r).length?[el('small',{textContent:'🔗 Chung: '+cungLH(r).map(x=>x.ten).join(', ')})]:[]),...(sap?[el('span',{className:'nhan lo',textContent:'📦 '+day(sap.d)+' · '+conNgay(sap.d)})]:[])),
    td(r.hang||'—','nhieu'),oXNK(r),td(r.lh||r.sdt||'—','nhieu'),
    el('td',{},el('span',{className:'nhan '+({'Có booking':'xanh','Đã báo giá':'vang','Đang đàm phán':'vang','Đã liên hệ':'lam','Mất':'do'}[tt]||'xam'),textContent:tt})),
    el('td',{},el('span',{className:'nhan ngay'+(so===null?'':so<=7?' xl':so<=14?' vg':' do'),textContent:g?so+' ngày':r.check?cach(r.check)+' ngày':'chưa có',title:g?day(g):r.check?'Mới check, chưa liên hệ':''}),...(g||r.check?[el('small',{textContent:day(g||r.check)})]:[])),
