@@ -564,6 +564,7 @@ html:root:root:root:not([data-mau=sang]):not([data-mau=hong]) #view .bang tr.kh:
 #view .chonc_ds button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:1px solid var(--line);border-radius:8px;padding:12px;color:var(--fg)}
 #view .chonc_ds b{font-size:16px}#view .chonc_ds small{color:var(--mute)}#view .chonc_ds span{color:var(--acc);font-weight:700}
 #view .chonc_ds button.on{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+#view .bang td small.hoigia{color:var(--acc);font-size:11px;font-weight:600;line-height:1.35}
 </style></head><body><main>
 <h1><span class="logo">HT</span><span>HT Sale<small>Logistics CRM</small></span></h1>
 <nav id="nav"></nav>
@@ -979,7 +980,7 @@ function trangKhach(v){
    el('td',{},el('b',{textContent:r.ten}),el('small',{textContent:r.mst||''}),...(soMST(r.mst)&&moiKH.some(x=>x.id!==r.id&&soMST(x.mst)===soMST(r.mst))?[el('span',{className:'nhan trungmst',textContent:'⚠ Trùng MST'})]:[]),...(cungLH(r).length?[el('small',{textContent:'🔗 Chung: '+cungLH(r).map(x=>x.ten).join(', ')})]:[]),...(sap?[el('span',{className:'nhan lo',textContent:'📦 '+day(sap.d)+' · '+conNgay(sap.d)})]:[])),
    td(r.hang||'—','nhieu'),oXNK(r),td(r.lh||r.sdt||'—','nhieu'),
    el('td',{},el('span',{className:'nhan '+({'Có booking':'xanh','Đã báo giá':'vang','Đang đàm phán':'vang','Đã liên hệ':'lam','Mất':'do'}[tt]||'xam'),textContent:tt})),
-   el('td',{},el('span',{className:'nhan ngay'+(so===null?'':so<=7?' xl':so<=14?' vg':' do'),textContent:g?so+' ngày':r.check?cach(r.check)+' ngày':'chưa có',title:g?day(g):r.check?'Mới check, chưa liên hệ':''}),...(g||r.check?[el('small',{textContent:day(g||r.check)})]:[])),
+   el('td',{},el('span',{className:'nhan ngay'+(so===null?'':so<=7?' xl':so<=14?' vg':' do'),textContent:g?so+' ngày':r.check?cach(r.check)+' ngày':'chưa có',title:g?day(g):r.check?'Mới check, chưa liên hệ':''}),...(g||r.check?[el('small',{textContent:day(g||r.check)})]:[]),...((r.ls||[]).some(x=>g&&x.ngay===g&&String(x.nd||'').normalize('NFC').includes('Khách hỏi giá mới'))?[el('small',{className:'hoigia',textContent:'💰 Khách hỏi giá mới'})]:[])),
    el('td',{textContent:r.hen?day(r.hen).slice(0,5):'',title:r.hen?day(r.hen):''}),
    el('td',{className:'thaotac'},ic('mat','Xem chi tiết',bam),ic('goi',r.goi?'Bỏ đánh dấu cần gọi':'Đánh dấu cần gọi',async()=>{const {id,...o}=r;o.goi=r.goi?'':'1';if(await run(()=>col.doc(id).set(o)))draw()},r.goi?'pri':''),ic('but','Sửa hồ sơ',moSua)));
   row.dataset.id=r.id;
