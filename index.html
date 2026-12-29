@@ -539,6 +539,17 @@ html:root:root:root #view .formkh .luoi2 textarea#f_lh{flex:1;height:100%!import
 html:root:root:root #view .bang tr>th{background:color-mix(in srgb,var(--acc) 68%,#fff)!important}
 #view .tt_dau{gap:6px}#view .tt_dau .tt_n,#view .tt_dau .tt_x{box-sizing:border-box;width:42px;min-width:0;padding:0}
 #view .tt_dong{display:flex;gap:5px}#view .tt_dong em{flex:1;min-width:0}#view .tt_dau~.tt_dong{padding-left:48px}
+
+/* cang thang hang, chu HCM nho lai */
+#view .tt_dong i:first-child{flex:0 0 22px}
+#view .tt_dau>b:not(.tt_n):not(.tt_x){font-size:12px}#view .tt_dau .tt_n,#view .tt_dau .tt_x{font-size:10px}
+/* nen toi: chu nga, o de phan biet */
+@media screen{
+html:root:root:root:not([data-mau=sang]):not([data-mau=hong]){--bg:#1d2030;--card:#2d3248;--fg:#e4dfd1;--line:#596084}
+html:root:root:root:not([data-mau=sang]):not([data-mau=hong]) #view .bang td{border-bottom:1px solid var(--line);border-right:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+html:root:root:root:not([data-mau=sang]):not([data-mau=hong]) #view .bang tr.kh:nth-child(even):not(.mo){background:color-mix(in srgb,var(--fg) 6%,var(--card))}
+html:root:root:root:not([data-mau=sang]):not([data-mau=hong]) #view .bang tr.kh:not(.mo):hover{background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+}
 </style></head><body><main>
 <h1><span class="logo">HT</span><span>HT Sale<small>Logistics CRM</small></span></h1>
 <nav id="nav"></nav>
