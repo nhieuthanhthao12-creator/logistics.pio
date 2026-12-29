@@ -511,6 +511,10 @@ body,button,input,select,textarea{font-family:system-ui,"Segoe UI",sans-serif}
 #view .bang tr>th{font-weight:400!important}
 .baotrung{background:color-mix(in srgb,#ef4444 18%,transparent);border:1px solid #ef4444;border-radius:8px;padding:8px 12px;margin-bottom:10px}
 .trungmst{display:inline-block;color:#ef4444;font-size:12px}
+
+#view .bangcang{overflow-x:auto}#view .bangcang table{table-layout:auto;width:100%}#view .bangcang th,#view .bangcang td{white-space:nowrap;overflow-wrap:normal;font-size:13px}
+html:root:root:root #view .bang tr>th{background:color-mix(in srgb,var(--fg) 14%,var(--card))!important;color:color-mix(in srgb,var(--fg) 72%,var(--card))!important;font-size:12.5px!important}
+#view .cangvn{font-weight:700}#view .tuyenx{font-size:12px;line-height:1.5}#view .tuyenx .mo_{color:var(--mute)}
 </style></head><body><main>
 <h1><span class="logo">HT</span><span>HT Sale<small>Logistics CRM</small></span></h1>
 <nav id="nav"></nav>
@@ -633,7 +637,7 @@ addEventListener('unhandledrejection',e=>bao(String(e.reason&&e.reason.message||
  }
 
  function trang(v) {
-  const tim = el('input', { placeholder: '🔎 Gõ mã, tên cảng hoặc tên nước (vd: JPNGO, Nagoya, Nhật)…' }), kq = el('div', { className: 'bang' }), bao = el('small', { textContent: 'Đang tải danh sách…' });
+  const tim = el('input', { placeholder: '🔎 Gõ mã, tên cảng hoặc tên nước (vd: JPNGO, Nagoya, Nhật)…' }), kq = el('div', { className: 'bang bangcang' }), bao = el('small', { textContent: 'Đang tải danh sách…' });
   v.append(el('div', { className: 'card' }, tim, bao), kq);
   taiMa().then(M => {
    const UT = ['VN','CN','IN','PH','KR','JP','TW','TH','SG','MY','ID'], hang = c => { const i = UT.indexOf(c); return i < 0 ? 99 : i };
@@ -666,7 +670,7 @@ kh:[['ten','Tên công ty'],['tat','Tên viết tắt'],['tt','Trạng thái',['
 gia:[['loai','Loại',['FCL','LCL','Hàng không']],['tuyen','Tuyến (cảng đi - cảng đến)'],['hang','Hãng tàu / hãng bay'],['dv','Đơn vị (cont 20, cont 40, CBM, kg)'],['gia','Giá mua (USD / đơn vị)','number'],['han','Hiệu lực đến','date']],
 iq:[['khach','Khách hỏi giá'],['tuyen','Tuyến'],['hang','Hàng hóa, khối lượng'],['tt','Tình trạng',['Chờ giá','Đã báo','Chờ khách','Chốt','Rớt']],['hen','Ngày theo lại','date'],['note','Ghi chú']],
 job:[['khach','Khách'],['tuyen','Tuyến'],['bk','Số booking / vận đơn'],['etd','ETD (ngày đi dự kiến)','date'],['eta','ETA (ngày đến dự kiến)','date'],['tt','Tình trạng',['Đã booking','Đang làm chứng từ','Đang đi','Đã đến','Hoàn tất']],['note','Ghi chú']]};
-const TAB={hn:'Hôm nay',kh:'Data',iq:'Hỏi giá',gia:'Bảng giá',bg:'Báo giá',job:'Jobs',mc:'Mã cảng',cd:'Cài đặt'};
+const TAB={hn:'Hôm nay',kpi:'KPI',kh:'Data',iq:'Hỏi giá',gia:'Bảng giá',bg:'Báo giá',job:'Jobs',mc:'Mã cảng',cd:'Cài đặt'};
 let TEN='';
 const ICO={hn:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',kh:'M4 21V4h10v17M14 9h6v12M2 21h20M7 8h4M7 12h4M7 16h4',iq:'M4 4h16v13H9l-5 4z',gia:'M4 4h16v16H4zM4 10h16M10 10v10',bg:'M6 3h9l4 4v14H6zM9 11h7M9 15h7',job:'M3 8h18v12H3zM8 8V4h8v4',cd:'M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6'};
 const ico=k=>`<svg viewBox="0 0 24 24"><path d="${ICO[k]}"/></svg>`;
@@ -725,11 +729,12 @@ function field([k,l,t],v){
 }
 async function run(fn){try{await fn();$('st').textContent='';return true}catch(e){$('st').textContent='Chưa lưu được, hãy thử lại.';return false}}
 function draw(){
- $('nav').replaceChildren(...Object.keys(TAB).map(k=>el('button',{title:TAB[k],className:k===tab?'on':'',onclick:()=>{tab=k;editing=null;draw()}},el('span',{textContent:({hn:'🏠',kh:'👥',iq:'💬',gia:'🏷️',bg:'🧾',job:'📦',mc:'⚓',cd:'⚙️'})[k]}),el('span',{className:'ten',textContent:TAB[k]}))));
+ $('nav').replaceChildren(...Object.keys(TAB).map(k=>el('button',{title:TAB[k],className:k===tab?'on':'',onclick:()=>{tab=k;editing=null;draw()}},el('span',{textContent:({hn:'🏠',kpi:'🎯',kh:'👥',iq:'💬',gia:'🏷️',bg:'🧾',job:'📦',mc:'⚓',cd:'⚙️'})[k]}),el('span',{className:'ten',textContent:TAB[k]}))));
  const v=$('view');v.replaceChildren();v.dataset.tab=tab;v.dataset.title=tab==='kh'?'THÔNG TIN KHÁCH HÀNG':TAB[tab];
  if(!col){window.dangNhap&&window.dangNhap();return}
  if(tab==='cd')return caidat(v);
  if(tab==='mc')return ThiTruong.trang(v);
+ if(tab==='kpi')return trangKPI(v);
  if(tab==='kh')return trangKhach(v);
  if(tab==='bg')return quote(v);
  if(tab==='hn')return home(v);
@@ -893,7 +898,8 @@ function trangKhach(v){
  };
  const oXNK=r=>{const l=[...(r.lo||[])].sort((a,b)=>(b.etd||b.eta||'').localeCompare(a.etd||a.eta||''))[0];
   const phan=String(r.tuyen||'').normalize('NFC').replace(/\(\s*(?:Nhập|Xuất)\s+(?=T\d)/giu,'(').split(/(?<!\(\s*)(?=(?:Nhập|Xuất)(?![\p{L}]))/iu).map(x=>x.replace(/^[\s,;/+&|-]+|[\s,;/+&|-]+$/g,'')).filter(Boolean);
-  const nhan=x=>{const m=x.match(/^(Nhập|Xuất)(?![\p{L}])[\s:]*([\s\S]*)$/iu);if(!m)return el('div',{className:'nhieu',textContent:x});const n=m[1].toLowerCase()==='nhập';return el('div',{className:'xnk nhieu'},el('span',{className:n?'nhapk':'xuatk',textContent:n?'Nhập':'Xuất'}),el('div',{textContent:m[2].trim()}))};
+  const nhan=x=>{const m=x.match(/^(Nhập|Xuất)(?![\p{L}])[\s:]*([\s\S]*)$/iu);if(!m)return el('div',{className:'nhieu',textContent:x});const n=m[1].toLowerCase()==='nhập';return el('div',{className:'xnk nhieu'},el('span',{className:n?'nhapk':'xuatk',textContent:n?'Nhập':'Xuất'}),(()=>{const d=m[2].trim().split(/\s*\n\s*/);if(d.length<2)return el('div',{textContent:d[0]});
+   return el('div',{},el('div',{className:'cangvn',textContent:d[0]}),...d.slice(1).map(t=>{const p=t.match(/^(.+?) - (.+?)(?: - (T?\d{1,2}\/\d{1,2}))?$/);return p?el('div',{className:'tuyenx'},el('span',{className:'mo_',textContent:p[1]+' · '}),el('span',{textContent:p[2]}),el('span',{className:'mo_',textContent:p[3]?' · '+p[3]:''})):el('div',{className:'tuyenx',textContent:t})}))})())};
   return el('td',{},...(phan.length?phan.map(x=>nhan(x.replace(/(\b\d{1,2}\/\d{1,2})\/\d{4}\b/g,'$1'))):['—']),...(l?[el('small',{className:(l.etd||l.eta||'9')<today()?'logan cu':'logan',textContent:'🚢 '+[day(l.etd||l.eta).slice(0,5),l.tuyen,l.loai,l.sl].filter(Boolean).join(' · ')})]:[]))};
  const dong=(r,stt)=>{
   const g=ganNhat(r),mo=XEM===r.id,p=(t,c='')=>el('div',{textContent:t,className:c}),td=(t,c='')=>el('td',{textContent:t,className:c});
@@ -1167,6 +1173,31 @@ const duoi=el('div',{className:'hn2'});
  box.append(hai,duoi);
  v.append(box);
 }
+let KPIK='thang',KPIT='';
+const mucThang=th=>items.find(i=>i.id==='muc_'+th)||(th==='2026-12'?{kh:20,book:4,weeks:[['01','04',52,3,7,1],['07','11',65,4,10,2],['14','18',65,5,10,2],['21','25',65,4,9,1],['28','31',53,4,9,1]].map(([a,b,lh,kh,bg,gap])=>({tu:'2026-12-'+a,den:'2026-12-'+b,lh,kh,bg,gap}))}:null);
+function trangKPI(v){
+ const t=today();KPIT=KPIT||t.slice(0,7);
+ const nam=KPIT.slice(0,4),quy=Math.ceil(+KPIT.slice(5)/3),dsQuy=[0,1,2].map(i=>nam+'-'+String((quy-1)*3+1+i).padStart(2,'0'));
+ const ev=list('kh').flatMap(k=>{const dau=(k.ls||[]).filter(x=>!x.rc).map(x=>x.ngay).filter(Boolean).sort()[0];
+  return(k.ls||[]).filter(x=>!x.chung&&!x.rc&&x.ngay&&x.ngay<=t).map(x=>({...x,ten:chuan(k.ten),moi:x.src?x.src==='nk':x.ngay===dau}))});
+ list('bq').forEach(q=>{if(q.ngay)ev.push({ngay:q.ngay,ten:chuan(q.khach),bg:1})});
+ const dem=(tu,den)=>{const a=ev.filter(x=>x.ngay>=tu&&x.ngay<=den),u=(f,k)=>new Set(a.filter(f).map(k)).size;
+  return[a.filter(x=>x.moi).length,u(x=>x.bg,x=>x.ten),u(x=>x.bg,x=>x.ten+x.ngay),u(x=>x.gap,x=>x.ten+x.ngay),a.filter(x=>x.chot).length]};
+ const TEN_=['Liên hệ khách mới','KH nhận báo giá','Lượt báo giá','Gặp khách','Booking chốt'];
+ const chiTieu=M=>{const g=k=>M.weeks.reduce((n,x)=>n+x[k],0);return[g('lh'),M.kh||g('kh'),g('bg'),g('gap'),M.book||0]};
+ const the=(ten,so,muc)=>el('div',{className:'card'},el('b',{textContent:ten}),...TEN_.map((l,i)=>el('div',{className:'thanh muc'},el('span',{textContent:l}),el('progress',{max:muc[i]||1,value:Math.min(so[i],muc[i]||1)}),el('span',{textContent:so[i]+' / '+muc[i]+(muc[i]?' · '+Math.round(so[i]/muc[i]*100)+'%':'')}))));
+ const nut=(k,ten)=>el('button',{type:'button',className:KPIK===k?'pri':'',textContent:ten,onclick:()=>{KPIK=k;draw()}});
+ const chon=el('input',{type:'month',value:KPIT,onchange:()=>{if(chon.value){KPIT=chon.value;draw()}}});
+ const file=el('input',{type:'file',accept:'.xlsx,.xls',hidden:true,onchange:async()=>{try{const wb=XLSX.read(await file.files[0].arrayBuffer());if(!wb.Sheets.KPI){$('st').textContent='File không có sheet (trang tính) tên KPI.';return}trongOGop(wb);await nhapTheoDoi(wb)}catch(e){$('st').textContent='Không đọc được file: '+e.message}}});
+ v.append(el('div',{className:'dautrang'},el('h2',{textContent:'KPI'}),el('div',{className:'nhanh'},nut('thang','Theo tháng'),nut('tuan','Theo tuần'),nut('quy','Theo quý')),chon,el('button',{type:'button',textContent:'📥 Up file KPI',onclick:()=>file.click()}),file));
+ const thieu=th=>el('div',{className:'card'},el('small',{textContent:'Chưa có chỉ tiêu tháng '+th.slice(5)+'/'+th.slice(0,4)+'. Bấm “Up file KPI” để nạp.'}));
+ if(KPIK==='quy'){const co=dsQuy.filter(mucThang);if(!co.length){v.append(thieu(KPIT));return}
+  const cong=(a,b)=>a.map((n,i)=>n+b[i]),so=co.map(th=>dem(th+'-01',th+'-31')).reduce(cong),muc=co.map(th=>chiTieu(mucThang(th))).reduce(cong);
+  v.append(the('Quý '+quy+'/'+nam+' (tính các tháng đã có chỉ tiêu: '+co.map(th=>th.slice(5)).join(', ')+')',so,muc));return}
+ const M=mucThang(KPIT);if(!M){v.append(thieu(KPIT));return}
+ if(KPIK==='thang')v.append(the('Tháng '+KPIT.slice(5)+'/'+nam,dem(KPIT+'-01',KPIT+'-31'),chiTieu(M)));
+ else M.weeks.forEach((w,i)=>{const so=dem(w.tu,w.den),muc=[w.lh,w.kh,w.bg,w.gap,M.book||0];so[4]=dem(KPIT+'-01',w.den)[4];v.append(the('Tuần '+(i+1)+' · '+day(w.tu).slice(0,5)+' - '+day(w.den).slice(0,5)+' (booking cộng dồn từ đầu tháng)',so,muc))});
+}
 function mucTieu(v){
  const t=today(),thang=t.slice(0,7),M=items.find(i=>i.id==='muc_'+thang)||(thang==='2026-12'?{kh:20,book:4,gp:600,weeks:[{tu:'2026-12-01',den:'2026-12-04',lh:52,kh:3,bg:7,gap:1},{tu:'2026-12-07',den:'2026-12-11',lh:65,kh:4,bg:10,gap:2},{tu:'2026-12-14',den:'2026-12-18',lh:65,kh:5,bg:10,gap:2},{tu:'2026-12-21',den:'2026-12-25',lh:65,kh:4,bg:9,gap:1},{tu:'2026-12-28',den:'2026-12-31',lh:53,kh:4,bg:9,gap:1}]}:null);
  if(!M){v.append(el('div',{className:'card rong4',textContent:'🎯 Chưa có chỉ tiêu tháng này. Vào tab Khách, nhập file theo dõi tháng.'}));return}
@@ -1178,7 +1209,7 @@ function mucTieu(v){
   return[a.filter(x=>x.moi).length,u(x=>x.bg,x=>x.ten),u(x=>x.bg,x=>x.ten+x.ngay),u(x=>x.gap,x=>x.ten+x.ngay),u(x=>x.rc,x=>x.ten+x.ngay)]};
  const tong=k=>M.weeks.reduce((n,x)=>n+x[k],0);
  const dong=(ten,n,m)=>el('div',{className:'thanh muc'},el('span',{textContent:ten}),el('progress',{max:m||1,value:n}),el('span',{textContent:n+' / '+m}));
- const khoi=(ten,so,muc)=>el('div',{},el('b',{textContent:ten}),...['Liên hệ khách mới','KH nhận báo giá','Lượt báo giá','Gặp khách'].map((l,i)=>dong(l,so[i],muc[i])),el('div',{className:'thanh muc'},el('span',{textContent:'🔍 Recheck XNK'}),el('span'),el('span',{textContent:so[4]+' lượt'})));
+ const khoi=(ten,so,muc)=>el('div',{},el('b',{textContent:ten}),...['Liên hệ khách mới','KH nhận báo giá','Lượt báo giá','Gặp khách'].map((l,i)=>dong(l,so[i],muc[i])));
  const tuan=dem(w.tu,w.den),ca=dem(thang+'-01',thang+'-31'),chot=ev.filter(x=>x.chot&&x.ngay.startsWith(thang));
  const the=(cl,ten,so,muc,n)=>{const k=khoi(ten,so,muc);k.className='card rong2 '+cl;k.append(dong('Booking chốt',n,M.book));v.append(k)};
  the('kt','🎯 Tuần '+day(w.tu).slice(0,5)+' - '+day(w.den).slice(0,5),tuan,[w.lh,w.kh,w.bg,w.gap],chot.filter(x=>x.ngay>=w.tu&&x.ngay<=w.den).length);
@@ -1194,7 +1225,7 @@ async function nhapTheoDoi(wb){
  if(K){const a=XLSX.utils.sheet_to_json(K,{header:1,defval:''});
   const weeks=a.filter(r=>/^Tuần \d/.test(r[0])).slice(0,5).map(r=>({tu:ngayX(r[1]),den:ngayX(r[2]),lh:+r[3]||0,kh:+r[6]||0,bg:+r[9]||0,gap:+r[12]||0}));
   const tg=a.find(r=>/^Tổng tháng/.test(r[0])),gp=a.find(r=>/^GP thực tế/.test(r[0])),moc=a.filter(r=>/^Booking lũy kế/.test(r[0])).map(r=>+r[2]||0);
-  if(weeks.length)rows.push({id:'muc_'+weeks[0].tu.slice(0,7),data:{kind:'muc',weeks,kh:+tg?.[6]||0,book:Math.max(0,...moc),gp:+gp?.[gp.indexOf('Mục tiêu')+1]||0}})}
+  if(weeks.length)rows.push({id:'muc_'+(weeks[1]||weeks[0]).tu.slice(0,7),data:{kind:'muc',weeks,kh:+tg?.[6]||0,book:Math.max(0,...moc),gp:+gp?.[gp.indexOf('Mục tiêu')+1]||0}})}
  for(let i=0;i<rows.length;i+=200)await luu(rows.slice(i,i+200));
  draw();$('st').textContent=rows.length?'Đã cập nhật chỉ tiêu tháng. Không nhập khách nào.':'Không thấy sheet KPI.';
 }
