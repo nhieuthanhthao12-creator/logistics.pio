@@ -473,7 +473,11 @@ html:root:root[data-mau=hong]{--bg:color-mix(in srgb,var(--acc) 6%,#fff);--line:
 #view>.dautrang .solieu b{font-size:17px}#view>.dautrang .solieu small{margin:0;color:var(--mute)}
 #view>.dautrang .nutthem{margin:0 0 0 auto;gap:8px}#view>.dautrang .nutthem button{height:36px;margin:0;padding:0 12px}
 #view .thanhtren>.nhanh:last-child{margin-left:0}
-html:root:root:is([data-mau=hong],[data-mau=sang]) #view .bang th{background:color-mix(in srgb,#8a6a50 11%,#fff)!important;color:var(--fg)!important;border-bottom:2px solid color-mix(in srgb,var(--acc) 55%,#fff)}
+html:root:root:is([data-mau=hong],[data-mau=sang]) #view .bang th{background:color-mix(in srgb,var(--acc) 8%,#fff)!important;color:color-mix(in srgb,var(--acc) 55%,#3b2a20)!important;border-bottom:2px solid var(--acc)}
+#view .dautrang .kyso{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 14px 4px 10px}
+#view .kyso label{display:flex;flex-direction:row;align-items:center;gap:8px;margin:0;font-size:12px;color:var(--mute);white-space:nowrap}
+#view .kyso select,#view .kyso input{width:auto;margin:0;padding:4px 8px}
+#view .kyso .solieu{margin:0;border:0;background:none;padding:0}
 html:root:root:is([data-mau=hong],[data-mau=sang]) #view .bang tr.kh.mo,html:root:root:is([data-mau=hong],[data-mau=sang]) #view .bang tr.ct>td{background:#fff}
 </style></head><body><main>
 <h1><span class="logo">HT</span><span>HT Sale<small>Logistics CRM</small></span></h1>
@@ -661,7 +665,7 @@ function trangKhach(v){
  tim.value=BL.q;sx.setAttribute('aria-label','Sắp xếp');
  const nutBL=el('button',{type:'button',onclick:()=>{BL.mo=!BL.mo;hopBL.hidden=!BL.mo}});
  const hopBL=el('div',{className:'card boloc',hidden:!BL.mo},el('label',{},'Liên hệ từ ngày',tuN),el('label',{},'Đến ngày',denN),el('label',{},'Xuất / nhập',xn),el('button',{type:'button',textContent:'Xóa lọc',onclick:()=>{tuN.value=denN.value=xn.value=sx.value=tim.value=tgS.value='';loc.value='Tất cả';BL.nam='';ve();draw()}}));
- v.append(el('div',{className:'dautrang'},el('h2',{textContent:'THÔNG TIN KHÁCH HÀNG'}),kyS,thangI,soLieu('📦 Lô đã book',loKy.length,chiTiet),soLieu('📅 Đã chăm sóc',daCS),el('div',{className:'nhanh nutthem'},n1,n2)),el('div',{className:'thanhtren'},chip,el('div',{className:'nhanh nhacviec'},...nhanhLoc)),...(SUA?[]:[form]),px,el('div',{className:'khungloc'},el('div',{className:'thanhloc'},tim,loc,tgS,namS,nutBL),hopBL,el('div',{className:'hang2'},daiLo,dem,sx)),ds);
+ v.append(el('div',{className:'dautrang'},el('h2',{textContent:'THÔNG TIN KHÁCH HÀNG'}),el('div',{className:'kyso'},el('label',{},'Số liệu',kyS),thangI,soLieu('📦 Lô đã book',loKy.length,chiTiet),soLieu('📅 Đã chăm sóc',daCS)),el('div',{className:'nhanh nutthem'},n1,n2)),el('div',{className:'thanhtren'},chip,el('div',{className:'nhanh nhacviec'},...nhanhLoc)),...(SUA?[]:[form]),px,el('div',{className:'khungloc'},el('div',{className:'thanhloc'},tim,loc,tgS,namS,nutBL),hopBL,el('div',{className:'hang2'},daiLo,dem,sx)),ds);
  kh.sort((a,b)=>!!b.goi-!!a.goi||tre(b)-tre(a)||ganNhat(a).localeCompare(ganNhat(b)));
  const ve=()=>{
   LOC=loc.value;nhanhLoc.forEach(b=>b.className=b.dataset.loc===LOC?'pri':'');
