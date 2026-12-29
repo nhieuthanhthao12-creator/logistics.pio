@@ -550,6 +550,8 @@ html:root:root:root:not([data-mau=sang]):not([data-mau=hong]) #view .bang td{bor
 html:root:root:root:not([data-mau=sang]):not([data-mau=hong]) #view .bang tr.kh:nth-child(even):not(.mo){background:color-mix(in srgb,var(--fg) 6%,var(--card))}
 html:root:root:root:not([data-mau=sang]):not([data-mau=hong]) #view .bang tr.kh:not(.mo):hover{background:color-mix(in srgb,var(--acc) 14%,var(--card))}
 }
+/* danh sach goi y: chu vua, de doc */
+#view .goiy button b{font-weight:500;font-size:13px}#view .goiy button small{font-weight:400;font-size:11px}
 </style></head><body><main>
 <h1><span class="logo">HT</span><span>HT Sale<small>Logistics CRM</small></span></h1>
 <nav id="nav"></nav>
@@ -652,6 +654,7 @@ addEventListener('unhandledrejection',e=>bao(String(e.reason&&e.reason.message||
    const nuoc = el('input', { value: g.nuoc, placeholder: 'Nước (CN, JPN…)' }), ngay = el('input', { type: 'date', value: sangLich(g.ngay) });
    ngay.setAttribute('aria-label', 'Ngày');
    const cuGhi = g.ngay && !ngay.value ? el('small', { textContent: 'đang ghi: ' + g.ngay }) : '';
+   ngay.onchange = () => { const [y, m, d] = ngay.value.split('-'); if (y && +y < 2000) return; g.ngay = y ? +d + '/' + +m + '/' + y : ''; if (cuGhi) cuGhi.textContent = ''; luu() };
    const nap = () => { if (!M) return; cs = dsCang(M, maNuoc(nuoc.value, M)) };
    const bay = c => c.loai === 'S', giaTri = c => bay(c) ? c.ten + ' ' + c.ma : c.ten;
    const oCang = i => {
@@ -894,7 +897,7 @@ function trangKhach(v){
  nhanhLoc.forEach((b,i)=>b.dataset.loc=[LOC_TRE,'Đến hẹn','📞 Cần gọi'][i]);
  tim.setAttribute('aria-label','Tìm khách');loc.setAttribute('aria-label','Lọc khách');
  const chonBL=(ds_,k)=>{const x=el('select',{},...ds_.map(([value,textContent])=>el('option',{value,textContent})));x.value=BL[k];return x};
- const sx=chonBL([['','Sắp xếp: ưu tiên'],['moi','Liên hệ mới nhất'],['cu','Liên hệ cũ nhất'],['az','Tên A → Z']],'sx'),xn=chonBL([['','Cả xuất và nhập'],['nhập','Hàng nhập'],['xuất','Hàng xuất']],'xn');
+ const sx=chonBL([['','Sắp xếp: mới thêm'],['moi','Liên hệ mới nhất'],['cu','Liên hệ cũ nhất'],['az','Tên A → Z']],'sx'),xn=chonBL([['','Cả xuất và nhập'],['nhập','Hàng nhập'],['xuất','Hàng xuất']],'xn');
  const namS=chonBL([['','Tất cả năm'],...[...new Set([today().slice(0,4),...moiKH.flatMap(r=>[...(r.ls||[]).map(x=>x.ngay),...(r.lo||[]).map(l=>l.etd||l.eta)]).map(x=>String(x||'').slice(0,4)).filter(x=>/^20\d\d$/.test(x))])].sort().reverse().map(n=>[n,'Năm '+n])],'nam');
  const tgS=chonBL([['','Thị trường'],...[...new Set([...moiKH.flatMap(thiTruong),BL.tg].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi')).map(x=>[x,x])],'tg');
  namS.setAttribute('aria-label','Năm');tgS.setAttribute('aria-label','Thị trường');
@@ -904,7 +907,8 @@ function trangKhach(v){
  const nutBL=el('button',{type:'button',onclick:()=>{BL.mo=!BL.mo;hopBL.hidden=!BL.mo}});
  const hopBL=el('div',{className:'card boloc',hidden:!BL.mo},el('label',{},'Liên hệ từ ngày',tuN),el('label',{},'Đến ngày',denN),el('label',{},'Xuất / nhập',xn),el('button',{type:'button',textContent:'Xóa lọc',onclick:()=>{tuN.value=denN.value=xn.value=sx.value=tim.value=tgS.value='';loc.value='Tất cả';BL.nam='';ve();draw()}}));
  v.append(el('div',{className:'dautrang'},el('h2',{textContent:'THÔNG TIN KHÁCH HÀNG'}),el('div',{className:'kyso'},el('label',{},'Số liệu',kyS),thangI,soLieu('📦 Lô đã book',loKy.length,chiTiet),soLieu('📅 Đã chăm sóc',daCS)),el('div',{className:'nhanh nutthem'},n1,n2)),el('div',{className:'thanhtren'},chip,el('div',{className:'nhanh nhacviec'},...nhanhLoc)),...(SUA?[]:[form]),px,el('div',{className:'khungloc'},el('div',{className:'thanhloc'},tim,loc,tgS,namS,nutBL),hopBL,el('div',{className:'hang2'},daiLo,dem,sx)),ds);
- kh.sort((a,b)=>!!b.goi-!!a.goi||tre(b)-tre(a)||ganNhat(a).localeCompare(ganNhat(b)));
+ const lucThem=r=>+(String(r.id).match(/\d{13}/)||[0])[0];
+ kh.sort((a,b)=>lucThem(b)-lucThem(a));
  const ve=()=>{
   LOC=loc.value;nhanhLoc.forEach(b=>b.className=b.dataset.loc===LOC?'pri':'');
   Object.assign(BL,{q:tim.value,sx:sx.value,tu:tuN.value,den:denN.value,xn:xn.value,tg:tgS.value});
@@ -926,16 +930,16 @@ function trangKhach(v){
  };
  const bang=rows=>{
   const ten=['Công ty','Hàng hóa','Thị trường','Liên hệ','Tình trạng','Gần nhất','Hẹn','Thao tác'];
-  let w=[23,14,16,13,10,8,7,9];try{const x=COT||JSON.parse(localStorage.getItem('cot9'));if(x?.length===8)w=x}catch(e){}
-  const MIN=[174,104,190,100,118,94,58],cols=ten.map((n,i)=>el('col')),t=el('table');   // px tối thiểu; cột Thao tác cố định
+  let w=[23,14,16,13,10,8,7,9];try{const x=COT||JSON.parse(localStorage.getItem('cot9'));if(x?.length===8)w=x.slice()}catch(e){}
+  const MIN=[174,104,190,100,100,80,58],cols=ten.map((n,i)=>el('col')),t=el('table');   // px tối thiểu; cột Thao tác cố định
   t.style.width='100%';t.style.minWidth='980px';cols[7].style.width='104px';
   let px=[];
-  const xep=()=>{const khung=t.parentElement?.clientWidth;if(!khung)return;const R=Math.max(980,khung)-104-16-270;/* đo khung ngoài, đo chính bảng sẽ giãn mãi */const s=w.slice(0,4).reduce((a,b)=>a+b,0);let thieu=0;
-   px=w.slice(0,4).map((n,i)=>{const v=n/s*R;if(v<MIN[i]){thieu+=MIN[i]-v;return MIN[i]}return v});
+  const xep=()=>{const khung=t.parentElement?.clientWidth;if(!khung)return;const R=Math.max(980,khung)-104-16;/* đo khung ngoài, đo chính bảng sẽ giãn mãi */const s=w.slice(0,7).reduce((a,b)=>a+b,0);let thieu=0;
+   px=w.slice(0,7).map((n,i)=>{const v=n/s*R;if(v<MIN[i]){thieu+=MIN[i]-v;return MIN[i]}return v});
    const du=px.reduce((a,v,i)=>a+v-MIN[i],0);if(thieu&&du>0)px=px.map((v,i)=>v-(v-MIN[i])*Math.min(1,thieu/du));
-   px.push(...MIN.slice(4));px.forEach((v,i)=>cols[i].style.width=v+'px')};
+   px.forEach((v,i)=>cols[i].style.width=v+'px')};
   new ResizeObserver(xep).observe(t);
-  const th=ten.map((n,i)=>{if(i>=3)return el('th',{},n);
+  const th=ten.map((n,i)=>{if(i>=6)return el('th',{},n);
    const keo=el('span',{className:'keo',title:'Kéo để chỉnh độ rộng'});
    keo.onpointerdown=e=>{e.preventDefault();const x0=e.clientX,p0=[...px],tong=p0[i]+p0[i+1];keo.setPointerCapture(e.pointerId);
     keo.onpointermove=m=>{const a=Math.max(MIN[i],Math.min(tong-MIN[i+1],p0[i]+m.clientX-x0)),p=[...p0];p[i]=a;p[i+1]=tong-a;const s=p.reduce((x,y)=>x+y,0);w=[...p.map(v=>v/s*91),9];px=p;xep()};
