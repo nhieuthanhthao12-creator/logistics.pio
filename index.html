@@ -764,7 +764,7 @@ const ganNhat=r=>(r.ls||[]).map(x=>x.ngay).filter(Boolean).sort().pop()||'';
 const cach=d=>Math.round((Date.parse(today())-Date.parse(d))/864e5);
 const tre=r=>!['Không có nhu cầu','Mất'].includes(r.tt)&&nhomCua(r)!=='Tạm ngưng'&&!(r.hen>today())&&(!ganNhat(r)||cach(ganNhat(r))>(nhomCua(r)==='Giữ liên lạc'?45:14));
 const BL={nam:'',tg:'',q:'',sx:'',tu:'',den:'',xn:'',mo:false};
-let XO=false,GH=100,TABKH='tt',XEM='',SUA='',NK='Tất cả',LOC='Tất cả';const LOC_TRE='Cần hỏi thăm';
+let XO=false,TR=1,KHOA='',TABKH='tt',XEM='',SUA='',NK='Tất cả',LOC='Tất cả';const LOC_TRE='Cần hỏi thăm';
 const NHOMKH=['Đang hợp tác','Ưu tiên','Tiềm năng','Đang chăm sóc','Giữ liên lạc','Tạm ngưng'];
 const sdtCua=r=>String([r.lh,r.sdt].join(' ')).replace(/[ .]/g,'').match(/0\d{9}/g)||[];
 const noiTay=(r,x)=>(r.noi||[]).includes(x.id)||(x.noi||[]).includes(r.id);
@@ -837,8 +837,14 @@ function trangKhach(v){
   if(BL.sx==='az')a.sort((x,y)=>x.ten.localeCompare(y.ten,'vi'));
   else if(BL.sx)a.sort((x,y)=>{const m=ganNhat(x),n=ganNhat(y);return !m-!n||(BL.sx==='moi'?n.localeCompare(m):m.localeCompare(n))});
   dem.textContent=a.length+' / '+kh.length+' khách';
-  const vt=a.findIndex(r=>r.id===XEM);if(vt>=GH)GH=vt+1;
-  ds.replaceChildren(bang(a.slice(0,GH).flatMap((r,i)=>{try{return dong(r,i)}catch(e){const c=el('td',{colSpan:8,textContent:'Lỗi mở khách '+r.ten+': '+e.message});return[el('tr',{},c)]}})),...(a.length>GH?[el('button',{textContent:'Xem thêm ('+(a.length-GH)+' khách còn lại)',style:'margin:10px',onclick:()=>{GH+=100;ve()}})]:[]));
+  // phân trang: 30 khách/trang; đổi lọc, tìm, sắp xếp thì về trang 1
+  const MOI=30,khoa=JSON.stringify([NK,LOC,BL.q,BL.sx,BL.tu,BL.den,BL.xn,BL.tg,BL.nam]);if(khoa!==KHOA){KHOA=khoa;TR=1}
+  const soTr=Math.max(1,Math.ceil(a.length/MOI)),vt=a.findIndex(r=>r.id===XEM);if(vt>=0)TR=Math.floor(vt/MOI)+1;TR=Math.min(Math.max(TR,1),soTr);
+  const dau=(TR-1)*MOI;
+  const sang=n=>{TR=n;XEM=SUA='';draw();document.querySelector('.khungloc')?.scrollIntoView({block:'start'})};
+  const nutTr=(t,n,o={})=>el('button',{type:'button',textContent:t,onclick:()=>sang(n),...o});
+  const thanhTr=soTr>1?el('div',{className:'row',style:'justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;margin:10px'},el('small',{textContent:'Khách '+(dau+1)+'–'+Math.min(dau+MOI,a.length)+' / '+a.length}),nutTr('‹ Trước',TR-1,{disabled:TR===1}),...Array.from({length:soTr},(_,i)=>nutTr(String(i+1),i+1,{className:i+1===TR?'pri':''})),nutTr('Sau ›',TR+1,{disabled:TR===soTr})):null;
+  ds.replaceChildren(bang(a.slice(dau,dau+MOI).flatMap((r,i)=>{try{return dong(r,dau+i)}catch(e){const c=el('td',{colSpan:8,textContent:'Lỗi mở khách '+r.ten+': '+e.message});return[el('tr',{},c)]}})),...(thanhTr?[thanhTr]:[]));
  };
  const bang=rows=>{
   const ten=['Công ty / MST','Hàng hóa','Xuất nhập / Thị trường','Liên hệ','Tình trạng','Gần nhất','Hẹn','Thao tác'];
@@ -949,7 +955,7 @@ function trangKhach(v){
   if(SUA===r.id){xoa.className='xoa';form.querySelector('.row').append(xoa)}
   return[row,el('tr',{className:'ct'},c)];
  };
- tim.oninput=loc.onchange=sx.onchange=tgS.onchange=xn.onchange=tuN.onchange=denN.onchange=()=>{GH=100;ve()};ve();
+ tim.oninput=loc.onchange=sx.onchange=tgS.onchange=xn.onchange=tuN.onchange=denN.onchange=()=>{ve()};ve();
 }
 // Ô gộp dọc: chép xuống dòng có MST riêng (2 công ty chung liên hệ, địa chỉ…)
 function trongOGop(wb){
