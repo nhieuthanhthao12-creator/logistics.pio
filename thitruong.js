@@ -2,7 +2,7 @@
 (() => {
  const bo = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
  let tai;
- const taiMa = () => tai || (tai = new Promise((ok, loi) => { const s = document.createElement('script'); s.src = 'macang.js?v=3'; s.onload = () => ok(window.MACANG); s.onerror = () => { tai = null; loi() }; document.head.append(s) }));
+ const taiMa = () => tai || (tai = new Promise((ok, loi) => { const s = document.createElement('script'); s.src = 'macang.js?v=4'; s.onload = () => ok(window.MACANG); s.onerror = () => { tai = null; loi() }; document.head.append(s) }));
  const tenNuoc = (c, l) => { try { return new Intl.DisplayNames([l], { type: 'region' }).of(c) } catch (e) { return c } };
  const TAT = { jpn:'JP', nhat:'JP', japan:'JP', han:'KR', korea:'KR', china:'CN', 'trung quoc':'CN', taiwan:'TW', 'dai loan':'TW', thai:'TH', 'thai lan':'TH', my:'US', usa:'US', uc:'AU', anh:'GB', uk:'GB', uae:'AE', sing:'SG', duc:'DE', phap:'FR', y:'IT', italy:'IT', vn:'VN', viet:'VN', 'viet nam':'VN', india:'IN', 'an do':'IN', malaysia:'MY', indo:'ID', cam:'KH', 'ha lan':'NL', netherlands:'NL', mexico:'MX', 'dan mach':'DK' };
  const maNuoc = (t, M) => { const k = bo(t); if (!k) return ''; if (TAT[k]) return TAT[k]; const c = k.toUpperCase(); if (c.length === 2 && M[c]) return c; return Object.keys(M).find(c => bo(tenNuoc(c, 'vi')) === k || bo(tenNuoc(c, 'en')) === k) || '' };
