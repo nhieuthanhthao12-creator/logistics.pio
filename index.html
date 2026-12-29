@@ -515,6 +515,26 @@ body,button,input,select,textarea{font-family:system-ui,"Segoe UI",sans-serif}
 #view .bangcang{overflow-x:auto}#view .bangcang table{table-layout:auto;width:100%}#view .bangcang th,#view .bangcang td{white-space:nowrap;overflow-wrap:normal;font-size:13px}
 html:root:root:root #view .bang tr>th{background:color-mix(in srgb,var(--fg) 14%,var(--card))!important;color:color-mix(in srgb,var(--fg) 72%,var(--card))!important;font-size:12.5px!important}
 #view .cangvn{font-weight:700}#view .tuyenx{font-size:12px;line-height:1.5}#view .tuyenx .mo_{color:var(--mute)}
+
+html:root:root:root #view .bang tr>th{background:color-mix(in srgb,var(--acc) 38%,#fff)!important;color:#2b211c!important}
+#view .tt_khoi+.tt_khoi{margin-top:6px}#view .tt_dau{display:flex;gap:8px;align-items:center}
+#view .tt_dau .tt_n,#view .tt_dau .tt_x{font-size:11px;border-radius:6px;padding:0 6px;min-width:42px;text-align:center}#view .tt_n{background:#ffd9b8;color:#7a3b00}#view .tt_x{background:#2563eb;color:#fff}
+#view .tt_dong{display:grid;grid-template-columns:minmax(26px,auto) minmax(0,1fr) auto;column-gap:6px;font-size:12px;line-height:1.6;align-items:start}#view .tt_dong i{font-style:normal;color:var(--mute)}#view .tt_dong em{font-style:normal}
+.ogoiy{position:relative}.goiy{position:absolute;z-index:60;left:0;top:100%;min-width:100%;width:max-content;max-width:320px;max-height:220px;overflow:auto;background:var(--card);border:1px solid var(--acc);border-radius:8px;box-shadow:0 8px 24px #0006}
+#view .goiy button{display:flex;flex-direction:column;width:100%;text-align:left;border:0;border-radius:0;padding:5px 10px;line-height:1.3}#view .goiy button:hover{background:color-mix(in srgb,var(--acc) 22%,var(--card))}.goiy small{color:var(--mute);font-size:11px}
+#view .ocang{display:flex;gap:4px;align-items:flex-start}#view .ocang>div:first-child{flex:1;min-width:0}#view .ocang>button{height:34px;padding:0 9px}
+html:root:root:root #view .formkh .luoi2{grid-template-columns:repeat(12,minmax(0,1fr));gap:10px 12px;align-items:start}
+html:root:root:root #view .formkh .luoi2>:is(label,#_z){grid-column:span 6;grid-row:auto;margin:0}
+html:root:root:root #view .formkh .luoi2>label:has(#f_tat),html:root:root:root #view .formkh .luoi2>label:has(#f_tt){grid-column:span 3}
+html:root:root:root #view .formkh .luoi2>label:has(#f_check),html:root:root:root #view .formkh .luoi2>label:has(#f_mst),html:root:root:root #view .formkh .luoi2>label:has(#f_nhomTay){grid-column:span 2}
+html:root:root:root #view .ct .formkh .luoi2>label:has(#f_mst),html:root:root:root #view .ct .formkh .luoi2>label:has(#f_nhomTay){grid-column:span 3}
+html:root:root:root #view .formkh .luoi2>label:has(#f_lh){grid-row:span 2;align-self:stretch;display:flex;flex-direction:column}
+html:root:root:root #view .formkh .luoi2 textarea#f_lh{flex:1;height:100%!important;min-height:104px;line-height:1.5}
+@media(max-width:800px){html:root:root:root #view .formkh .luoi2>:is(label,#_z):nth-child(n):nth-child(n){grid-column:1/-1}}
+.kpidau{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}#view .kpidau>*{margin:0}#view .kpidau input{width:auto;margin:0}
+.bcloc{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}#view .bcloc label{margin:0}
+.bcso{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}#view .bcso .card{margin:0}.bcso b{display:block;font-size:24px}
+#view .bcbang th:first-child{width:110px}#view .bcbang th:nth-child(2){width:35%}
 </style></head><body><main>
 <h1><span class="logo">HT</span><span>HT Sale<small>Logistics CRM</small></span></h1>
 <nav id="nav"></nav>
@@ -534,7 +554,7 @@ addEventListener('unhandledrejection',e=>bao(String(e.reason&&e.reason.message||
  let tai;
  const taiMa = () => tai || (tai = new Promise((ok, loi) => { const s = document.createElement('script'); s.src = 'https://nhieuthanhthao12-creator.github.io/logistics.pio/macang.js?v=4'; s.onload = () => ok(window.MACANG); s.onerror = () => { tai = null; loi() }; document.head.append(s) }));
  const tenNuoc = (c, l) => { try { return new Intl.DisplayNames([l], { type: 'region' }).of(c) } catch (e) { return c } };
- const TAT = { jpn:'JP', nhat:'JP', japan:'JP', han:'KR', korea:'KR', china:'CN', 'trung quoc':'CN', taiwan:'TW', 'dai loan':'TW', thai:'TH', 'thai lan':'TH', my:'US', usa:'US', uc:'AU', anh:'GB', uk:'GB', uae:'AE', sing:'SG', duc:'DE', phap:'FR', y:'IT', italy:'IT', vn:'VN', viet:'VN', 'viet nam':'VN', india:'IN', 'an do':'IN', malaysia:'MY', indo:'ID', cam:'KH', 'ha lan':'NL', netherlands:'NL', mexico:'MX', 'dan mach':'DK' };
+ const TAT = { hongkong:'HK', 'hong kong':'HK', jpn:'JP', nhat:'JP', japan:'JP', han:'KR', korea:'KR', china:'CN', 'trung quoc':'CN', taiwan:'TW', 'dai loan':'TW', thai:'TH', 'thai lan':'TH', my:'US', usa:'US', uc:'AU', anh:'GB', uk:'GB', uae:'AE', sing:'SG', duc:'DE', phap:'FR', y:'IT', italy:'IT', vn:'VN', viet:'VN', 'viet nam':'VN', india:'IN', 'an do':'IN', malaysia:'MY', indo:'ID', cam:'KH', 'ha lan':'NL', netherlands:'NL', mexico:'MX', 'dan mach':'DK' };
  const maNuoc = (t, M) => { const k = bo(t); if (!k) return ''; if (TAT[k]) return TAT[k]; const c = k.toUpperCase(); if (c.length === 2 && M[c]) return c; return Object.keys(M).find(c => bo(tenNuoc(c, 'vi')) === k || bo(tenNuoc(c, 'en')) === k) || '' };
  // loại: B cảng biển, A đường bay (mã LOCODE), D địa điểm, S sân bay (mã IATA)
  const LOAI = { B:'Cảng biển', A:'Đường bay', D:'Cảng / địa điểm', S:'Sân bay' };
@@ -600,28 +620,40 @@ addEventListener('unhandledrejection',e=>bao(String(e.reason&&e.reason.message||
   let M = null, k = khoi(tach(o.value));
   const luu = () => { o.value = viet(k) };
   const nut = (textContent, onclick, title) => el('button', { type: 'button', textContent, title: title || '', onclick });
+  const goiY = (inp, lay, chon) => {
+   const hop_ = el('div', { className: 'goiy', hidden: true });
+   const hien_ = () => { const a = lay(bo(inp.value)).slice(0, 40); hop_.hidden = !a.length;
+    hop_.replaceChildren(...a.map(x => el('button', { type: 'button', onmousedown: e => { e.preventDefault(); chon(x); hop_.hidden = true } }, el('b', { textContent: x.ten }), el('small', { textContent: x.phu })))) };
+   inp.setAttribute('autocomplete', 'off');
+   inp.addEventListener('input', hien_); inp.addEventListener('focus', hien_);
+   inp.addEventListener('blur', () => hop_.hidden = true);
+   inp.addEventListener('keydown', e => { if (e.key === 'Escape') hop_.hidden = true; if (e.key === 'Enter' && !hop_.hidden) { e.preventDefault(); hop_.firstChild?.dispatchEvent(new MouseEvent('mousedown', { cancelable: true })) } });
+   return el('div', { className: 'ogoiy' }, inp, hop_);
+  };
+  const dsNuoc = q => !M || !q ? [] : Object.keys(M).map(c => ({ ma: c, ten: tenNuoc(c, 'vi'), phu: c + ' · ' + tenNuoc(c, 'en') })).filter(x => bo(x.ten + ' ' + x.phu).replace(/\s/g, '').includes(q.replace(/\s/g, ''))).sort((a, b) => (b.ma.toLowerCase() === q) - (a.ma.toLowerCase() === q));
   const nhom = (b, g) => {
-   const id = 'cang' + (++so), dl = el('datalist', { id }), cot = el('div', { className: 'ttcang' });
+   const cot = el('div', { className: 'ttcang' });
    let cs = [];
    const nuoc = el('input', { value: g.nuoc, placeholder: 'Nước (CN, JPN…)' }), ngay = el('input', { type: 'date', value: sangLich(g.ngay) });
    ngay.setAttribute('aria-label', 'Ngày');
    const cuGhi = g.ngay && !ngay.value ? el('small', { textContent: 'đang ghi: ' + g.ngay }) : '';
-   const nap = () => { if (!M) return; cs = dsCang(M, maNuoc(nuoc.value, M)); dl.replaceChildren(...cs.filter((c, i) => cs.findIndex(x => x.ten === c.ten && (x.loai === 'S') === (c.loai === 'S')) === i).map(c => el('option', { value: c.ten, label: c.ma + (c.loai === 'S' ? ' · ' + c.du : c.loai === 'A' ? ' · đường bay' : '') }))) };
+   const nap = () => { if (!M) return; cs = dsCang(M, maNuoc(nuoc.value, M)) };
+   const bay = c => c.loai === 'S', giaTri = c => bay(c) ? c.ten + ' ' + c.ma : c.ten;
    const oCang = i => {
-    const cang = el('input', { value: g.cang[i], placeholder: 'Cảng' }), ma = el('small');
-    cang.setAttribute('list', id);
-    const hien = () => { const t = bo(cang.value), c = cs.find(x => bo(x.ten) === t && (x.loai === 'B' || x.loai === 'D')) || cs.find(x => bo(x.ten) === t); ma.textContent = c ? c.ma : '' };
+    const cang = el('input', { value: g.cang[i], placeholder: 'Cảng / sân bay' }), ma = el('small');
+    const hien = () => { const t = bo(cang.value), c = cs.find(x => bay(x) && bo(giaTri(x)) === t) || cs.find(x => bo(x.ten) === t && (x.loai === 'B' || x.loai === 'D')) || cs.find(x => bo(x.ten) === t); ma.textContent = c ? c.ma + (bay(c) ? ' · sân bay' : '') : '' };
     cang.oninput = () => { g.cang[i] = cang.value; hien(); luu() };
-    cang.onchange = () => { const c = cs.find(x => x.ma === cang.value.trim().toUpperCase()); if (c) { cang.value = g.cang[i] = c.ten; hien(); luu() } };
+    const o = goiY(cang, q => cs.filter(c => bo(c.ma + ' ' + c.du + ' ' + c.ten).includes(q)).sort((x, y) => (y.ma.toLowerCase() === q) - (x.ma.toLowerCase() === q) || bo(y.ten).startsWith(q) - bo(x.ten).startsWith(q)).map(c => ({ c, ten: c.ten, phu: c.ma + (bay(c) ? ' · ✈ ' + c.du : c.loai === 'A' ? ' · đường bay' : '') })), x => { cang.value = g.cang[i] = giaTri(x.c); hien(); luu() });
     hien();
-    return el('div', {}, cang, ma);
+    const xoa = nut('✕', () => { if (g.cang.length > 1) g.cang.splice(i, 1); else g.cang[0] = ''; luu(); veCang() }, 'Xóa cảng');
+    return el('div', { className: 'ocang' }, el('div', {}, o, ma), xoa);
    };
-   const veCang = () => cot.replaceChildren(...g.cang.map((_, i) => oCang(i)), nut('➕ Thêm cảng', () => { g.cang.push(''); veCang() }), dl);
+   const veCang = () => cot.replaceChildren(...g.cang.map((_, i) => oCang(i)), nut('➕ Thêm cảng', () => { g.cang.push(''); veCang() }));
    nuoc.oninput = () => { g.nuoc = nuoc.value; nap(); luu() };
-   nuoc.onchange = () => { const c = M && maNuoc(nuoc.value, M); if (c && nuoc.value.trim().length > 3) { nuoc.value = g.nuoc = c; luu() } veCang() };   // gõ China -> CN
-   ngay.onchange = () => { g.ngay = ngay.value ? ngay.value.split('-').reverse().join('/') : ''; if (cuGhi) cuGhi.textContent = ''; luu() };
+   nuoc.onchange = () => { const c = M && maNuoc(nuoc.value, M); if (c && nuoc.value.trim().length > 3) { nuoc.value = g.nuoc = c; luu() } nap(); veCang() };
+   const oNuoc = goiY(nuoc, dsNuoc, x => { nuoc.value = g.nuoc = x.ma; nap(); luu(); veCang() });
    nap(); veCang();
-   return el('div', { className: 'ttdong' }, nuoc, cot, el('div', {}, ngay, cuGhi), nut('✕', () => { b.nhom = b.nhom.filter(x => x !== g); luu(); ve() }, 'Xóa dòng'));
+   return el('div', { className: 'ttdong' }, oNuoc, cot, el('div', {}, ngay, cuGhi), nut('✕', () => { b.nhom = b.nhom.filter(x => x !== g); luu(); ve() }, 'Xóa dòng'));
   };
   const o1 = xn => {
    const b = k[xn];
@@ -666,7 +698,7 @@ addEventListener('unhandledrejection',e=>bao(String(e.reason&&e.reason.message||
 <script>
 const TTKH=['Chưa liên hệ','Đã liên hệ','Đã báo giá','Đang đàm phán','Có booking','Không có nhu cầu','Mất'];
 const F={
-kh:[['ten','Tên công ty'],['tat','Tên viết tắt'],['tt','Trạng thái',['Chưa liên hệ','Đã liên hệ','Đã báo giá','Đang đàm phán','Có booking','Không có nhu cầu','Mất']],['check','Ngày check','date'],['mst','MST (mã số thuế)'],['dc','Địa chỉ'],['nhomTay','Nhóm khách',['Tự động','Đang hợp tác','Ưu tiên','Tiềm năng','Đang chăm sóc','Giữ liên lạc','Tạm ngưng']],['viec','Việc tiếp theo'],['lh','Người liên hệ','area'],['hang','Hàng hóa','area'],['note','Ghi chú','area'],['tuyen','Thị trường / tuyến','area']],
+kh:[['ten','Tên công ty'],['tat','Tên viết tắt'],['tt','Trạng thái',['Chưa liên hệ','Đã liên hệ','Đã báo giá','Đang đàm phán','Có booking','Không có nhu cầu','Mất']],['check','Ngày check','date'],['mst','MST (mã số thuế)'],['nhomTay','Nhóm khách',['Tự động','Đang hợp tác','Ưu tiên','Tiềm năng','Đang chăm sóc','Giữ liên lạc','Tạm ngưng']],['lh','Người liên hệ','area'],['dc','Địa chỉ'],['hang','Hàng hóa','area'],['note','Ghi chú','area'],['tuyen','Thị trường / tuyến','area']],
 gia:[['loai','Loại',['FCL','LCL','Hàng không']],['tuyen','Tuyến (cảng đi - cảng đến)'],['hang','Hãng tàu / hãng bay'],['dv','Đơn vị (cont 20, cont 40, CBM, kg)'],['gia','Giá mua (USD / đơn vị)','number'],['han','Hiệu lực đến','date']],
 iq:[['khach','Khách hỏi giá'],['tuyen','Tuyến'],['hang','Hàng hóa, khối lượng'],['tt','Tình trạng',['Chờ giá','Đã báo','Chờ khách','Chốt','Rớt']],['hen','Ngày theo lại','date'],['note','Ghi chú']],
 job:[['khach','Khách'],['tuyen','Tuyến'],['bk','Số booking / vận đơn'],['etd','ETD (ngày đi dự kiến)','date'],['eta','ETA (ngày đến dự kiến)','date'],['tt','Tình trạng',['Đã booking','Đang làm chứng từ','Đang đi','Đã đến','Hoàn tất']],['note','Ghi chú']]};
@@ -878,7 +910,7 @@ function trangKhach(v){
   ds.replaceChildren(bang(a.slice(dau,dau+MOI).flatMap((r,i)=>{try{return dong(r,dau+i)}catch(e){const c=el('td',{colSpan:8,textContent:'Lỗi mở khách '+r.ten+': '+e.message});return[el('tr',{},c)]}})),...(thanhTr?[thanhTr]:[]));
  };
  const bang=rows=>{
-  const ten=['Công ty','Hàng hóa','Xuất nhập / Thị trường','Liên hệ','Tình trạng','Gần nhất','Hẹn','Thao tác'];
+  const ten=['Công ty','Hàng hóa','Thị trường','Liên hệ','Tình trạng','Gần nhất','Hẹn','Thao tác'];
   let w=[23,14,16,13,10,8,7,9];try{const x=COT||JSON.parse(localStorage.getItem('cot9'));if(x?.length===8)w=x}catch(e){}
   const MIN=[174,104,190,100,118,94,58],cols=ten.map((n,i)=>el('col')),t=el('table');   // px tối thiểu; cột Thao tác cố định
   t.style.width='100%';t.style.minWidth='980px';cols[7].style.width='104px';
@@ -897,10 +929,14 @@ function trangKhach(v){
   t.append(el('colgroup',{},...cols),el('tr',{},...th),...rows);return t;
  };
  const oXNK=r=>{const l=[...(r.lo||[])].sort((a,b)=>(b.etd||b.eta||'').localeCompare(a.etd||a.eta||''))[0];
-  const phan=String(r.tuyen||'').normalize('NFC').replace(/\(\s*(?:Nhập|Xuất)\s+(?=T\d)/giu,'(').split(/(?<!\(\s*)(?=(?:Nhập|Xuất)(?![\p{L}]))/iu).map(x=>x.replace(/^[\s,;/+&|-]+|[\s,;/+&|-]+$/g,'')).filter(Boolean);
-  const nhan=x=>{const m=x.match(/^(Nhập|Xuất)(?![\p{L}])[\s:]*([\s\S]*)$/iu);if(!m)return el('div',{className:'nhieu',textContent:x});const n=m[1].toLowerCase()==='nhập';return el('div',{className:'xnk nhieu'},el('span',{className:n?'nhapk':'xuatk',textContent:n?'Nhập':'Xuất'}),(()=>{const d=m[2].trim().split(/\s*\n\s*/);if(d.length<2)return el('div',{textContent:d[0]});
-   return el('div',{},el('div',{className:'cangvn',textContent:d[0]}),...d.slice(1).map(t=>{const p=t.match(/^(.+?) - (.+?)(?: - (T?\d{1,2}\/\d{1,2}))?$/);return p?el('div',{className:'tuyenx'},el('span',{className:'mo_',textContent:p[1]+' · '}),el('span',{textContent:p[2]}),el('span',{className:'mo_',textContent:p[3]?' · '+p[3]:''})):el('div',{className:'tuyenx',textContent:t})}))})())};
-  return el('td',{},...(phan.length?phan.map(x=>nhan(x.replace(/(\b\d{1,2}\/\d{1,2})\/\d{4}\b/g,'$1'))):['—']),...(l?[el('small',{className:(l.etd||l.eta||'9')<today()?'logan cu':'logan',textContent:'🚢 '+[day(l.etd||l.eta).slice(0,5),l.tuyen,l.loai,l.sl].filter(Boolean).join(' · ')})]:[]))};
+  const khoa=d=>{let m=String(d||'').match(/^T(\d{1,2})(?:\/(\d{4}))?/i);if(m)return(m[2]||today().slice(0,4))+m[1].padStart(2,'0')+'00';m=String(d||'').match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);return m?(m[3]?(m[3].length===2?'20'+m[3]:m[3]):today().slice(0,4))+m[2].padStart(2,'0')+m[1].padStart(2,'0'):''};
+  const tatCa=ThiTruong.tach(r.tuyen),laVN=h=>!h.cang&&/^(HCM|HPH|HCM\/HPH)$/i.test(h.nuoc.trim());
+  const khoiXN=['Nhập','Xuất',''].map(xn=>{const a=tatCa.filter(h=>h.xn===xn),g=[];
+   a.filter(h=>!laVN(h)).forEach(h=>{const c=g.find(x=>x.nuoc.trim().toLowerCase()===h.nuoc.trim().toLowerCase()&&x.ngay===h.ngay);if(c){if(h.cang)c.cang.push(h.cang)}else g.push({nuoc:h.nuoc,ngay:h.ngay,cang:h.cang?[h.cang]:[]})});
+   g.sort((x,y)=>khoa(y.ngay).localeCompare(khoa(x.ngay)));
+   return{xn,vn:a.filter(laVN).map(h=>h.nuoc.trim().toUpperCase())[0]||'',g,moi:g.length?khoa(g[0].ngay):'',co:a.length}}).filter(k=>k.co).sort((x,y)=>y.moi.localeCompare(x.moi));
+  const veKhoi=k=>el('div',{className:'tt_khoi'},...(k.xn||k.vn?[el('div',{className:'tt_dau'},...(k.xn?[el('b',{className:k.xn==='Nhập'?'tt_n':'tt_x',textContent:k.xn})]:[]),el('b',{textContent:k.vn}))]:[]),...k.g.map(x=>el('div',{className:'tt_dong'},el('i',{textContent:x.nuoc}),el('em',{textContent:x.cang.join(', ')}),el('i',{textContent:String(x.ngay||'').replace(/^(\d{1,2}\/\d{1,2})\/\d{2,4}$/,'$1')}))));
+  return el('td',{},...(khoiXN.length?khoiXN.map(veKhoi):['—']),...(l?[el('small',{className:(l.etd||l.eta||'9')<today()?'logan cu':'logan',textContent:'🚢 '+[day(l.etd||l.eta).slice(0,5),l.tuyen,l.loai,l.sl].filter(Boolean).join(' · ')})]:[]))};
  const dong=(r,stt)=>{
   const g=ganNhat(r),mo=XEM===r.id,p=(t,c='')=>el('div',{textContent:t,className:c}),td=(t,c='')=>el('td',{textContent:t,className:c});
   const giuCho=(dau,f)=>{const y=dau?.getBoundingClientRect().top;f();const m=[...document.querySelectorAll('tr.kh')].find(x=>x.dataset.id===r.id);if(m&&y!=null)scrollBy({top:m.getBoundingClientRect().top-y,behavior:'instant'})};
@@ -1189,7 +1225,8 @@ function trangKPI(v){
  const nut=(k,ten)=>el('button',{type:'button',className:KPIK===k?'pri':'',textContent:ten,onclick:()=>{KPIK=k;draw()}});
  const chon=el('input',{type:'month',value:KPIT,onchange:()=>{if(chon.value){KPIT=chon.value;draw()}}});
  const file=el('input',{type:'file',accept:'.xlsx,.xls',hidden:true,onchange:async()=>{try{const wb=XLSX.read(await file.files[0].arrayBuffer());if(!wb.Sheets.KPI){$('st').textContent='File không có sheet (trang tính) tên KPI.';return}trongOGop(wb);await nhapTheoDoi(wb)}catch(e){$('st').textContent='Không đọc được file: '+e.message}}});
- v.append(el('div',{className:'dautrang'},el('h2',{textContent:'KPI'}),el('div',{className:'nhanh'},nut('thang','Theo tháng'),nut('tuan','Theo tuần'),nut('quy','Theo quý')),chon,el('button',{type:'button',textContent:'📥 Up file KPI',onclick:()=>file.click()}),file));
+ v.append(el('div',{className:'kpidau'},el('div',{className:'nhanh'},nut('thang','Theo tháng'),nut('tuan','Theo tuần'),nut('quy','Theo quý'),nut('bc','📋 Báo cáo')),...(KPIK==='bc'?[]:[chon]),el('button',{type:'button',textContent:'📥 Up file KPI',onclick:()=>file.click()}),file));
+ if(KPIK==='bc'){baoCao(v);return}
  const thieu=th=>el('div',{className:'card'},el('small',{textContent:'Chưa có chỉ tiêu tháng '+th.slice(5)+'/'+th.slice(0,4)+'. Bấm “Up file KPI” để nạp.'}));
  if(KPIK==='quy'){const co=dsQuy.filter(mucThang);if(!co.length){v.append(thieu(KPIT));return}
   const cong=(a,b)=>a.map((n,i)=>n+b[i]),so=co.map(th=>dem(th+'-01',th+'-31')).reduce(cong),muc=co.map(th=>chiTieu(mucThang(th))).reduce(cong);
@@ -1197,6 +1234,24 @@ function trangKPI(v){
  const M=mucThang(KPIT);if(!M){v.append(thieu(KPIT));return}
  if(KPIK==='thang')v.append(the('Tháng '+KPIT.slice(5)+'/'+nam,dem(KPIT+'-01',KPIT+'-31'),chiTieu(M)));
  else M.weeks.forEach((w,i)=>{const so=dem(w.tu,w.den),muc=[w.lh,w.kh,w.bg,w.gap,M.book||0];so[4]=dem(KPIT+'-01',w.den)[4];v.append(the('Tuần '+(i+1)+' · '+day(w.tu).slice(0,5)+' - '+day(w.den).slice(0,5)+' (booking cộng dồn từ đầu tháng)',so,muc))});
+}
+let BCTU='',BCDEN='';
+function baoCao(v){
+ const t=today(),lui=n=>new Date(Date.now()-n*864e5).toLocaleDateString('en-CA');BCTU=BCTU||t.slice(0,7)+'-01';BCDEN=BCDEN||t;
+ const oNgay=(ten,val,gan)=>{const i=el('input',{type:'date',value:val,onchange:()=>{if(i.value){gan(i.value);draw()}}});return el('label',{},ten,i)};
+ const nhanh=(ten,tu)=>el('button',{type:'button',className:BCTU===tu&&BCDEN===t?'pri':'',textContent:ten,onclick:()=>{BCTU=tu;BCDEN=t;draw()}});
+ const ds=list('kh').flatMap(k=>{const dau=(k.ls||[]).filter(x=>!x.rc).map(x=>x.ngay).filter(Boolean).sort()[0];
+  return(k.ls||[]).filter(x=>!x.rc&&!x.chung&&x.ngay&&x.ngay>=BCTU&&x.ngay<=BCDEN).map(x=>({ngay:x.ngay,ten:k.ten,nd:x.nd||'',bg:x.bg,gap:x.gap,chot:x.chot,moi:x.src?x.src==='nk':x.ngay===dau}))}).sort((a,b)=>b.ngay.localeCompare(a.ngay)||a.ten.localeCompare(b.ten,'vi'));
+ const bq=list('bq').filter(q=>q.ngay>=BCTU&&q.ngay<=BCDEN);
+ const dem=f=>new Set(ds.filter(f).map(x=>chuan(x.ten))).size;
+ const so=[['Lượt liên hệ',ds.length],['Khách đã tương tác',dem(()=>true)],['Khách mới liên hệ',dem(x=>x.moi)],['Khách nhận báo giá',new Set([...ds.filter(x=>x.bg).map(x=>chuan(x.ten)),...bq.map(q=>chuan(q.khach))]).size],['Gặp khách',ds.filter(x=>x.gap).length],['Booking chốt',ds.filter(x=>x.chot).length]];
+ const ky=day(BCTU)+' - '+day(BCDEN),chu=['BÁO CÁO CÔNG VIỆC '+ky,...so.map(([a,b])=>'- '+a+': '+b)].join('\n');
+ const chep=el('button',{type:'button',textContent:'📋 Chép vào email',onclick:async()=>{try{await navigator.clipboard.writeText(chu);chep.textContent='Đã chép ✓'}catch(e){chep.textContent='Không chép được'}}});
+ const xuat=el('button',{type:'button',className:'pri',textContent:'⬇ Xuất Excel',onclick:()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Báo cáo',ky],...so]),'Tom tat');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Ngày','Khách','Nội dung'],...ds.map(x=>[day(x.ngay),x.ten,x.nd])]),'Chi tiet');XLSX.writeFile(wb,'Bao_cao_'+BCTU+'_'+BCDEN+'.xlsx')}});
+ v.append(el('div',{className:'card bcloc'},oNgay('Từ ngày',BCTU,x=>BCTU=x),oNgay('Đến ngày',BCDEN,x=>BCDEN=x),nhanh('7 ngày',lui(6)),nhanh('30 ngày',lui(29)),nhanh('Tháng này',t.slice(0,7)+'-01'),nhanh('Quý này',t.slice(0,5)+String(Math.floor((+t.slice(5,7)-1)/3)*3+1).padStart(2,'0')+'-01'),chep,xuat),
+  el('div',{className:'bcso'},...so.map(([a,b])=>el('div',{className:'card'},el('small',{textContent:a}),el('b',{textContent:b})))),
+  el('div',{className:'bang'},el('table',{className:'bcbang'},el('tr',{},...['Ngày','Khách','Nội dung'].map(x=>el('th',{textContent:x}))),...ds.slice(0,300).map(x=>el('tr',{},...[day(x.ngay),x.ten,x.nd].map(y=>el('td',{textContent:y})))))),
+  ...(ds.length>300?[el('small',{textContent:'Đang hiện 300 dòng đầu. Xuất Excel để xem đủ '+ds.length+' dòng.'})]:ds.length?[]:[el('small',{textContent:'Không có hoạt động trong khoảng này.'})]));
 }
 function mucTieu(v){
  const t=today(),thang=t.slice(0,7),M=items.find(i=>i.id==='muc_'+thang)||(thang==='2026-12'?{kh:20,book:4,gp:600,weeks:[{tu:'2026-12-01',den:'2026-12-04',lh:52,kh:3,bg:7,gap:1},{tu:'2026-12-07',den:'2026-12-11',lh:65,kh:4,bg:10,gap:2},{tu:'2026-12-14',den:'2026-12-18',lh:65,kh:5,bg:10,gap:2},{tu:'2026-12-21',den:'2026-12-25',lh:65,kh:4,bg:9,gap:1},{tu:'2026-12-28',den:'2026-12-31',lh:53,kh:4,bg:9,gap:1}]}:null);
