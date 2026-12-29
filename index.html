@@ -775,10 +775,15 @@ function trangKhach(v){
  };
  tim.oninput=loc.onchange=sx.onchange=tgS.onchange=xn.onchange=tuN.onchange=denN.onchange=()=>{GH=100;ve()};ve();
 }
+// Ô gộp dọc: chép xuống dòng có MST riêng (2 công ty chung liên hệ, địa chỉ…)
+function trongOGop(wb){
+ Object.values(wb.Sheets).forEach(ws=>{const gop=ws['!merges']||[],o=(r,c)=>ws[XLSX.utils.encode_cell({r,c})];if(!gop.length)return;
+  const cuoi=XLSX.utils.decode_range(ws['!ref']||'A1').e.c,coMST=r=>{for(let c=0;c<=cuoi;c++)if(/^\d{10}(-\d{3})?$/.test(String(o(r,c)?.v??'').trim().replace(/^(\d{9})$/,'0$1')))return true;return false};
+  gop.filter(g=>g.s.c===g.e.c).forEach(g=>{const v=o(g.s.r,g.s.c);if(!v)return;for(let r=g.s.r+1;r<=g.e.r;r++)if(coMST(r))ws[XLSX.utils.encode_cell({r,c:g.s.c})]={...v}})})}
 async function nhapExcel(file,hop){
  const bao=t=>$('st').textContent=t;
  try{
-  const wb=XLSX.read(await file.files[0].arrayBuffer());
+  const wb=XLSX.read(await file.files[0].arrayBuffer());trongOGop(wb);
   if(wb.Sheets['Tổng Data KH'])return await nhapTheoDoi(wb);
   const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:false});
   const cot=Object.keys(rows[0]||{}).map(k=>k.trim().toLowerCase());
