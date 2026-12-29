@@ -694,7 +694,7 @@ function trangKhach(v){
   t.append(el('colgroup',{},...cols),el('tr',{},...th),...rows);return t;
  };
  const oXNK=r=>{const l=[...(r.lo||[])].sort((a,b)=>(b.etd||b.eta||'').localeCompare(a.etd||a.eta||''))[0];
-  const phan=String(r.tuyen||'').normalize('NFC').split(/(?=(?:Nhập|Xuất)(?![\p{L}]))/iu).map(x=>x.replace(/^[\s,;/+&|-]+|[\s,;/+&|-]+$/g,'')).filter(Boolean);
+  const phan=String(r.tuyen||'').normalize('NFC').replace(/\(\s*(?:Nhập|Xuất)\s+(?=T\d)/giu,'(').split(/(?<!\(\s*)(?=(?:Nhập|Xuất)(?![\p{L}]))/iu).map(x=>x.replace(/^[\s,;/+&|-]+|[\s,;/+&|-]+$/g,'')).filter(Boolean);
   const nhan=x=>{const m=x.match(/^(Nhập|Xuất)(?![\p{L}])[\s:]*([\s\S]*)$/iu);if(!m)return el('div',{className:'nhieu',textContent:x});const n=m[1].toLowerCase()==='nhập';return el('div',{className:'xnk nhieu'},el('span',{className:n?'nhapk':'xuatk',textContent:n?'Nhập':'Xuất'}),el('div',{textContent:m[2].trim()}))};
   return el('td',{},...(phan.length?phan.map(nhan):['—']),...(l?[el('small',{className:(l.etd||l.eta||'9')<today()?'logan cu':'logan',textContent:'🚢 '+[day(l.etd||l.eta).slice(0,5),l.tuyen,l.loai,l.sl].filter(Boolean).join(' · ')})]:[]))};
  const dong=(r,stt)=>{
