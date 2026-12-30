@@ -499,6 +499,12 @@ html:root[data-le=gon] #nutle#nutle::before{transform:translateX(-1.5px) rotate(
 #view[data-tab=bg] .bgk .ogoiy{width:100%}
 #view[data-tab=bg] .bgchon{grid-column:1/-1;height:auto;flex-wrap:wrap;gap:12px 24px}
 #view[data-tab=bg] .bgchon button{margin-left:auto}
+#view[data-tab=bg] :is(input:not([type=checkbox]),select,textarea){background-color:transparent;border:1px solid var(--line);border-radius:6px;color:var(--fg);outline:0}
+#view[data-tab=bg] :is(input:not([type=checkbox]),select,textarea):focus{border-color:#ff8f3f;box-shadow:0 0 0 1px #ff8f3f}
+#view[data-tab=bg] :is(option,optgroup){background:var(--card);color:var(--fg)}
+#view[data-tab=bg] .tgbox{position:relative;width:max-content;margin:0 0 10px auto}
+#view[data-tab=bg] .tgbox>summary{cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;white-space:nowrap}
+#view[data-tab=bg] .tgbox>div{position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:240px;display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card,#2d3148)}
 #view[data-tab=bg] .tgnut{height:34px;margin:0;justify-self:start}
 #view[data-tab=bg] .tgghi{grid-column:span 4;color:var(--mute);margin-top:-6px}
 }
@@ -1203,10 +1209,6 @@ function trangKhach(v){
   const nut=(t,f,title='')=>el('button',{className:'nho',textContent:t,title,onclick:f});
   const lo=r.lo||[],luuR=async o=>{const {id,...d}=o;if(await run(()=>col.doc(id).set(d)))draw()};
   const o1=(type,ph)=>el('input',{type,placeholder:ph||''}),etd=o1('date'),eta=o1('date'),tu=o1('text','Xiamen → HCM'),chotN=o1('date');
-  const chonCont=()=>{const NHOM_C=[['Cont khô',[['20GP','20’ Dry'],['40GP','40’ Dry'],['40HQ','40’ High Cube'],['45HQ','45’ High Cube']]],['Cont lạnh',[['20RF','20’ Reefer'],['40RF','40’ Reefer HQ']]],['Cont đặc biệt',[['20OT','20’ Open Top'],['40OT','40’ Open Top'],['20FR','20’ Flat Rack'],['40FR','40’ Flat Rack'],['20TK','ISO Tank']]]];
-   const hop=el('div',{className:'chonc'});let v='20GP',tab=0;
-   const ve=()=>hop.replaceChildren(el('div',{className:'chonc_tab'},...NHOM_C.map(([ten],i)=>el('button',{type:'button',textContent:ten,className:i===tab?'on':'',onclick:()=>{tab=i;ve()}}))),el('div',{className:'chonc_ds'},...NHOM_C[tab][1].map(([ma,ten])=>el('button',{type:'button',className:ma===v?'on':'',onclick:()=>{v=ma;ve()}},el('b',{textContent:ma}),el('small',{textContent:ten}),el('span',{textContent:ma===v?'✓ Đã chọn':'+ Chọn'})))));
-   Object.defineProperty(hop,'value',{get:()=>v,set:x=>{v=x;tab=Math.max(0,NHOM_C.findIndex(g=>g[1].some(c=>c[0]===x)));ve()}});ve();return hop};
   const chonL=ds_=>el('select',{},...ds_.map(([value,textContent])=>el('option',{value,textContent})));
   const loai_=chonL([['','Chọn loại'],['FCL','FCL (nguyên cont)'],['LCL','LCL (hàng lẻ)'],['Air','Air (hàng không)']]),cont=chonCont(),luong=el('input',{type:'number',min:'0',step:'any'});
   const oCont=el('div',{className:'oconc'},el('b',{textContent:'Loại cont'}),cont),chuL=el('span'),oLuong=el('label',{},chuL,luong);
@@ -1556,11 +1558,24 @@ const NHOM=['Cước vận chuyển chính','Phí cảng đi','Phí cảng đế
 const num=(n,c)=>n.toLocaleString('en-US',c!=='VND'?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumFractionDigits:0})+' '+c;
 const line=(nhom,o={})=>({nhom,ten:'',dv:'',mua:'',tien:'USD',ban:'',bt:'VND',sl:'1',hien:true,...o});
 const LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGwAAACACAYAAADu4Iw0AAAfl0lEQVR4nO2dfZwcVZ3uv+dUdVf3vENCyItACBGYkAQJIsIuC3LZ9eq6CRhji/HeqOwqq16vuq66vnRMs66ie1e9613vdb1gVrNxgOglCOqqCwIGDSsgJAxgSEgghkBIJpmZfqs659w/qnumX6q6q2d6JpHk+XxmPl2nzsvv1FPnnKfOq1i3bh2/r0j3bYiR6+6EXAKSgjweiUPZTGHN6NG2bapgH20DoiLtbD4D3EswXILhAmABo84sLDeGjIFyIY5CdQ6n47cdQIjdCB7BWPeDvD9TWH7gaOehHRDHcglLW5suJsYKEJdjzCswaIx5CXgRwxEwGiE6MJyK4HQsMYeO0jvoaRACtAFXHwR+jNI3ZdxVPz2aeZosjjnC0mbgVDrsq5HiMhBxtBnEM79Aeo9mCqnnQ8PNvi/Biy8sxOYyjLkauIqkLckpEIBj+eQpcw+euSHjrvz3actUG3HMEJY2m87E1tdgiTOxxONo/i1TWPn0hONzNi0GPojgOmJSki0RlywTxzc4OPzRTMea4fblYupx1AlLm4HZxOUb0MwC+cuMWvnztsZvDVxE3P4qjnUJox5oQAJdNuT142TN2zJi5WPtTHMqcdQIS/dtiDMcvxw4DfRDGZV6ZMrS2rbWYtmSr5C0P0BO+SXMAB0WKDNEwazIqJX3TlX67cRRISxtbVoAegnIPRm18uFpTPdTdFp/S87zCTNAQoImS9ZclRErH5guWyYKOZ2Jpfs2xNJm04XAKXQXfzSdZAFk1MrPMer+HZ0lJSmAvAZJB0nuSFub50+nPRPBtBGWNpv7GE4sBu93GbXyV5mh1YXpSrsSGbXqU4x4t9Np+yWsTFrcmoEs3pbue+CY/jadFsLSZmAW5E6hO789I1L7piPNhnDVu8mp/cRL2RdA1oOu2IUMP3dsyOYQTClh6bVrRdoZmAWIjEj9NjO0ujiV6UVFRqQOovRfjRFWxqgHMfmJtNl03tGxrDmmjLB0/1rJZxedDPlcRqT2T1U6E0VGrdrAiPcQCWvcURtwLIltvnj0LGuMo/4ddjSR7vv861Cv/Bl5ITDGdxRATELBvTijUluPqoEBiNzArt/b35eId/+x5+kmPgviFPJOVse9YRxXokVLFnnV1tm1bqjwsLWmyQC3imRuNd+K33/WPwz3xkd7UKXKxlAizP4I8LZWTJ8ORCbMJrlAxjpuidkGTMBTMOUfCQ7RC4BT5V7hsc6tIo7Y+E1RdrNrPAWFNwGJhaVtIA4c8GZw25ELuG7mT4DOcW95BdKsSNsDs8P6L9dvu7Qz3jv8PttOPpjV9i/XzNuSD8lVW9GKhFWqMIIxAYSZuh+Bl2MOER64CPQXPXy9v/qwtvb49+FzuW7GPYxrfEAZ6LITjIprgK8HpMbOW6/KLvrz298t4p1fTOSHnrnluQvuskRsw8p5W7cE+W8XJi86poqssITaRBZAUrg8np/NgeLJIGqqWmUAc3WgKcC6dRljjL7daA+EnC/ine9TmF8MPLfs3oFnl70lLNxkMTnC2kZWM/f2kwVgozigOhkszAbpVd8satDmtWkzcFKIhSil/wPtYbwiKncYrQpIK36ZjCVuHdh74ZZbdy/7k7CwE0UbZH3YE2/FW6OqcGrIKod1jcUThVOpUyfKQMLqQdoXhFltx+WgKubM2GM0BlUcRRWGkTJ2iYnFfjzw7AXfHtjbPzssjlYxccKCHlagUxOR0bTdauQ2ObLKae4qzCSwIrYlSC4MiAGAPN170N5BIa26e6owinZzWPGOd2A6Htq467yrw+JpBRMjbNrImowibOQ2fsMWmn1eD5j6h+7rELM0IBYA1szbMgxibxBhfniNlxtCIObYTtf3B3Yv+VxYXFHROmGR2pxGHmk/WUGeIoa1jGbI6wBj18erNcCCRikJzD4hagirSkegvbxf2py+Tw7sPv/WDQ/0OU0yEIrWCBszZJrke0t2RQlbb7fEkNVxtLZA1Nz3heOcRj34BrEfKSsdAm0wWuPlDmE5PW+x5p3xo/V7Z3c3MDQUbZT1NQ6TKR2thI/cboWkK8A1Ei/oUWgD0MehPeEPV/DSWPsXoanwcgex411XJLxTf7h+W39nvefGaJGwCO1GmHuA2/QqwjC38aorxE8H0BUQgx9KMwyihXYdvOwhrHjXHzhdsf+3dlt/SAMYjMiEeXaUeqqByCjfL2G65XtoWAOW0FhhnY4Qg2Qi7KYW5EITD63qBV5uCNvpuaq/w7opLO4gRCasi2FLVL6Ex4x8n0xYg0aQEC6WUGAC+1gkthtaCqTGC6xuIzQVXm4IO9n7Xzfu7P/rsPjrjYmIK+yds8bsOpqKsG1h/QttBD2yAKKmp6MSXngGNVpEsjHEXRVGsKzkFwd29P9huAHjiERYun9tMmvFC54OejhTqQgjCpQo90KqUGUkJ9sjIBXBvZhCYeOGp6OjSfQQU41yQQiMsL6zflt/aFtZRlPC0n0bYuyj5/bDFxywRW2G2kRWy0KhWdhozS2AQjA3doTAgTPf6AKelwuNR9rJcBtLDk3EmXaz2MmeM5yE+VIzs5uXsEOJ04Ahz7aDX9nfB/leG7bGyxnxg8Em+u/nKIn8SLAHEJi+4HSC06r2WyFC8keQsY7rB3b0XxKWFjQhLJ3dnASvOzO0rnAKh+o/HiO8yL45tX6Phnyv92AAR3gsiL9I4KOQAuAQH98ZShiGGZgGTUVwmPr7WiOEhTZ8NTxgsxLW7Z4F1Iy4Go6eImwv0cpITrKyLIi/BDqgM8Mn7PlMZl3o0xcwq9SFNWk7VXEUO9l70cad/amw9EIJSzvrE8BJgTOeJkXWZBRhI7fWiS4amzNiB5kVP0xg568EjNgdkGJlzLONVtUuYXYG3aix06giaD4b9kEdXsK8k84FasiKXsyPZodu1FJZ0BZLkntB5glUiL7IejLMos17+/vQZrYxZcKakBWhCdHFHHa859xFca4Juh9IWLp/rQT3NLrn7hx3jZlybRhsSERFGBUN2p6G8bbY3r2ms0EB0gak3h52O+cxF2n1VZWwiLVPoK3la6MwQn80KJrgEvbU0rPRjGaGLqn+moxKVrCn6VGEIUnXuikjmGmNcFHHHjCxej9SQF5pik4oYVo7Z1mxpPAnJUVv1+vtqr6n3CzSTl68YceSV9eZFWLKErQ3GGZoSDqNjZkOsqKUylKaORNjSXIfc5wDwYLDEmDYw0mn7AqOCKCwBBkwjhaQXlM7K92MQVgOlnavq42ujrC0s7kXdG/0RQuNqsKpIquZW6O2xCDwBceV3U+CKBJYL8QEYH5dV8tUQGC9inL71c48GtBuDoG5ZvO2/qoP8/oS5rmvRsrfhRkZZsyx1KEbHtZ31Aj6ZJarup8Mrg7BFxyCe4Jvwtr+fgnmVUYV206WX2cXseJdp+YSXF55O2jUbilF3XjNb7sVYdvCNidLAKPK4aLOPcxP7gMdQJjAn/2r5T0BMQGw9Ef2fBALjBfWzTiBF7I2f9ICZVZUeqkiLG0294Hoy4jUs2GGToqsQCsj3m9DFVqu+Fwjuab3N6W5iEHVoQTPPMXZjz4eZmVR6YuteJdlGk5bD0PA86nIX9ki4xbBmCv90uyjuoTZhYvANNkxJgJZzYOGuDVue5qiQaksP4SisZkfP8if9D4OKqSjPS5BmB9mBteFjmoKweuo6wwn+osVYryouNSqCNJ65aI7WFh2rqkS5WuQhKvDpjL6KCrCCGQJYNhzWNH3KF3xQwT2bgC4Goz8XvDNUvulzeuMV7Pqd1LtVkBZNxor3iHw9GvKTtWECbOQot4WZKQNyhzLijAkzcqH4BnJSXaW1Sc/GNx2gV+68noX3XNDFzWcfQdLhBVbqFXFgtJJigwR4NX/IUCIi8ouY4SlnYFXAB0ZEby8xsPNY7QSQhw78zGaVKGVD0EYOOwl+LPexzgtuRd0PChQqTrklkZy3pbyjTLeOV7yp4wsQHlgzJKy63gJ0/YyhAjdxscjdgTIirEZQkGJBxsUzV+rYVuoQo1furqsAu855RfhVaGvDg1G/UuwBx8afY1RleqwDYqw6nI8b0Z7gFmw4aW+GFQRZi5Em71hRtqJnUNC8FLdLNcm7UdDoycctjlZVaULOKySvLnvERZ27A4f1U9YUDT3ZlQqVB1u2N1/jpSxC7WXr0ov2M6SQwRFGNau+R3L4lRv35xZUEmYMIvB7AozdPWMIRdtnqNqHnkjERJRoES512J7V1vFuMbiJHuUD8z6Of6U7BAIAUL8YwPDkEqmpNMlMbp5FidEVnUYYzRC2IkEnApVokPMBxn+/eVHtV1Ie/yqLrEgA0KMCvXX9Ck0LJW1ZAlgSCW4buYDnNbRpO0a9XbxQn5zWLJr+/ulMObtxi1ErwVCjI9C1lgeLBvi+hQoEZZ21ncCs/B4IcxYAGnYWpXKVLc9QWFbIAsgq2OcndjP9bN+Hv7dBT5hmC9nZqwOnSF17l38kYx3nqPdQn0GIouMJiMadc4GISzQ+mQolzAvMQfoJuEdDjMWwIMtqjBiEHIKyGrmFpYh/18QWQbIaZtPzv4JnbHD4dVhTMKItx8723AWrjDiL/2lRWFrvGsSj2hnszD+B7rshrEq0Z4NJMnTcP+np2665km0OyitgDd10mRNMGxIOAEc8pJc3fcobzj51+B1BAX24Ugw5kuNNnce2Nv/CiHsFbpY42WqySpBay8JY4TpU4A4JBtuwrFuXcYIIW4Xdg1hkRRhI7f2KcIycsZmduwIn513JxgZ4gu/Khzx9mI7gbsFlKHz1l9aTpfTdHS5yYOv9hONLIxAal/t+YRJ+rAFJHLNV1JY8Q26OAKiYiOSKIpwOsiq8J5VMW6YeyenJvY3npwbl2BMOlNYng3zsn7vpd0C3qNqS1et4S0rwrBrU3dfS/9NKavETmwJ+ZpZrAFIzXtou/G8e6x4RzMhFGJRg3sttndBZAkML3mdvHPGr3jTjK2lqjDEhoQFw95v+NS2mxsYSTx36D12sntm1cfyFCnCILLAIP2ZQiXCNHHiEmz6Ghk+FtzoL1UMAgTZWH0RVRHW+QlzC24PBIbDKsGFHXtY+4o7ShI+pCoccxYfbDTvcPPeSzuEkH+l3YqNbiK1Wy2SFRhJ2VmDZBgqv8NiAqSeE2Z4Ja49c/tdKndkq+XULCA8iopQADkdo8/K8Y+nD5CwcoSOJhug04as9+1me/3mci+9z072ztHlnvnIIqN1+R7mzRgFWh+CccJcLAGMj7s0g5Dqo8bomrasJrUpUITBSgtcI3CNxVdPu42zOp8FlQyLxG+3cuoASn842IOP9Xv7e42Mf1wVs9HtnLAiDPEvwHguXlG+COOEjWIAI85vlIFKpM4YvE8VR262Ez3B1dsUiYygcBq/rzAz9wdcefJD4HWGRIL/2sclePoDGZF6KdiTDydnPmknumcaVWiQn9rrySrC6h8CidFe0e6yn4dxlThEUQPUzYNrhOJI34dUbniPjFU+oGlShBWhXvI6+fCpd/PO2XeXyApBuSocdb+bUasGwj3ChieWLBC2899VYYT6lZmtKsJWyaq49jvb93svdr8AY6JDvkhegxCL0mbzGY0yUok1i7ccQeiUMUoJKx6QYohhdZcTU4QAB7xO/mLmFj4+7w5QiVqf1UhIyKpnsZzrwz35kDHvyzKWdKqHUUqJt0RWo+swssbTkH7f7a7Vl2wtwliV6O2joDRdlo1deH2zzFQidcZjv9TuyHXSdhDSbk39NPPSoD0wwIteJ2tmbOVzp93mjyCbBotxrNI4nuLtmcLyhl1wG3ee8ybb6V6u8sNUvwBh+WhREUYky4/URsDYLAA/h3byd8CLvn/x9tCchODaBU+u9wqHPyxjHT5p1RKnPkAUiduQLMEBr5N3z/glXzp9AIxF6KBkGUkLCuqvM2rl/Y28+TI+9jXjj/QGJR6Yl5YUYUvuBmO8/yhfSQD/K1/swDMQF5elzUDLu0pfe+bgV7z8kfcJK1ZaRdqIiCaGh5Al8EeOX/KSfHDWPXzhjDJZTfbp7LZhxPvXjFr1983yMZo7+EXb6TlDu5WrZKdJEdbdF+jiCHiM7T1cuefOQ0hR2lXairwNQSWuXbD968odfRPGvGA5vfUeorZbAe2dAPI4ZHWczNwf8OlXfL9UDTYoWWWRkVVb6Sq8q5n9G3b0X2nFO9/v5Y5Q1zHQNrLCFWGVfwNSxjBa7TzPTjxRdq4YcRb3YgzkFMTlO9LWwKLG2QvGtQsG7zTuoYu0m7vdcrqQsY4A41tQhAakFWOYbhIm//zNZ64ffe/cn/rfWc3I6rAgr/aQ91Y02zN//bb+HlvGbsZA+Ba5lddhIqo9ZIGh1Ml+z+LFg2M9zuOEFb37ySq//yUmLIT9tfpsRUNq4a49qfmPXK3dkVXGeA9b8W4spwt/LCkiWUIg7STC6WVfsfvJ13Y8ccsDS288ctWMR5O4HTRUgwZfEXr6EHnvjWEzwSrhJPmG5XSert3KPuDpUIQEkuX/1iCoGgEfIywjUs8juB9HQlZBp/W6tLi1YU9AM6TO3H7b4zetuBCvsNJ4hTswjFhOF5bTgxXvRNoJpO34f5aDjHVgO93YiR6EsBjx5JZnRxLvvefcz39z4Lyvvabbds+mmGy8Ltvgj29psmT504xIha7vKmNgxznXW4m+VF1V2DJZk1SEFR6EFUMVRg7mD41WnSRYddBAWtz6LnpiNzHq+TLYEpqcen3GtOfcyPU7+uclLOdSjL4YoxahzRwDXcIgDeSk5IBBPJ0n+aud+678kbnqPE3c+wym+z14tn+uZSOUyTImT9Z7Y0ak7m5m04Yn+i+KJRNbjFK2P6WsHBEBD3+KyapQpZbTg8od/lZq6dNVbW81Ydn1PfR07sIWJ/uKUYIxw2R5/VSdrbW2Py1X3YpYvDhTta11uvOmd6O7byQem8log22FyihXg5pRsu6fRSFr/Y4zZyasnl8LGTtdu6P4VLRTZLTQzlWRK5BWAq3yl6UW/7bqM6TuKI+0dduN9NgfY9gbf2NhhIJ5e0atvIMpRtq5dQVCpnGsZRQUuKZhcwWMCwzPHCBrlkd5udb298v+O627rXjXH6n8YdpPVo1jZLJA2h1od/SR1JKnL6i1u/4DxlP/wKh4H7bowjNQ0BCXXThic9q77Qb2FW5oNLNoIkj3r5U8s3QFhg8Tsy9Dw1ipakYW+OdZFvQOsu6KjAyfBFqJRXfK/2s5PX/k5YY4lsjCgJA2WugvB9ld14BnRGo/Sn+eZEkyC/zVHJ6BDvszzEs+mHY2vTkoslaRdjadmXY2fZRdS3+DLb+HLS8jp6DQ4HyVSgj8j+Kivoec+wdRyfrujv6/tZzed3q5mh6qoyTfK6+lnUDlDz+jh0/5bpDtwV0E3cUvMSLfTtI6j1zp4WkDIx448nyk3JRm08PAd/C4K6NWPhEYTw1KZy33Y3M5mDdiuIykncDVjKUTBQZ/wNWxIKu+zq8f/W+ZxesiRbBxR/+H7ETvp7z8EcYf1lGW7xU/pR1Hu7kbyp29tQg9jiptbVpGXGzFGAsv4KPJkf6+7llPg3gczKMY8VuE3odmGKQBnUQyE8TpwNnAuUhxGgnL38jfP30hMP2G8NurEVz1wYy76uaowTbuOOcvbKf3G9rNMT776egrwrIXGUui3ez2x9+6eum6wUygJG54flhaDPw5Pc4/jx2lGwQpwC79CTFuuMHPbXmVojJ+taqizEkPgSXKnbj3MepdH7UKBNi4o/86K975TeMVmbR8bxCm1lvUqhAhsOwkyhu9KrX46Z+F5aNhr2nGpL6ZHr7tdHrtzzAaQpo2UDQwlYclCqDDhoLOMupmMu6qG1vZXnpgxznXW07n140bhazxJOsxRWRhsJ0evOyhf02dvyuULIiwX2JGvyXNsHcDScsvRdONhOW3VQX9PXJmWcZddWMrwTfu7P+YTPS2QNYU9r6HkCXtBKowsh+LDzbMDBG3kM14b0mTda9HCndMPU4lBD5RSQs8s4WCfkMm/+aVGbEydKOuIAzsXPz3ttN7oy7mKsgq4RhQhABCSISwMJ56V2rxroZzTKCFA98y7qr/k9abHiZu/oku+0IK2pf77YQlfKI8DZ6+F8VXMu7K77cazVe29SfndMW+ZSW63urljlDd+96qImyVrIDrBsRaTi9e9tDfpV6184fhORpHSwcNZNTKrTz46MUU3I+A2UuX7VdXk6kp7ZKQ8E8vH6Ko/gXPXJ7Jr7x8ImQNPPHKV87tjN9nxTvf6uWGJklWo+sWFGGgytLYTi9efmhz6vydnwrwEIgJnzLr70lVeAfI/4LhYpKW3/h6xhcitYVPlP78TmVfPXoaXPMiQvwCqW4nq384mSOEN+487xop49+Uduzk0PkYx4B890tWD7o4+mDi0JErll/2fOi8/lq05VjgdOem89D6CpR1CZhFGDMXQy8Cp9SGayCP4DBCPA88heAR4FcQezhTWD40mfQ3PNAXt2ef/nlhxz+CVvjTqqOQ5f+bng5dqshSxdxj+dzQlWsuer7JRjbVmJJznNOz13dxKNELyQ481wLPw06OwqEjjdZgTQQDu5e8FmP9LyvesczLl9qrSN9N/r/p7CP05Xsvqjj6sKH4n1OLdzVc8RqEVk6ZjYzM82tGgOqdqFvoeYqC9dv6OxOdiU8jzcekFZNe7hDUbUlxDJElBLbTiy6O/DTHM6vWLC4MhecuHFN2tP1UYmD3krcmuhIPW07yE2glVXGEerJKOOry3SCsGFa8C684/L+33SJfP1GyYIpK2FTh1l1LrtDS/rS04v/JaI+xUhU2iXvKFSGNycIfOdZe/ojKH/lwaunTNzHJFuj3grCBXcuuFFJ/BNv6UylsVGGEUj0z7qkFdTfV8zHAHyYRIobxcneZ4siHUq967rfBuWsNkQlbv/fMmTYnda+e99CudiTcPL1Lu+Ne/mqJfo+w5R8KGUMVR0EHHIMS1G6FeGobWXXR+27STiCtOMrNDWrcG1KLntwYYtCEEJkwm64zY0LePfC7V38bE//n1LwtD7XTEIANfW+Lxx976lKl9VscM3KNFeuYa4xCF3MEv9G0IDLaPJ264rYQNjLmAAbjFbZprb7mHt73rdWXDDXclWEiaIEwLw9Op4x1XK8LI9d/97llW4zgdmnbP/HOWbB99dB3W+6vX9uflot+9IMFoF8DXGnvfvx1RsYWWLEk2s2jChV7lTUUCxUXbVOEIddCIpAIO4aQMdAK7eUPKlX4iTR8Z9tKcde6wcE299lVJB/1O2zD3iVLbW39pmy7jCX8uQfFUQz6GaF5FMR2DDuQ7EXLIc92c3Yupoi5NtCh0SdL5DwDC4ThXCNEvzAskPFOGwHGzaM9l2Bi6t2EtBFWjLFzlMe8iKpw/n7LpVor0odxQFVoNMYojFvAwAHgaYnYihR3Z+38fWsW7mrpA3iimJjoMBpdzFJ6aghpz5fx+HyEXA4GoxRGuNhKYmIeQkgQFpZljy9JMhqjXIzyUIUjpXhDExz/KQSW3QFCoIrZYdz8E0bo3caII4DCGE+A0sZoIVAGlGXQBpTQRhtQSKk0npZaKkCB1kiptIeW/hCrkmiNRPs7JWsFjEjsA0bGf5fs9vYunzc4NKFnN0lMQiWWHqLWGF1EeZU1YvmVLvk0BozrHwRTETQounB3MzZPX3uFn4G5WSTiP0vNe6jpNOyXEyZIWGhRGL+vQ/wFSeGGZPny3Ur0ot3sNrT+WGrBY5GGIl6OaLGno6LYQIQHHeRe49AsDiGxEt1od+Tmfc/uv/h4JgtaKmExqsZM2kFWGMbIElhOFzo//IXUWdv/hvmRjX3ZooUSVqHe2kVWaFvm37CdHlT+yD+lztr+N9HtfHmj9c7fhs1Xu8gyWE4XXmH4gbed9fj7W7bxZYz29dZHUn5NSmi5+0jaaK9YEFq9sy22vYzQGmGtVoUtx+FDxrswbu5/phYOPhXduOMDky9h7VSE+KVLFYaHCwXZ9BDq4xGTI6zNZAH+x7FWt6xZPPjipGx7mWLihLVTvlc6aQ8l9YYJ2/UyxyRKWPvk+5gxloMujj7L/t5fTNyulzcmRlik7faiKcLKS2knMEIMhK2NOoGJdE21g6ygOIREFbMmbkzDveOPd7Qo6yNKd4gk3yvdrHgn2iv828qFg82PIz6OEZ2wHLRbEY67CX9fWym+ENme4xRtkPUNHWpuBZEFltOJLgzfd+3CwXsmZc9xgEnK+gCHiIpw7FJIjPYQQn5iwrYcR5igSgxxaJUsDLbTjS5mN6YWDoaeOXkC42hDb33r8r0MYTl4xeHDokN8pGU7jlNEJ6zRIR+tKMIyhEDGHIR235+aN3hczcuYDFpTiW1RhP4PO9GLlx/6Vmrhkye6oVrA5LqmJkiWlehB5Q4/qF/sfe/E0z8+MUHCJibf/ZHkbkwxt4ukXn6iC6p1TICwiStCy+lGe/ndbtb94xPt1sTQJllPE7LATvah3fw2CgevWL148OkJpXsCrRLWoN0KJMsgpI2d7EMVR+/IZ1+4LHXuc8+0bOUJjKE9C/pqSSz1D1pON8YrFFXh8NrUgu0n+gnbgNYIi1QVCqy4v0258Qo/NoXCJ1LnDj4yYQtPoAqTK2FjZAmEFUPGEhi3iFbuvRj3f6QWbA89dfwEJoYWCPOEEPHS/ocSgeWvz5IWWhUxXvE57ebvQsjvpOY/ct+UWXycI/oKzFhSG+0pY7TCmGFQLxhd3AHiQaR1fz7rbV2z+LG2bppyAvWITNjp59uDe7YnTiuQd086ac7o8o47A1aHn8BU4/8DYgYaKrNcLwEAAAAASUVORK5CYII=';
+const HANG_TAU=['Maersk','MSC','CMA CGM','COSCO','Hapag-Lloyd','ONE (Ocean Network Express)','Evergreen','HMM','Yang Ming','ZIM','Wan Hai','OOCL','SITC','KMTC','SM Line','TS Lines','RCL','PIL','Sinokor','Heung-A','Namsung','IAL (Interasia)','CNC','X-Press Feeders','SeaLead','Emirates Shipping Line','CK Line','Dongjin','Pan Ocean','SJJ','Jin Jiang','Sinotrans','Hai An','VIMC','Gemadept'];
+const HANG_BAY=['Vietnam Airlines (VN)','Vietjet Air (VJ)','Bamboo Airways (QH)','Korean Air (KE)','Asiana (OZ)','China Airlines (CI)','EVA Air (BR)','Cathay Pacific (CX)','Singapore Airlines (SQ)','Thai Airways (TG)','Malaysia Airlines (MH)','China Southern (CZ)','China Eastern (MU)','Air China (CA)','Japan Airlines (JL)','ANA (NH)','Emirates (EK)','Qatar Airways (QR)','Etihad (EY)','Turkish Airlines (TK)','Lufthansa (LH)','Air France (AF)','KLM (KL)','Cargolux (CV)','FedEx (FX)','UPS (5X)','DHL Aviation'];
+let CTAB='';
+const MA_CONT=['20GP','40GP','40HQ','45HQ','20RF','40RF','20OT','40OT','20FR','40FR','20TK'];
+const laCont=d=>d==='Cont'||MA_CONT.includes(d);
+const chuCont=c=>MA_CONT.filter(m=>c[m]).map(m=>c[m]+'x'+m).join(' + ');
+const docCont=t=>Object.fromEntries([...String(t||'').matchAll(/(\d+)\s*x\s*(\d{2}[A-Z]{2})/gi)].map(m=>[m[2].toUpperCase(),+m[1]]));
+function chonCont(init='20GP',khiChon){const NHOM_C=[['Cont khô',[['20GP','20’ Dry'],['40GP','40’ Dry'],['40HQ','40’ High Cube'],['45HQ','45’ High Cube']]],['Cont lạnh',[['20RF','20’ Reefer'],['40RF','40’ Reefer HQ']]],['Cont đặc biệt',[['20OT','20’ Open Top'],['40OT','40’ Open Top'],['20FR','20’ Flat Rack'],['40FR','40’ Flat Rack'],['20TK','ISO Tank']]]];
+   const hop=el('div',{className:'chonc'});const nhieu=typeof init==='object';let v=init,tab=Math.max(0,NHOM_C.findIndex(g=>g[1].some(c=>nhieu?c[0]===CTAB:c[0]===init)));const chon=ma=>nhieu?!!v[ma]:ma===v;
+   const ve=()=>hop.replaceChildren(el('div',{className:'chonc_tab'},...NHOM_C.map(([ten],i)=>el('button',{type:'button',textContent:ten,className:i===tab?'on':'',onclick:()=>{tab=i;ve()}}))),el('div',{className:'chonc_ds'},...NHOM_C[tab][1].map(([ma,ten])=>el('button',{type:'button',className:chon(ma)?'on':'',onclick:()=>{if(nhieu){CTAB=ma;if(v[ma])delete v[ma];else v[ma]=1}else v=ma;ve();khiChon&&khiChon(ma)}},el('b',{textContent:ma}),el('small',{textContent:ten}),el('span',{textContent:chon(ma)?'✓ Đã chọn':'+ Chọn'})))));
+   Object.defineProperty(hop,'value',{get:()=>v,set:x=>{v=x;tab=Math.max(0,NHOM_C.findIndex(g=>g[1].some(c=>c[0]===x)));ve()}});ve();return hop}
 function mau(){
  const ship=Q.loaikh==='Shipper',loai=Q.loaihinh,dv=loai==='LCL'?'CBM':loai==='FCL'?'Cont':'KG',sl=Q.kl||'1',cang=ship?NHOM[1]:NHOM[2],L=[];
  const add=(n,ten,d,tien='USD')=>L.push(line(n,{ten,dv:d,tien,bt:tien,sl:d===dv?sl:'1'}));
  add(NHOM[0],loai==='AIR'?'Air Freight (AF)':'Ocean Freight (OF)',dv);
  (loai==='LCL'?[['CFS',dv],['DOC','Bill'],['THC',dv],['CIC',dv]]:loai==='FCL'?[['THC',dv],['DOC','Bill'],['CIC',dv],ship?['Seal',dv]:['Vệ sinh cont',dv]]:[['Handling','Lô'],['THC',dv],[ship?'AWB':'D/O','Bill']]).forEach(([t,d])=>add(cang,t,d));
+ const c=Object.keys(Q.conts||{});
+ if(loai==='FCL'&&c.length){const R=L.flatMap(x=>x.dv==='Cont'?MA_CONT.filter(m=>Q.conts[m]).map(m=>({...x,dv:m,sl:String(Q.conts[m])})):[x]);L.length=0;L.push(...R)}
  if(Q.xe)L.push(...them('xe'));
  if(Q.hq)L.push(...them('hq'));
  return L;
@@ -1593,7 +1608,7 @@ function pio(pdf,rate,vd){
  pdf.replaceChildren(
   el('div',{className:'hd'},el('div',{className:'top'},el('img',{src:LOGO,alt:''}),el('div',{},el('h2',{textContent:'PIO Logistics'}),p('Khách hàng: '+Q.khach),p('Người nhận: '+(Q.nhan||'')),p('Người lập: '+(Q.lap||TEN||'Thanh Thảo')))),
    el('div',{className:'r'},el('h2',{textContent:'BÁO GIÁ'}),p(Q.so||''),p('Ngày: '+day(Q.ngay||today())),p('Hiệu lực đến: '+(day(Q.han)||'sẽ xác nhận')))),
-  el('div',{className:'box'},...[['Incoterms',Q.inco],['Loại hình',Q.loaihinh],['Nơi nhận hàng',Q.noinhan],['Số lượng',Q.soluong||Q.kl],['Trọng lượng',Q.tl||'Chờ xác nhận'],['Hàng hóa',Q.hh]].map(([k,x])=>p(k+': '+(x||'')))),
+  el('div',{className:'box'},...[['Chiều hàng',Q.chieu==='Xuất'?'Hàng xuất':'Hàng nhập'],['Incoterms',Q.inco],['Loại hình',Q.loaihinh],['Nơi nhận hàng',Q.noinhan],['Số lượng',Q.soluong||Q.kl],['Trọng lượng',Q.tl||'Chờ xác nhận'],['Hàng hóa',Q.hh]].map(([k,x])=>p(k+': '+(x||'')))),
   el('div',{className:'box'},p('Cảng đi: '+(Q.pol||'')),p('Cảng đến: '+(Q.pod||'')),p('Hãng: '+(Q.hangtau||''))),
   ...sec,
   el('div',{className:'tong r'},p('TỔNG CỘNG: '+(thieuTG(tong)?gop(tong):num(total,'VND')))),
@@ -1617,8 +1632,9 @@ function quote(v){
  if(Q.tuyen&&!Q.pol&&!Q.pod){const a=String(Q.tuyen).split(/\s+[-–]\s+|\s*→\s*/);Q.pol=a[0];Q.pod=a.slice(1).join(' - ')}
  if(!Q.soluong&&Q.kl)Q.soluong=Q.kl;
  const inp=(o,k,l,t='text',after)=>{const i=el(Array.isArray(t)?'select':'input');
-  if(Array.isArray(t))t.forEach(x=>i.append(el('option',{textContent:x})));else i.type=t;
+  if(Array.isArray(t))t.forEach(x=>{const [value,textContent]=Array.isArray(x)?x:[x,x];i.append(el('option',{value,textContent}))});else i.type=t;
   i.value=o[k]??'';i.oninput=()=>{o[k]=i.value;after?after():calc()};return el('label',{},l,i)};
+ const DV_CHUAN=['CBM','KG','Bill','Lô','Bộ','Đơn vị'];
  const saved=el('select',{onchange:()=>{const s=items.find(i=>i.id===saved.value);Q=s?{...blank(),...JSON.parse(JSON.stringify(s))}:blank();Q.lines.forEach(x=>{x.nhom={'Cước chính':NHOM[0],'Local charges':NHOM[2]}[x.nhom]||x.nhom;x.bt=x.bt||'VND'});if(Q.id&&Q.loaihinh==='Hàng không')Q.loaihinh='AIR';draw()}},el('option',{value:'',textContent:'+ Báo giá mới'}));
  list('bq').forEach(x=>saved.append(el('option',{value:x.id,textContent:[x.so,x.khach,x.tuyen].filter(Boolean).join(' · ')})));
  saved.value=Q.id||'';
@@ -1626,48 +1642,83 @@ function quote(v){
  const goiO=(lb,w)=>{lb.append(w(lb.lastChild));return lb};
  const kh=goiO(chu(Q,'khach','Công ty'),i=>ThiTruong.oChon(i,()=>list('kh')));kh.className='rong2';
  const tuyen=()=>{Q.tuyen=[Q.pol,Q.pod].filter(Boolean).join(' - ');calc()};
- const cang=(k,l)=>{const lb=goiO(chu(Q,k,l,'text',tuyen),i=>ThiTruong.oCang(i,()=>Q.loaihinh));lb.className='rong2';return lb};
+ const cang=(k,l)=>goiO(chu(Q,k,l,'text',tuyen),i=>ThiTruong.oCang(i,()=>Q.loaihinh));
  const slIn=[];
  const slg=chu(Q,'soluong','Số lượng (vd 1x40HQ, 12 CBM)','text',()=>{const m=Q.soluong.match(/^\s*(\d+(?:[.,]\d+)?)/),cu=Q.kl||'1';Q.kl=m?m[1].replace(',','.'):'';
   const dv=Q.loaihinh==='LCL'?'CBM':Q.loaihinh==='FCL'?'Cont':'KG';slIn.forEach(([x,i])=>{if(x.dv===dv&&x.sl===cu){x.sl=Q.kl||'1';i.value=x.sl}});calc()});
  const ngay=chu(Q,'ngay','Ngày báo giá','date',()=>{if(!Q.ngay)return;if(Q.so===Q.soTu){Q.so=Q.soTu=soBG(Q.ngay);so.lastChild.value=Q.so}Q.tgTay=0;capTG(true);calc()});
  const so=chu(Q,'so','Số báo giá');
- const usd=chu(Q,'tg','USD (VND)','text',()=>{Q.tgTay=1;calc()}),eur=chu(Q,'tge','EUR (VND)','text',()=>{Q.tgTay=1;calc()});
- const tgghi=el('small',{className:'tgghi'});
- const ghiTG=()=>{tgghi.textContent=Q.tgTay?'Tỷ giá đang nhập tay.':Q.tgNgay?'Giá bán ra Vietcombank ngày '+day(Q.tgNgay)+', đã làm tròn đồng.':'Chưa có tỷ giá, bấm cập nhật hoặc nhập tay.'};
+ const usd=chu(Q,'tg','USD (VND)','text',()=>{Q.tgTay=1;tgTom();calc()}),eur=chu(Q,'tge','EUR (VND)','text',()=>{Q.tgTay=1;calc()});
+ const tgghi=el('small',{className:'tgghi'}),tgso=el('b');
+ const tgTom=()=>{const n=doc(Q.tg,'VND');tgso.textContent=n?'1 USD = '+n.toLocaleString('en-US'):'chưa có'};
+ const ghiTG=()=>{tgTom();tgghi.textContent=Q.tgTay?'Tỷ giá đang nhập tay.':Q.tgNgay?'Giá bán ra Vietcombank ngày '+day(Q.tgNgay)+', đã làm tròn đồng.':'Chưa có tỷ giá, bấm cập nhật hoặc nhập tay.'};
  async function capTG(ep){
   const q=Q,d=(q.ngay||today())>today()?today():q.ngay||today();
   if(!ep&&(q.id||q.tgTay||q.tgNgay===d))return;
   tgghi.textContent='Đang lấy tỷ giá…';
   try{const t=await layTG(d);if(q!==Q||(q.ngay||today())>d&&d!==today()||(!ep&&q.tgTay))return;
    q.tg=String(t.usd);q.tge=String(t.eur);q.tgNgay=d;q.tgTay=0;if(tgghi.isConnected){usd.lastChild.value=q.tg;eur.lastChild.value=q.tge;ghiTG();calc()}}
-  catch(e){if(q===Q&&tgghi.isConnected){if(ep&&q.tgNgay!==d&&!q.tgTay){q.tg=q.tge=q.tgNgay='';usd.lastChild.value=eur.lastChild.value='';calc()}tgghi.textContent='Chưa lấy được tỷ giá Vietcombank ngày '+day(d)+', nhập tay giúp nha.'}}
+  catch(e){if(q===Q&&tgghi.isConnected){if(ep&&q.tgNgay!==d&&!q.tgTay){q.tg=q.tge=q.tgNgay='';usd.lastChild.value=eur.lastChild.value='';tgTom();calc()}tgghi.textContent='Chưa lấy được tỷ giá Vietcombank ngày '+day(d)+', nhập tay giúp nha.'}}
  }
  ghiTG();
  const han=chu(Q,'han','Hiệu lực đến','date');
  const the=(t,...c)=>el('div',{className:'card bgk'},el('b',{textContent:t}),...c);
  const savedL=el('label',{},'Mở báo giá đã lưu',saved);
  const redraw=()=>{const y=scrollY;draw();scrollTo(0,y)};
- Q.loaikh=Q.loaikh||(Q.chieu==='Xuất'?'Shipper':'Cnee');Q.inco=Q.inco||'FOB';Q.loaihinh=Q.loaihinh||'FCL';
+ Q.loaikh=Q.loaikh||(Q.chieu==='Xuất'?'Shipper':'Cnee');Q.chieu=Q.chieu||(Q.loaikh==='Shipper'?'Xuất':'Nhập');Q.inco=Q.inco||'FOB';Q.loaihinh=Q.loaihinh||'FCL';
  if(!Q.id&&!Q.init){Q.init=1;if(!Q.lines.length)Q.lines=mau()}
  const coGia=()=>Q.lines.some(x=>x.mua||x.ban);
  const doi=()=>{if(!coGia())Q.lines=mau();else Q.lines.forEach(x=>{if(x.nhom===NHOM[1]||x.nhom===NHOM[2])x.nhom=Q.loaikh==='Shipper'?NHOM[1]:NHOM[2]});redraw()};
  const tick=(k,l)=>{const c=el('input',{type:'checkbox',checked:!!Q[k],style:'width:auto',onchange:()=>{Q[k]=c.checked;const g=k==='xe'?[NHOM[3]]:[NHOM[4],NHOM[5]];Q.lines=Q.lines.filter(x=>!g.includes(x.nhom));if(c.checked)Q.lines.push(...them(k));redraw()}});return el('label',{},c,' '+l)};
  const tao=el('button',{textContent:'Tạo lại dòng phí',onclick:()=>{if(coGia()&&tao.textContent==='Tạo lại dòng phí'){tao.textContent='Bấm lần nữa: xóa giá đã nhập';return}Q.lines=mau();redraw()}});
  const nhan=chu(Q,'nhan','Người nhận'),lap=chu(Q,'lap','Người lập');
- const tg_=the('Tỷ giá bán ra Vietcombank',usd,eur,el('button',{type:'button',className:'tgnut',textContent:'↻ Cập nhật',onclick:()=>{Q.tgTay=0;delete TG[(Q.ngay||today())>today()?today():Q.ngay||today()];capTG(true)}}),el('span'),tgghi);
- v.append(the('Báo giá',savedL,so,ngay,han),
+ const tg_=el('details',{className:'tgbox'},el('summary',{},'Tỷ giá ',tgso),el('div',{},el('b',{textContent:'Bán ra Vietcombank'}),usd,eur,el('button',{type:'button',className:'tgnut',textContent:'↻ Cập nhật',onclick:()=>{Q.tgTay=0;delete TG[(Q.ngay||today())>today()?today():Q.ngay||today()];capTG(true)}}),tgghi));
+ const doiChieu=()=>{Q.loaikh=Q.chieu==='Xuất'?'Shipper':'Cnee';doi()};
+ const doiHinh=()=>{Q.soluong=Q.kl='';Q.conts=null;Q.hangtau='';doi()};
+ const hangO=goiO(chu(Q,'hangtau',Q.loaihinh==='AIR'?'Hãng bay':'Hãng tàu'),i=>ThiTruong.oChon(i,()=>(Q.loaihinh==='AIR'?HANG_BAY:HANG_TAU).map(ten=>({ten}))));
+ let oSL=[slg];
+ if(Q.loaihinh==='FCL'){
+  Q.conts=Q.conts||docCont(Q.soluong);
+  const tong=()=>{const n=Object.values(Q.conts).reduce((a,b)=>a+b,0);Q.kl=n?String(n):'';Q.soluong=chuCont(Q.conts)};
+  const doiCont=ma=>{tong();
+   const co=Q.lines.some(x=>x.dv===ma);
+   if(!Q.conts[ma])Q.lines=Q.lines.filter(x=>x.dv!==ma||x.mua||x.ban);
+   else if(!co)Q.lines.push(...mau().filter(x=>x.dv===ma));
+   const con=Object.keys(Q.conts).length;
+   if(con)Q.lines=Q.lines.filter(x=>x.dv!=='Cont'||x.mua||x.ban);
+   else if(!Q.lines.some(x=>laCont(x.dv)))Q.lines.push(...mau().filter(x=>x.dv==='Cont'));
+   redraw()};
+  const oSo=MA_CONT.filter(m=>Q.conts[m]).map(m=>{const i=el('input',{type:'number',min:'1',step:'1',value:Q.conts[m]});
+   i.oninput=()=>{const cu=String(Q.conts[m]);Q.conts[m]=parseInt(i.value)||1;tong();slIn.forEach(([x,o])=>{if(x.dv===m&&x.sl===cu){x.sl=String(Q.conts[m]);o.value=x.sl}});calc()};
+   return el('label',{},'Số cont '+m,i)});
+  oSL=[el('div',{className:'oconc'},el('b',{textContent:'Loại cont (chọn được nhiều loại)'}),chonCont(Q.conts,doiCont)),...oSo];
+ }
+ v.append(tg_,the('Báo giá',savedL,so,ngay,han),
   the('Khách hàng',kh,nhan,lap),
-  the('Lô hàng',inp(Q,'loaikh','Khách là',['Cnee','Shipper'],doi),inp(Q,'loaihinh','Loại hình',['FCL','LCL','AIR'],doi),inp(Q,'inco','Term',['FOB','CIF','FCA','CFR','EXW','DAP','DDP'],redraw),slg,
-   cang('pol','POL (cảng đi)'),cang('pod','POD (cảng đến)'),chu(Q,'hh','Hàng hóa'),chu(Q,'tl','Khối lượng (kg)'),chu(Q,'hangtau','Hãng tàu / hãng bay'),chu(Q,'noinhan','Nơi nhận hàng'),
-   el('div',{className:'bgchon'},tick('xe','Trucking'),tick('hq','Thủ tục hải quan'),tao)),
-  tg_);
+  the('Lô hàng',inp(Q,'chieu','Chiều hàng',[['Xuất','Hàng xuất'],['Nhập','Hàng nhập']],doiChieu),inp(Q,'loaikh','Khách là',[['Cnee','Consignee'],['Shipper','Shipper']],doi),
+   inp(Q,'inco','Term',['FOB','CIF','FCA','CFR','EXW','DAP','DDP'],redraw),inp(Q,'loaihinh','Loại hình',['FCL','LCL','AIR'],doiHinh),
+   cang('pol','POL (cảng đi)'),cang('pod','POD (cảng đến)'),hangO,chu(Q,'noinhan','Nơi nhận hàng'),
+   ...oSL,chu(Q,'tl','Khối lượng (kg)'),chu(Q,'hh','Hàng hóa'),
+   el('div',{className:'bgchon'},tick('xe','Trucking'),tick('hq','Thủ tục hải quan'),tao)));
+ const dvLuu=()=>{let a=[];try{a=JSON.parse(localStorage.getItem('dvLuu'))||[]}catch(e){}
+  return[...new Set([...a,...list('bq').flatMap(q=>(q.lines||[]).map(x=>x.dv)),...Q.lines.map(x=>x.dv)])].filter(d=>d&&!laCont(d)&&!DV_CHUAN.includes(d))};
+ const oDV=x=>{
+  const chon=MA_CONT.filter(m=>(Q.conts||{})[m]),cont=Q.loaihinh!=='FCL'?[]:chon.length?chon:['20GP','40GP','40HQ'];
+  const chuan=[...cont,...DV_CHUAN],luu=dvLuu();if(x.dv&&!chuan.includes(x.dv)&&!luu.includes(x.dv))chuan.unshift(x.dv);
+  const o=d=>el('option',{value:d,textContent:'/'+d});
+  const s_=el('select',{},el('option',{value:'',textContent:'—'}),...chuan.map(o),el('option',{value:'__tu',textContent:'Custom (tự gõ)…'}),...(luu.length?[el('optgroup',{label:'Đơn vị đã lưu'},...luu.map(d=>el('option',{value:d,textContent:d})))]:[]));
+  s_.value=x.dv||'';const lb=el('label',{},'Đơn vị',s_);
+  s_.onchange=()=>{if(s_.value!=='__tu'){x.dv=s_.value;calc();return}
+   const i=el('input',{placeholder:'Gõ đơn vị'});s_.replaceWith(i);i.focus();
+   i.onchange=()=>{const d=i.value.trim().replace(/^\//,'');if(!d)return;x.dv=d;if(!DV_CHUAN.includes(d)&&!laCont(d))try{localStorage.setItem('dvLuu',JSON.stringify([...new Set([...dvLuu(),d])]))}catch(e){}redraw()};
+   i.onblur=()=>{if(!i.value.trim()&&i.isConnected)i.replaceWith(s_),s_.value=x.dv||''}};
+  return lb};
  const nhomHop=NHOM.map(n=>{
   const dau=el('div',{className:'nhomdau'},el('h3',{textContent:n}),el('button',{textContent:'+ Thêm dòng',onclick:()=>{Q.lines.push(line(n));redraw()}})),hop=el('div',{className:'nhomphi'},dau);
   Q.lines.filter(x=>x.nhom===n).forEach(x=>{
    const c=el('input',{type:'checkbox',checked:x.hien,style:'width:auto',onchange:()=>{x.hien=c.checked;calc()}});
    const ten=inp(x,'ten','Tên phí');ten.className='rong';const sl=inp(x,'sl','Số lượng','number');slIn.push([x,sl.lastChild]);
-   hop.append(el('div',{className:'card dong'},ten,inp(x,'dv','Đơn vị'),inp(x,'mua','Giá mua'),inp(x,'tien','Tiền mua',['USD','EUR','VND']),inp(x,'ban','Giá bán'),inp(x,'bt','Tiền bán',['VND','USD','EUR']),sl,el('label',{},c,' Gửi khách'),Object.assign(el('b',{className:'lai'}),{x}),el('button',{textContent:'✕',title:'Xóa dòng',onclick:()=>{Q.lines.splice(Q.lines.indexOf(x),1);redraw()}})));
+   hop.append(el('div',{className:'card dong'},ten,oDV(x),inp(x,'mua','Giá mua'),inp(x,'tien','Tiền mua',['USD','EUR','VND']),inp(x,'ban','Giá bán'),inp(x,'bt','Tiền bán',['VND','USD','EUR']),sl,el('label',{},c,' Gửi khách'),Object.assign(el('b',{className:'lai'}),{x}),el('button',{textContent:'✕',title:'Xóa dòng',onclick:()=>{Q.lines.splice(Q.lines.indexOf(x),1);redraw()}})));
   });
   v.append(hop);
   return dau;
@@ -1692,7 +1743,7 @@ function quote(v){
   const R={USD:doc(Q.tg,'VND'),EUR:doc(Q.tge,'VND'),VND:1},warn=[],thieu=[];let ban=0,mua=0;
   v.querySelectorAll('.lai').forEach(e=>{const x=e.x,l=(R[x.bt]*doc(x.ban,x.bt)-R[x.tien||'USD']*doc(x.mua,x.tien))*(+x.sl||0);e.textContent='Lãi: '+vnd(l)+' VND';e.style.color=l<0?'#ff6b6b':'#4ade80'});
   sum.className='card noibo';
-  if(['CIF','CFR','DAP','DDP'].includes(Q.inco)!==(Q.loaikh==='Shipper'))warn.push(Q.loaikh+' + '+Q.inco+': thường không báo cước chính, xóa dòng đó nếu không báo.');
+  if(['CIF','CFR','DAP','DDP'].includes(Q.inco)!==(Q.loaikh==='Shipper'))warn.push((Q.loaikh==='Cnee'?'Consignee':Q.loaikh)+' + '+Q.inco+': thường không báo cước chính, xóa dòng đó nếu không báo.');
   if(Q.han&&Q.han<today())warn.push('Báo giá đã hết hạn.');
   const vd=(n,c)=>n*(R[c]??1);
   Q.lines.forEach(x=>{
