@@ -502,6 +502,17 @@ html:root[data-le=gon] #nutle#nutle::before{transform:translateX(-1.5px) rotate(
 #view[data-tab=bg] :is(input:not([type=checkbox]),select,textarea){background-color:transparent;border:1px solid var(--line);border-radius:6px;color:var(--fg);outline:0}
 #view[data-tab=bg] :is(input:not([type=checkbox]),select,textarea):focus{border-color:#ff8f3f;box-shadow:0 0 0 1px #ff8f3f}
 #view[data-tab=bg] :is(option,optgroup){background:var(--card);color:var(--fg)}
+@media screen and (min-width:1100px){html #view[data-tab=bg]>.tgbox{position:fixed;top:16px;right:200px;margin:0;z-index:6}}
+#view[data-tab=bg] .vunghang{grid-column:1/-1;min-width:0;display:flex;flex-direction:column;gap:10px;align-items:stretch}
+#view[data-tab=bg] .themc{align-self:flex-start;margin:0}
+#view[data-tab=bg] .socont{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+#view[data-tab=bg] .daukien{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#view[data-tab=bg] .daukien>b{margin-right:auto}#view[data-tab=bg] .daukien :is(button,select){margin:0;height:34px}#view[data-tab=bg] .daukien select{width:80px}
+#view[data-tab=bg] .cuonk{overflow-x:auto}#view[data-tab=bg] .cuonk table{width:100%;min-width:760px;border-collapse:collapse}
+#view[data-tab=bg] .cuonk :is(th,td){border:1px solid var(--line);padding:4px;font-size:12px;text-align:left}
+#view[data-tab=bg] .cuonk input{width:100%;min-width:60px;box-sizing:border-box}
+#view[data-tab=bg] .cuonk button{margin:0;padding:4px 8px;white-space:nowrap}
+#view[data-tab=bg] .kieukg{display:flex}#view[data-tab=bg] .kieukg button.on{background:#ff8f3f;color:#1d2030;border-color:#ff8f3f}
+#view[data-tab=bg] .kqk{display:flex;gap:14px;flex-wrap:wrap;white-space:pre-wrap;font-size:13px}#view[data-tab=bg] .kqk b{color:#ff8f3f}
 #view[data-tab=bg] .tgbox{position:relative;width:max-content;margin:0 0 10px auto}
 #view[data-tab=bg] .tgbox>summary{cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;white-space:nowrap}
 #view[data-tab=bg] .tgbox>div{position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:240px;display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card,#2d3148)}
@@ -1569,6 +1580,16 @@ function chonCont(init='20GP',khiChon){const NHOM_C=[['Cont khô',[['20GP','20�
    const hop=el('div',{className:'chonc'});const nhieu=typeof init==='object';let v=init,tab=Math.max(0,NHOM_C.findIndex(g=>g[1].some(c=>nhieu?c[0]===CTAB:c[0]===init)));const chon=ma=>nhieu?!!v[ma]:ma===v;
    const ve=()=>hop.replaceChildren(el('div',{className:'chonc_tab'},...NHOM_C.map(([ten],i)=>el('button',{type:'button',textContent:ten,className:i===tab?'on':'',onclick:()=>{tab=i;ve()}}))),el('div',{className:'chonc_ds'},...NHOM_C[tab][1].map(([ma,ten])=>el('button',{type:'button',className:chon(ma)?'on':'',onclick:()=>{if(nhieu){CTAB=ma;if(v[ma])delete v[ma];else v[ma]=1}else v=ma;ve();khiChon&&khiChon(ma)}},el('b',{textContent:ma}),el('small',{textContent:ten}),el('span',{textContent:chon(ma)?'✓ Đã chọn':'+ Chọn'})))));
    Object.defineProperty(hop,'value',{get:()=>v,set:x=>{v=x;tab=Math.max(0,NHOM_C.findIndex(g=>g[1].some(c=>c[0]===x)));ve()}});ve();return hop}
+let CMO=false,DAN=false;
+function tinhKien(ds,kgMode,dv,kgTong,cbmTong,air){
+ const so=v=>Math.max(0,parseFloat(doc(v,'USD'))||0),he={cm:1,m:100,inch:2.54}[dv]||1,tron=n=>Math.round(n*1000)/1000;
+ let kien=0,cbm=0,kg=0;
+ const dong=ds.map(r=>{const n=so(r.n),c=n*so(r.l)*so(r.w)*so(r.h)*he**3/1e6;kien+=n;cbm+=c;kg+=kgMode==='dong'?so(r.kg):so(r.kg)*n;return tron(c)});
+ kg=so(kgTong)||kg;const coKT=cbm>0;cbm=cbm||so(cbmTong);
+ const vol=cbm*1e6/6000,cw=Math.ceil(Math.max(kg,vol)*2-1e-6)/2,wm=cbm||kg?tron(Math.max(1,cbm,kg/1000)):0;
+ const slab=!cw?'':[1000,500,300,100,45].find(m=>cw>=m);
+ return{dong,kien,coKT,cbm:tron(cbm),kg:tron(kg),vol:tron(vol),cw,wm,slab:!cw?'—':slab?'+'+slab:'-45',sl:air?cw:wm};
+}
 function mau(){
  const ship=Q.loaikh==='Shipper',loai=Q.loaihinh,dv=loai==='LCL'?'CBM':loai==='FCL'?'Cont':'KG',sl=Q.kl||'1',cang=ship?NHOM[1]:NHOM[2],L=[];
  const add=(n,ten,d,tien='USD')=>L.push(line(n,{ten,dv:d,tien,bt:tien,sl:d===dv?sl:'1'}));
@@ -1674,9 +1695,9 @@ function quote(v){
  const nhan=chu(Q,'nhan','Người nhận'),lap=chu(Q,'lap','Người lập');
  const tg_=el('details',{className:'tgbox'},el('summary',{},'Tỷ giá ',tgso),el('div',{},el('b',{textContent:'Bán ra Vietcombank'}),usd,eur,el('button',{type:'button',className:'tgnut',textContent:'↻ Cập nhật',onclick:()=>{Q.tgTay=0;delete TG[(Q.ngay||today())>today()?today():Q.ngay||today()];capTG(true)}}),tgghi));
  const doiChieu=()=>{Q.loaikh=Q.chieu==='Xuất'?'Shipper':'Cnee';doi()};
- const doiHinh=()=>{Q.soluong=Q.kl='';Q.conts=null;Q.hangtau='';doi()};
+ const doiHinh=()=>{Q.soluong=Q.kl=Q.tl='';Q.conts=null;Q.tuTinh=0;CMO=DAN=false;Q.hangtau='';doi()};
  const hangO=goiO(chu(Q,'hangtau',Q.loaihinh==='AIR'?'Hãng bay':'Hãng tàu'),i=>ThiTruong.oChon(i,()=>(Q.loaihinh==='AIR'?HANG_BAY:HANG_TAU).map(ten=>({ten}))));
- let oSL=[slg];
+ let vung;
  if(Q.loaihinh==='FCL'){
   Q.conts=Q.conts||docCont(Q.soluong);
   const tong=()=>{const n=Object.values(Q.conts).reduce((a,b)=>a+b,0);Q.kl=n?String(n):'';Q.soluong=chuCont(Q.conts)};
@@ -1691,14 +1712,39 @@ function quote(v){
   const oSo=MA_CONT.filter(m=>Q.conts[m]).map(m=>{const i=el('input',{type:'number',min:'1',step:'1',value:Q.conts[m]});
    i.oninput=()=>{const cu=String(Q.conts[m]);Q.conts[m]=parseInt(i.value)||1;tong();slIn.forEach(([x,o])=>{if(x.dv===m&&x.sl===cu){x.sl=String(Q.conts[m]);o.value=x.sl}});calc()};
    return el('label',{},'Số cont '+m,i)});
-  oSL=[el('div',{className:'oconc'},el('b',{textContent:'Loại cont (chọn được nhiều loại)'}),chonCont(Q.conts,doiCont)),...oSo];
+  const nutC=el('button',{type:'button',className:'themc',textContent:CMO?'✕ Đóng bảng cont':'+ Thêm container',onclick:()=>{CMO=!CMO;redraw()}});
+  vung=el('div',{className:'vunghang'},nutC,...(CMO?[chonCont(Q.conts,doiCont)]:[]),...(oSo.length?[el('div',{className:'socont'},...oSo)]:[]));
+ }else{
+  const air=Q.loaihinh==='AIR';
+  Q.kien=Q.kien&&Q.kien.length?Q.kien:[{}];Q.dvkt=Q.dvkt||'cm';Q.kgMode=Q.kgMode||'kien';
+  const oCbm=[],tKien=el('b'),tDai=el('span'),tCbm=el('span'),kq=el('div',{className:'kqk'});
+  const tinh=()=>{const t=tinhKien(Q.kien,Q.kgMode,Q.dvkt,Q.kgTong,Q.cbmTong,air),f=n=>n.toLocaleString('en-US',{maximumFractionDigits:3});
+   oCbm.forEach((e,i)=>e.textContent=t.dong[i]?f(t.dong[i]):'—');tKien.textContent=f(t.kien)+' kiện';tCbm.textContent=t.cbm?f(t.cbm)+' CBM':'—';
+   kq.replaceChildren(el('b',{textContent:air?'CW: '+(t.cw?f(t.cw)+' kg':'—'):'W/M: '+(t.wm?f(t.wm):'—')}),air?'Slab: '+t.slab+'   Gross: '+f(t.kg)+' kg   Volume weight: '+(t.vol?f(t.vol)+' kg':'—')+' (÷6000)':f(t.cbm)+' CBM · '+f(t.kg/1000)+' tấn'+(t.wm===1&&t.cbm<1&&t.kg<1000?' (tính tối thiểu 1)':''));
+   if(!t.sl&&!Q.tuTinh)return;
+   const cu=Q.kl||'1',dvp=air?'KG':'CBM';Q.tuTinh=t.sl?1:0;Q.kl=t.sl?String(t.sl):'';
+   Q.soluong=[t.kien?t.kien+' kiện':'',t.cbm?t.cbm+' CBM':'',air&&t.cw?'CW '+t.cw+' kg':''].filter(Boolean).join(' · ');Q.tl=t.kg?t.kg+' kg':'';
+   Q.lines.forEach(x=>{if(x.dv===dvp&&x.sl===cu)x.sl=Q.kl||'1'});slIn.forEach(([x,o])=>{if(x.dv===dvp)o.value=x.sl})};
+  const o=(obj,k,ph='')=>el('input',{value:obj[k]??'',placeholder:ph,inputMode:k==='dg'?'text':'decimal',oninput:e=>{obj[k]=e.target.value;tinh();calc()}});
+  const nut=(t,f,c='')=>el('button',{type:'button',textContent:t,className:c,onclick:f});
+  const tr=(a,t='td')=>el('tr',{},...a.map(x=>el(t,{},x)));
+  const kieu=el('span',{className:'kieukg'},...[['kien','Kg/kiện'],['dong','Kg tổng dòng']].map(([k,t])=>nut(t,()=>{Q.kgMode=k;redraw()},Q.kgMode===k?'on':'')));
+  const dvS=el('select',{onchange:()=>{Q.dvkt=dvS.value;redraw()}},...['cm','m','inch'].map(x=>el('option',{textContent:x})));dvS.value=Q.dvkt;
+  const dan=el('textarea',{rows:4,placeholder:'Dán vào đây, thứ tự cột: Số kiện · Dạng đóng gói · Kg · Dài · Rộng · Cao',onpaste:e=>{
+   const ds=e.clipboardData.getData('text').split(/\r?\n/).filter(x=>x.trim()).map(x=>x.split('\t')).filter(c=>/\d/.test(c[0])).map(([n,dg,kg,l,w,h])=>({n,dg,kg,l,w,h}));
+   if(!ds.length)return;e.preventDefault();Q.kien=[...Q.kien.filter(r=>Object.values(r).some(Boolean)),...ds];DAN=false;redraw()}});
+  const hangK=Q.kien.map((r,i)=>{const c=el('span');oCbm.push(c);return tr([String(i+1),o(r,'n'),o(r,'dg'),o(r,'kg'),o(r,'l'),o(r,'w'),o(r,'h'),c,nut('✕',()=>{Q.kien.splice(i,1);redraw()},'xoak')])});
+  const bang=el('table',{},tr(['','Số kiện','Dạng đóng gói',kieu,'Length ('+Q.dvkt+')','Width ('+Q.dvkt+')','Height ('+Q.dvkt+')','CBM',''],'th'),...hangK);
+  const tong=tr(['Σ',tKien,'',o(Q,'kgTong','Tổng kg cả lô'),o(Q,'cbmTong','Tổng CBM (nếu không có D×R×C)'),'','',tCbm,'']);bang.append(tong);
+  vung=el('div',{className:'vunghang'},el('div',{className:'daukien'},el('b',{textContent:air?'Kích thước hàng':'Kiện hàng'}),el('span',{textContent:'Đơn vị'}),dvS,nut('📋 Dán từ Excel',()=>{DAN=!DAN;redraw()}),nut('+ Thêm dòng',()=>{Q.kien.push({});redraw()})),
+   ...(DAN?[dan]:[]),el('div',{className:'cuonk'},bang),kq);
+  tinh();
  }
- v.append(tg_,the('Báo giá',savedL,so,ngay,han),
-  the('Khách hàng',kh,nhan,lap),
+ v.append(tg_,the('Thông Tin Khách Hàng',kh,nhan,lap,savedL,so,ngay,han),
   the('Lô hàng',inp(Q,'chieu','Chiều hàng',[['Xuất','Hàng xuất'],['Nhập','Hàng nhập']],doiChieu),inp(Q,'loaikh','Khách là',[['Cnee','Consignee'],['Shipper','Shipper']],doi),
    inp(Q,'inco','Term',['FOB','CIF','FCA','CFR','EXW','DAP','DDP'],redraw),inp(Q,'loaihinh','Loại hình',['FCL','LCL','AIR'],doiHinh),
    cang('pol','POL (cảng đi)'),cang('pod','POD (cảng đến)'),hangO,chu(Q,'noinhan','Nơi nhận hàng'),
-   ...oSL,chu(Q,'tl','Khối lượng (kg)'),chu(Q,'hh','Hàng hóa'),
+   chu(Q,'hh','Hàng hóa'),vung,
    el('div',{className:'bgchon'},tick('xe','Trucking'),tick('hq','Thủ tục hải quan'),tao)));
  const dvLuu=()=>{let a=[];try{a=JSON.parse(localStorage.getItem('dvLuu'))||[]}catch(e){}
   return[...new Set([...a,...list('bq').flatMap(q=>(q.lines||[]).map(x=>x.dv)),...Q.lines.map(x=>x.dv)])].filter(d=>d&&!laCont(d)&&!DV_CHUAN.includes(d))};
@@ -1725,7 +1771,8 @@ function quote(v){
  });
  const pick=el('select',{onchange:()=>{const g=items.find(i=>i.id===pick.value);if(g){Q.lines.push(line(NHOM[0],{ten:g.hang||g.loai,dv:g.dv,mua:g.gia}));if(!Q.pol&&!Q.pod){const a=g.pol||g.pod?[g.pol||'',g.pod||'']:String(g.tuyen||'').split(/\s+[-–]\s+|\s*→\s*/);Q.pol=a[0]||'';Q.pod=a.slice(1).join(' - ');Q.tuyen=g.tuyen||''}if(g.han&&(!Q.han||g.han<Q.han))Q.han=g.han;redraw()}}},el('option',{value:'',textContent:'Lấy cước từ bảng giá…'}));
  list('gia').filter(g=>!g.han||g.han>=today()).forEach(g=>pick.append(el('option',{value:g.id,textContent:[g.loai,g.tuyen,g.hang,g.dv,g.gia+' USD'].join(' · ')})));
- const sum=el('details',{className:'card'}),pdf=el('div',{id:'pdf',className:'card'});
+ const xepTG=()=>requestAnimationFrame(()=>{tg_.style.right=innerWidth>=1100&&sum.offsetWidth?sum.offsetWidth+26+'px':''});
+ const sum=el('details',{className:'card',ontoggle:()=>xepTG()}),pdf=el('div',{id:'pdf',className:'card'});
  const save=el('button',{className:'pri',textContent:'Lưu báo giá',onclick:async()=>{
   if(!Q.khach){$('st').textContent='Nhập tên khách trước khi lưu.';return}
   Q.ngay=Q.ngay||today();const {id=('q'+Date.now()),...o}=Q;save.disabled=true;
@@ -1754,6 +1801,7 @@ function quote(v){
   });
   if(thieu.length)warn.push('Chưa có giá bán: '+thieu.join(', ')+'.');
   sum.replaceChildren(el('summary',{textContent:'🔒 Lãi '+vnd(ban-mua)+' VND'+(warn.length?' · ⚠ '+warn.length:''),title:'Nội bộ, chỉ chị thấy'}),el('small',{textContent:`Tổng bán: ${vnd(ban)} VND\nTổng chi phí: ${vnd(mua)} VND\nLãi gộp: ${vnd(ban-mua)} VND (${ban?((ban-mua)/ban*100).toFixed(1):0}%)${[...new Set(warn)].map(w=>'\n⚠ '+w).join('')}`}));
+  xepTG();
   pio(pdf,R,vd);
  }
  calc();
