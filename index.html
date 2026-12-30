@@ -465,7 +465,16 @@ html #nutle#nutle{left:217px;top:27px;width:22px!important;height:22px!important
 #view .bangcang table{table-layout:fixed}#view .bangcang th:nth-child(1){width:11%}#view .bangcang th:nth-child(2){width:36%}#view .bangcang th:nth-child(3){width:18%}#view .bangcang th:nth-child(4){width:13%}#view .bangcang th:nth-child(5){width:22%}
 #view .bangcang td{white-space:normal;overflow-wrap:anywhere}
 /* bao gia: o noi bo gon, cac dong phi deu nhau */
-@media screen and (min-width:1100px){main:has(.noibo){padding-right:280px}html #view>.card.noibo{position:fixed!important;top:16px!important;right:16px!important;bottom:auto!important;left:auto!important;width:240px;padding:12px}}
+@media screen and (min-width:1100px){main:has(.noibo){padding-right:24px}main:has(.noibo) #view::before{margin-right:260px}html #view>.card.noibo{position:fixed!important;top:16px!important;right:16px!important;bottom:auto!important;left:auto!important;width:auto;max-width:240px;padding:8px 12px;border-radius:10px}}
+/* file PDF gui khach: tuyet doi chi co ban bao gia, khong lot o noi bo */
+@media print{#view>:not(#pdf),.pdfnut,#nutle,#baoloi{display:none!important}main:has(.noibo){padding:0!important}}
+#view .noibo summary{margin:0;font-size:12px;font-weight:700;list-style:none;white-space:nowrap}#view .noibo summary::-webkit-details-marker{display:none}
+#view .noibo[open] summary{margin-bottom:6px}
+@media screen{
+#view>#pdf:not(.xem){display:none}
+#view>#pdf.xem{position:fixed!important;top:56px;bottom:0;left:0;right:0;width:min(860px,100% - 24px);margin:0 auto!important;overflow:auto;z-index:60;border-radius:8px 8px 0 0;box-shadow:0 0 0 100vmax #000b}
+.pdfnut{position:fixed;top:10px;left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:61}.pdfnut[hidden]{display:none}.pdfnut button{margin:0}
+}
 #view .noibo small{font-size:12px;line-height:1.6;white-space:pre-line;display:block}
 #view[data-tab=bg] :is(input:not([type=checkbox]),select){height:34px;box-sizing:border-box;padding:4px 8px;margin:0}
 #view .card.dong{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;padding:10px 12px;margin-top:8px}
@@ -1568,13 +1577,17 @@ function quote(v){
  });
  const pick=el('select',{onchange:()=>{const g=items.find(i=>i.id===pick.value);if(g){Q.lines.push(line(NHOM[0],{ten:g.hang||g.loai,dv:g.dv,mua:g.gia}));Q.tuyen=Q.tuyen||g.tuyen;if(g.han&&(!Q.han||g.han<Q.han))Q.han=g.han;redraw()}}},el('option',{value:'',textContent:'Lấy cước từ bảng giá…'}));
  list('gia').filter(g=>!g.han||g.han>=today()).forEach(g=>pick.append(el('option',{value:g.id,textContent:[g.loai,g.tuyen,g.hang,g.dv,g.gia+' USD'].join(' · ')})));
- const sum=el('div',{className:'card'}),pdf=el('div',{id:'pdf',className:'card'});
+ const sum=el('details',{className:'card'}),pdf=el('div',{id:'pdf',className:'card'});
  const save=el('button',{className:'pri',textContent:'Lưu báo giá',onclick:async()=>{
   if(!Q.khach){$('st').textContent='Nhập tên khách trước khi lưu.';return}
   Q.ngay=Q.ngay||today();const {id=('q'+Date.now()),...o}=Q;save.disabled=true;
   if(await run(()=>col.doc(id).set(o))){Q.id=id;save.textContent='Đã lưu'}save.disabled=false}});
  const copy=el('button',{textContent:'Sao chép bản gửi khách',onclick:async()=>{try{await navigator.clipboard.writeText(pdf.innerText);copy.textContent='Đã sao chép'}catch(e){copy.textContent='Không sao chép được, hãy chụp màn hình'}}});
- v.append(pick,sum,el('div',{className:'row'},save,copy));
+ const xem=b=>{pdf.classList.toggle('xem',b);thanh.hidden=!b;if(b)pdf.scrollTop=0;else removeEventListener('keydown',thoat)};
+ const thoat=e=>{if(e.key==='Escape')xem(false)};
+ const thanh=el('div',{className:'pdfnut',hidden:true},el('button',{className:'pri',textContent:'🖨️ In / Lưu PDF',onclick:()=>print()}),copy,el('button',{textContent:'✕ Đóng',onclick:()=>xem(false)}));
+ const moPdf=el('button',{textContent:'📄 Xem file PDF',onclick:()=>{xem(true);addEventListener('keydown',thoat)}});
+ v.append(pick,sum,el('div',{className:'row'},save,moPdf),thanh);
  v.prepend(pdf);
  function calc(){
   const rate=doc(Q.tg,'VND'),warn=[],thieu=[];let ban=0,mua=0;
@@ -1590,7 +1603,7 @@ function quote(v){
    if(!doc(x.ban,x.bt))thieu.push(x.ten||'Một dòng');else if(u<c)warn.push((x.ten||'Một dòng')+': đang bán lỗ.');
   });
   if(thieu.length)warn.push('Chưa có giá bán: '+thieu.join(', ')+'.');
-  sum.replaceChildren(el('b',{textContent:'Nội bộ (chỉ chị thấy)'}),el('small',{textContent:`Tổng bán: ${vnd(ban)} VND\nTổng chi phí: ${vnd(mua)} VND\nLãi gộp: ${vnd(ban-mua)} VND (${ban?((ban-mua)/ban*100).toFixed(1):0}%)${[...new Set(warn)].map(w=>'\n⚠ '+w).join('')}`}));
+  sum.replaceChildren(el('summary',{textContent:'🔒 Lãi '+vnd(ban-mua)+' VND'+(warn.length?' · ⚠ '+warn.length:''),title:'Nội bộ, chỉ chị thấy'}),el('small',{textContent:`Tổng bán: ${vnd(ban)} VND\nTổng chi phí: ${vnd(mua)} VND\nLãi gộp: ${vnd(ban-mua)} VND (${ban?((ban-mua)/ban*100).toFixed(1):0}%)${[...new Set(warn)].map(w=>'\n⚠ '+w).join('')}`}));
   pio(pdf,rate,vd);
  }
  calc();
