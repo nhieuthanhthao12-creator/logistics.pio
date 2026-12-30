@@ -54,6 +54,9 @@ async function xuLy(req, env) {
     return tra({ token, user: { email: u.email, user_metadata: JSON.parse(u.meta) } });
   }
 
+  // tỷ giá bán ra Vietcombank theo ngày (dữ liệu công khai, không cần đăng nhập)
+  if (p === '/tygia' && m === 'GET') return await tyGia(url.searchParams.get('date'));
+
   const token = (req.headers.get('authorization') || '').replace(/^Bearer /, '');
   const ma = await sha(token);
   const u = token && await db.prepare('SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>?').bind(ma, Date.now()).first();
@@ -104,4 +107,16 @@ async function xuLy(req, env) {
     return tra({});
   }
   return tra({ message: 'Không tìm thấy' }, 404);
+}
+
+async function tyGia(date) {
+  const homNay = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+  const ngay = /^\d{4}-\d{2}-\d{2}$/.test(date || '') && date < homNay ? date : homNay;
+  const r = await fetch('https://www.vietcombank.com.vn/api/exchangerates?date=' + ngay, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0' }, cf: { cacheTtl: 600, cacheEverything: true } });
+  if (!r.ok) return tra({ message: 'Chưa lấy được tỷ giá Vietcombank' }, 502);
+  const j = await r.json();
+  const ban = ma => Number(((j.Data || j.data || []).find(x => (x.currencyCode || x.CurrencyCode) === ma) || {}).sell) || 0;
+  const usd = ban('USD'), eur = ban('EUR');
+  if (!usd || !eur) return tra({ message: 'Ngày này Vietcombank chưa có tỷ giá' }, 502);
+  return tra({ ngay, usd, eur });
 }
