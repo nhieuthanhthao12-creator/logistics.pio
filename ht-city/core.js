@@ -426,7 +426,7 @@ const TT = (() => {
       });
       if (tenBD === 'nha') ds.push(
         { id:'ban', r:[230,93,64,56], dung:[263,153], ten:'💻 Bàn làm việc: hôm nay', lam:()=>moKhu('nha') },
-        { id:'so', r:[108,97,26,32], dung:[122,136], ten:'📔 Sổ nhật ký', lam:()=>moKhu('quan-ca-phe') },
+        { id:'so', r:[108,97,26,32], dung:[122,136], ten:'📔 Sổ nhật ký', lam:()=>moKhu('nhat-ky') },
         { id:'ke', r:[295,69,37,60], dung:[310,136], ten:'📚 Kệ sách', lam:()=>moKhu('truong-hoc') },
         { id:'giuong', r:[62,98,43,78], dung:[113,163], ten:'🛏️ Giường', lam:()=>{toi=1.6;bao='Zzz... ngủ một giấc, khoẻ re!';} }
       );
@@ -439,7 +439,7 @@ const TT = (() => {
       lam: id === 'rieng' ? () => doiMap('nha', 120, 138, 'len') : () => moKhu(id) }));
     if (tenBD === 'nha') ds.push(
       { id:'ban', r:[150,36,54,40], dung:[176,82], ten:'💻 Bàn làm việc: hôm nay', lam:() => moKhu('nha') },
-      { id:'so', r:[50,44,22,24], dung:[62,74], ten:'📔 Sổ nhật ký', lam:() => moKhu('quan-ca-phe') },
+      { id:'so', r:[50,44,22,24], dung:[62,74], ten:'📔 Sổ nhật ký', lam:() => moKhu('nhat-ky') },
       { id:'ke', r:[206,24,28,42], dung:[216,74], ten:'📚 Kệ sách', lam:() => moKhu('truong-hoc') },
       { id:'giuong', r:[14,48,34,52], dung:[56,90], ten:'🛏️ Giường', lam:() => { toi = 1.6; bao = 'Zzz... ngủ một giấc, khoẻ re!'; } });
     return ds;
@@ -459,13 +459,14 @@ const TT = (() => {
   const THU_ANH=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const THU_VI=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
   const phanGioVN = (now=new Date()) => Object.fromEntries(GIO_VN.formatToParts(now).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
-  function lichCa(thu) {
-    return thu===0 ? {loai:'nghi',tu:0,den:0,gio:'Nghỉ'} :
+  function lichCa(thu, y, m, d) {
+    const le = y ? LICH.le(d, m, y) : '';
+    return le ? {loai:'le',tu:0,den:0,gio:'Nghỉ lễ',le} : thu===0 ? {loai:'nghi',tu:0,den:0,gio:'Nghỉ'} :
       thu===6 ? {loai:'sang',tu:510,den:690,gio:'08:30 – 11:30'} :
       {loai:'ngay',tu:510,den:1050,gio:'08:30 – 17:30'};
   }
   function caLam(now = new Date()) {
-    const a=phanGioVN(now), ca=lichCa(THU_ANH.indexOf(a.weekday));
+    const a=phanGioVN(now), ca=lichCa(THU_ANH.indexOf(a.weekday), Number(a.year), Number(a.month), Number(a.day));
     const phut=Number(a.hour)*60+Number(a.minute);
     return phut>=ca.tu && phut<ca.den ? a.year+'-'+a.month+'-'+a.day : null;
   }
@@ -693,15 +694,24 @@ const TT = (() => {
     const grid=el('div',{className:'lich-grid'});
     const chiTiet=el('div',{className:'lich-chi-tiet'});
     const legend=el('div',{className:'lich-chu-giai'},
-      ...[['ngay','Ngày làm việc'],['sang','Thứ Bảy · nửa ngày'],['nghi','Ngày nghỉ']].map(([loai,ten])=>
+      ...[['ngay','Ngày làm việc'],['sang','Thứ Bảy · nửa ngày'],['nghi','Ngày nghỉ'],['le','Ngày lễ']].map(([loai,ten])=>
         el('span',{},el('i',{className:'lich-cham ca-'+loai}),ten)));
     const nutNgay=new Map();
     function veChiTiet() {
-      const thu=thuCuaNgay(chon.y,chon.m,chon.d), ca=lichCa(thu);
-      chiTiet.className='lich-chi-tiet'+(ca.loai==='nghi'?' nghi':'');
+      const thu=thuCuaNgay(chon.y,chon.m,chon.d), ca=lichCa(thu,chon.y,chon.m,chon.d);
+      const al=LICH.am(chon.d,chon.m,chon.y), tk=LICH.tiet(chon.d,chon.m,chon.y), kn=LICH.kyNiem(chon.d,chon.m,chon.y);
+      chiTiet.className='lich-chi-tiet'+(ca.loai==='nghi'?' nghi':ca.loai==='le'?' le':'');
+      const oCty=el('small'), khoa=chon.y+'-'+String(chon.m).padStart(2,'0')+'-'+String(chon.d).padStart(2,'0');
+      GIOCTY.doc(khoa).then(ds=>{
+        const p=GIOCTY.tong(ds);
+        if(p)oCty.textContent='⏱ Mở web: '+GIOCTY.lau(p)+' ('+GIOCTY.gio(ds[0][0])+' – '+GIOCTY.gio(ds[ds.length-1][1])+')';
+      }).catch(()=>{});
       chiTiet.replaceChildren(
         el('div',{},el('b',{textContent:THU_VI[thu]+', '+chon.d+'/'+chon.m+'/'+chon.y}),
-          el('small',{textContent:ca.loai==='nghi'?'Nghỉ theo lịch tuần':'Lịch làm việc tại PIO'})),
+          el('small',{textContent:'Âm lịch '+al.ngay+'/'+al.thang+(al.nhuan?' nhuận':'')+' năm '+LICH.canChi(al.nam)}),
+          el('small',{textContent:'Tiết '+tk.ten+(tk.batDau?' (bắt đầu hôm nay)':' (ngày thứ '+tk.ngayThu+')')+' · '+tk.ke+' từ '+tk.keNgay}),
+          ...[ca.le&&'🎉 '+ca.le+(chon.y===2027&&chon.m===2?' (theo lịch công chức, PIO có thể khác)':''), kn&&'🌸 '+kn].filter(Boolean).map(t=>el('small',{className:'lich-le',textContent:t})),
+          el('small',{textContent:ca.loai==='nghi'?'Nghỉ theo lịch tuần':ca.loai==='le'?'Được nghỉ':'Lịch làm việc tại PIO'}), oCty),
         el('span',{className:'lich-gio',textContent:ca.gio}));
       for(const [d, nut] of nutNgay) {
         const selected=chon.y===y&&chon.m===m&&chon.d===d;
@@ -719,13 +729,14 @@ const TT = (() => {
       const dau=(thuCuaNgay(y,m,1)+6)%7, n=soNgayThang(y,m);
       for(let i=0;i<dau;i++)ds.push(el('span',{className:'lich-trong'}));
       for(let d=1;d<=n;d++){
-        const thu=thuCuaNgay(y,m,d), ca=lichCa(thu), laHomNay=hn.y===y&&hn.m===m&&hn.d===d;
-        const co='lich-o ca-'+ca.loai+(laHomNay?' hom-nay':'');
+        const thu=thuCuaNgay(y,m,d), ca=lichCa(thu,y,m,d), kn=LICH.kyNiem(d,m,y), al=LICH.am(d,m,y), laHomNay=hn.y===y&&hn.m===m&&hn.d===d;
+        const co='lich-o ca-'+ca.loai+(kn?' ky-niem':'')+(laHomNay?' hom-nay':'');
         const nut=el('button',{className:co,type:'button',onclick:()=>{
           chon={y,m,d};veChiTiet();
-        }},el('span',{textContent:String(d)}),el('i',{className:'lich-cham'}));
+        }},el('span',{textContent:String(d)}),el('small',{className:'lich-am',textContent:al.ngay===1||d===1?al.ngay+'/'+al.thang:String(al.ngay)}),el('i',{className:'lich-cham'}));
         nut.dataset.co=co;
-        nut.setAttribute('aria-label',THU_VI[thu]+', '+d+'/'+m+'/'+y+' · '+ca.gio);
+        nut.setAttribute('aria-label',THU_VI[thu]+', '+d+'/'+m+'/'+y+' · '+ca.gio+[ca.le,kn].filter(Boolean).map(t=>' · '+t).join(''));
+        nut.title=[ca.le,kn].filter(Boolean).join(' · ');
         if(laHomNay)nut.setAttribute('aria-current','date');
         nutNgay.set(d,nut);ds.push(nut);
       }
@@ -784,7 +795,7 @@ const TT = (() => {
       const s0 = sdt.value.replace(/[^0-9+]/g, ''); if (!ten.value.trim() || !s0) return;
       so.push({ ten:ten.value.trim(), so:s0 }); luu('danhba', so); ten.value = sdt.value = ''; ve();
     }});
-    v.append(el('div', { className:'apps' }, el('button', { textContent:'🏢 HT Sale', onclick:() => moKhu('ben-cang') }), el('button', { textContent:'📔 Nhật ký', onclick:() => moKhu('quan-ca-phe') }), el('button', { textContent:'🌤️ Thời tiết', onclick:moThoiTiet })),
+    v.append(el('div', { className:'apps' }, el('button', { textContent:'🏢 HT Sale', onclick:() => moKhu('ben-cang') }), el('button', { textContent:'📔 Nhật ký', onclick:() => moKhu('nhat-ky') }), el('button', { textContent:'🌤️ Thời tiết', onclick:moThoiTiet })),
       el('p', { textContent:'Danh bạ người quen' }), ten, sdt, them, ds,
       el('p', {}, el('button', { textContent:'Đăng xuất (cả HT Sale)', onclick:TK.dangXuat })));
     ve();
@@ -800,7 +811,7 @@ const TT = (() => {
       $('n-nho').onclick = () => doiCo(-1); $('n-to').onclick = () => doiCo(1);
       capNhatTroi(); setInterval(capNhatTroi, 30 * 60000);
       $('n-dienthoai').onclick = moDienThoai;
-      $('n-nhatky').onclick = () => moKhu('quan-ca-phe');
+      $('n-nhatky').onclick = () => moKhu('nhat-ky');
       $('n-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
       $('dong').onclick = () => $('hop').close();
       $('ngay').onclick=moLich;

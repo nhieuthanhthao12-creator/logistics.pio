@@ -4,7 +4,8 @@ TT.dangKy({ id:'nha', ten:'Nhà', icon:'🏠', mau:'#e8694f', viTri:[150,150],
       'ben-cang':'HT Sale',
       'truong-hoc':'Lịch học · đang xây',
       'quan-tra':'Tiếng Trung · đang xây',
-      'quan-ca-phe':'Viết nhật ký',
+      'quan-ca-phe':'Đang sửa sang',
+      'nhat-ky':'Sổ riêng của bà',
       'vuon':'Mục tiêu · đang xây'
     };
     const ds=TT.danhSach().filter(k=>k.id!=='nha').map(k=>{

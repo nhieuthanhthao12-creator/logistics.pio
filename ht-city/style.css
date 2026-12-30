@@ -166,3 +166,23 @@ dialog#web[open]{display:flex;flex-direction:column}
  .lich-chi-tiet{padding:10px}.lich-gio{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+
+/* Lịch: ngày âm, ngày lễ */
+.lich-am{font-size:9px;line-height:1;font-weight:500;color:#9a8266}
+.dang-chon .lich-am{color:#e8dcc0}
+.lich-o.ca-le{background:#fbe0d6;border-color:#d98a72;color:#a83b28}
+.lich-o.ca-le.dang-chon{background:#2d555c;color:#fff3d6}
+.ca-le .lich-cham,.lich-cham.ca-le{background:#c8452f}
+.lich-o.ky-niem::after{content:'✿';position:absolute;top:1px;right:4px;font-size:9px;color:#d4668a}
+.lich-chi-tiet.le{background:#fbe6dc;border-color:#dca18c}
+.lich-chi-tiet small.lich-le{color:#a83b28;font-weight:650}
+
+/* Sổ nhật ký */
+.khu-nhat-ky textarea{display:block;margin:0 0 10px;line-height:28px;padding:6px 14px 6px 34px;border:1px solid #c9a77c;border-radius:6px 12px 12px 6px;background:linear-gradient(90deg,transparent 25px,#d9897a 25px,#d9897a 26px,transparent 26px),repeating-linear-gradient(#fffdf4 0 27px,#d8e0e6 27px 28px);background-attachment:local}
+.khu-nhat-ky .so{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+.khu-nhat-ky details{border:1px solid #6e4630;border-left:10px solid #6e4630;border-radius:4px 10px 10px 4px;background:#9a6a48;color:#fff3dc;box-shadow:0 3px 0 #5a3825}
+.khu-nhat-ky summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;font-weight:700;list-style:none}
+.khu-nhat-ky summary::-webkit-details-marker{display:none}
+.khu-nhat-ky summary small{color:#f0d9b8;font-weight:500}
+.khu-nhat-ky .trang{background:#fffdf4;color:var(--nau);padding:10px 16px;border-top:1px dashed #c9a77c}
+.khu-nhat-ky .trang p{margin:4px 0 0;white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}
