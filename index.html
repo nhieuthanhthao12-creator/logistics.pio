@@ -490,6 +490,16 @@ html #nutle#nutle{left:217px;top:27px;width:22px!important;height:22px!important
 }
 @media screen and (max-width:600px){#view[data-tab=bg] .card.dong{grid-template-columns:repeat(2,minmax(0,1fr))}#view[data-tab=bg] .card.dong>button{justify-self:end}}
 @media screen{#view[data-tab=bg] .card.dong>.lai,#view[data-tab=bg] .card.dong>label:has(>input[type=checkbox]),#view[data-tab=bg] .card.dong>button{align-self:end;height:36px;margin:0}}
+@media screen{
+#view[data-tab=bg] label{gap:8px}
+#view[data-tab=bg] .bglo{grid-template-columns:repeat(4,minmax(0,1fr)) auto!important;gap:16px!important}
+#view[data-tab=bg] .bglo>b{margin:0}
+#view[data-tab=bg] .bgchon{display:flex;align-items:center;gap:20px;height:36px;flex-wrap:nowrap;align-self:end}
+#view[data-tab=bg] .bgchon>*{margin:0;height:36px}
+#view[data-tab=bg] .bgchon button{padding-top:0;padding-bottom:0;white-space:nowrap}
+#view[data-tab=bg] .bgchon input[type=checkbox]{width:16px!important;height:16px;margin:0;padding:0;flex:none}
+}
+@media screen and (max-width:1250px){#view[data-tab=bg] .bglo{grid-template-columns:repeat(2,minmax(0,1fr))!important}#view[data-tab=bg] .bgchon{grid-column:1/-1;height:auto;flex-wrap:wrap;gap:12px 20px}}
 /* file PDF gui khach: tuyet doi chi co ban bao gia, khong lot o noi bo */
 @media print{#view>:not(#pdf),.pdfnut,#nutle,#baoloi{display:none!important}main:has(.noibo){padding:0!important}}
 #view .noibo summary{margin:0;font-size:12px;font-weight:700;list-style:none;white-space:nowrap}#view .noibo summary::-webkit-details-marker{display:none}
@@ -1589,7 +1599,7 @@ function quote(v){
  const doi=()=>{if(!coGia())Q.lines=mau();else Q.lines.forEach(x=>{if(x.nhom===NHOM[1]||x.nhom===NHOM[2])x.nhom=Q.loaikh==='Shipper'?NHOM[1]:NHOM[2]});redraw()};
  const tick=(k,l)=>{const c=el('input',{type:'checkbox',checked:!!Q[k],style:'width:auto',onchange:()=>{Q[k]=c.checked;const g=k==='xe'?[NHOM[3]]:[NHOM[4],NHOM[5]];Q.lines=Q.lines.filter(x=>!g.includes(x.nhom));if(c.checked)Q.lines.push(...them(k));redraw()}});return el('label',{},c,' '+l)};
  const tao=el('button',{textContent:'Tạo lại dòng phí',onclick:()=>{if(coGia()&&tao.textContent==='Tạo lại dòng phí'){tao.textContent='Bấm lần nữa: xóa giá đã nhập';return}Q.lines=mau();redraw()}});
- v.append(el('div',{className:'card bglo'},el('b',{textContent:'Chọn lô hàng'}),inp(Q,'loaikh','Khách là',['Cnee','Shipper'],doi),inp(Q,'inco','Term',['FOB','CIF','FCA','CFR','EXW','DAP','DDP'],redraw),inp(Q,'loaihinh','Loại hình',['FCL','LCL','Hàng không'],doi),inp(Q,'kl','Số lượng tính cước (cont / CBM / kg)','number'),tick('xe','Trucking'),tick('hq','Thủ tục hải quan'),el('div',{className:'row'},tao)));
+ v.append(el('div',{className:'card bglo'},el('b',{textContent:'Chọn lô hàng'}),inp(Q,'loaikh','Khách là',['Cnee','Shipper'],doi),inp(Q,'inco','Term',['FOB','CIF','FCA','CFR','EXW','DAP','DDP'],redraw),inp(Q,'loaihinh','Loại hình',['FCL','LCL','Hàng không'],doi),inp(Q,'kl','Số lượng (cont / CBM / kg)','number'),el('div',{className:'bgchon'},tick('xe','Trucking'),tick('hq','Thủ tục hải quan'),tao)));
  const nhomHop=NHOM.map(n=>{
   const dau=el('div',{className:'nhomdau'},el('h3',{textContent:n}),el('button',{textContent:'+ Thêm dòng',onclick:()=>{Q.lines.push(line(n));redraw()}})),hop=el('div',{className:'nhomphi'},dau);
   Q.lines.filter(x=>x.nhom===n).forEach(x=>{
