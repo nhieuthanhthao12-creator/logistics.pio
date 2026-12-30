@@ -801,6 +801,26 @@ const TT = (() => {
     ve();
   }
 
+  // Bảng giờ mở web trong ngày và 7 ngày gần đây (dữ liệu do GIOCTY trong lich.js ghi).
+  async function moGioLam() {
+    const v = moHop('⏱️ Thời gian ở công ty', 'gio');
+    const tom = el('p', { textContent:'Đang tải…' }), thanh = el('div', { className:'giothanh' }), tuan = el('div', { className:'giotuan' });
+    v.append(tom, thanh, el('div', { className:'giomoc' }, ...['06:00','09:00','12:00','15:00','18:00','21:00'].map(t => el('span', { textContent:t }))), tuan);
+    const D = 360, C = 1260, pt = x => (Math.max(D, Math.min(C, x)) - D) / (C - D) * 100;
+    const khoang = (a, b, o = {}) => { const i = el('i', o); i.style.left = pt(a) + '%'; i.style.width = Math.max(.5, pt(b) - pt(a)) + '%'; return i; };
+    const dau = ds => ds.length ? GIOCTY.gio(ds[0][0]) + ' – ' + GIOCTY.gio(ds[ds.length - 1][1]) : '—';
+    try {
+      await GIOCTY.ghi();
+      const homNay = GIOCTY.bayGio().ngay;
+      const ngay = [...Array(7)].map((_, i) => new Date(Date.parse(homNay) - i * 864e5).toISOString().slice(0, 10));
+      const kq = await Promise.all(ngay.map(GIOCTY.doc));
+      const [y, m, d] = homNay.split('-').map(Number), ca = lichCa(thuCuaNgay(y, m, d), y, m, d), ds = kq[0];
+      tom.textContent = ds.length ? 'Hôm nay mở web từ ' + GIOCTY.gio(ds[0][0]) + ' · tổng ' + GIOCTY.lau(GIOCTY.tong(ds)) + (ca.den ? ' · trong giờ làm ' + GIOCTY.lau(GIOCTY.tong(ds, ca.tu, ca.den)) : '') : 'Chưa có dữ liệu hôm nay.';
+      thanh.replaceChildren(...(ca.den ? [khoang(ca.tu, ca.den, { className:'ca' })] : []), ...ds.map(([a, b]) => khoang(a, b, { title:GIOCTY.gio(a) + ' – ' + GIOCTY.gio(b) })));
+      tuan.replaceChildren(...ngay.map((n, i) => el('div', {}, el('span', { textContent:n.slice(8) + '/' + n.slice(5, 7) }), el('span', { textContent:dau(kq[i]) }), el('b', { textContent:kq[i].length ? GIOCTY.lau(GIOCTY.tong(kq[i])) : '' }))));
+    } catch (e) { tom.textContent = 'Chưa tải được giờ, kiểm tra mạng rồi mở lại nha.'; }
+  }
+
   return {
     dangKy: k => khu.push(k),
     danhSach: () => khu,
@@ -812,6 +832,7 @@ const TT = (() => {
       capNhatTroi(); setInterval(capNhatTroi, 30 * 60000);
       $('n-dienthoai').onclick = moDienThoai;
       $('n-nhatky').onclick = () => moKhu('nhat-ky');
+      $('n-giolam').onclick = moGioLam;
       $('n-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
       $('dong').onclick = () => $('hop').close();
       $('ngay').onclick=moLich;

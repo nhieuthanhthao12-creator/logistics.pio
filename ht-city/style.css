@@ -186,3 +186,10 @@ dialog#web[open]{display:flex;flex-direction:column}
 .khu-nhat-ky summary small{color:#f0d9b8;font-weight:500}
 .khu-nhat-ky .trang{background:#fffdf4;color:var(--nau);padding:10px 16px;border-top:1px dashed #c9a77c}
 .khu-nhat-ky .trang p{margin:4px 0 0;white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}
+
+/* Bảng giờ làm */
+.giothanh{position:relative;height:18px;border-radius:5px;background:#eadbb8;border:1px solid #d3bb8c;overflow:hidden}
+.giothanh i{position:absolute;top:0;bottom:0;background:#2f5d62}.giothanh i.ca{background:#bcd3c4}
+.giomoc{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin:3px 0 12px}
+.giotuan>div{display:grid;grid-template-columns:50px 1fr auto;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+@media(max-height:560px){#nut>button{height:40px}#nut small{display:none}}
