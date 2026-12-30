@@ -3,6 +3,18 @@
 TT.dangKy({ id:'nhat-ky', ten:'Nhật ký', icon:'📔', mau:'#8b5a3c',
   async ve(vung, { el, congDiem }) {
     vung.className = 'khu-nhat-ky';
+    // Khoá màn hình: mỗi lần mở sổ đều hỏi mật khẩu. Chỉ lưu mã băm, không lưu mật khẩu.
+    await new Promise(mo => {
+      const o = el('input', { type:'password', placeholder:'Mật khẩu', autocomplete:'off' }), bao = el('small', { className:'sai' });
+      o.setAttribute('aria-label', 'Mật khẩu mở nhật ký');
+      const form = el('form', { className:'khoa', onsubmit:async e => {
+        e.preventDefault();
+        const bam = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(o.value)))].map(x => x.toString(16).padStart(2, '0')).join('');
+        if (bam === '647107ea001c09e8d26a7e7592179f12e24ed0f8329cbadb87e21a29631116d3') { vung.replaceChildren(); mo(); }
+        else { bao.textContent = 'Sai mật khẩu rồi nha.'; o.value = ''; o.focus(); }
+      }}, el('p', { textContent:'🔒 Sổ riêng, nhập mật khẩu để mở.' }), o, el('button', { className:'chinh', textContent:'Mở sổ' }), bao);
+      vung.append(form); o.focus();
+    });
     let bai = await TK.doc('quan-ca-phe:bai', []);
     const o = el('textarea', { rows:6, placeholder:'Viết cho riêng mình…' });
     o.setAttribute('aria-label', 'Trang nhật ký mới');

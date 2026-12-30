@@ -653,6 +653,30 @@ html:root:root:root:not([data-mau=sang]):not([data-mau=hong]) #view .bang tr.kh:
 #view .chonc_ds b{font-size:16px}#view .chonc_ds small{color:var(--mute)}#view .chonc_ds span{color:var(--acc);font-weight:700}
 #view .chonc_ds button.on{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
 #view .bang td small.hoigia{color:var(--acc);font-size:11px;font-weight:600;line-height:1.35}
+/* 31/12: danh sách báo giá, bản in theo mẫu, khung xem gọn */
+.bgds{display:block!important}.bgds-dau{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.bgds-dau b{margin-right:auto}.bgds-dau input{width:min(280px,100%);margin:0}.bgds-dau button{margin:0}
+.bgds-cuon{overflow-x:auto}.bgds table{min-width:760px}.bgds tbody tr{cursor:pointer}.bgds tbody tr:hover td{background:color-mix(in srgb,var(--acc) 12%,transparent)}.bgds td,.bgds th{padding:8px;vertical-align:middle}.bgds td select{margin:0;min-width:130px}.bgds .het{color:#ff8a80}
+.bgds .bgso{background:none;border:0;padding:0;margin:0;color:var(--acc);font-weight:700;white-space:nowrap}
+#view>button.bgve{justify-self:start;align-self:flex-start;width:max-content;margin:0 0 8px}
+#view[data-tab=bg] .bgchon .themc{margin-left:0}
+#view[data-tab=bg] .lohang>.socont{display:flex;gap:8px;align-self:end}#view[data-tab=bg] .lohang>.socont label{flex:1;min-width:0}
+#pdf .bgngay{display:flex;gap:16px;justify-content:flex-end;color:#6b7280;font-size:12px;white-space:nowrap}
+#pdf .bgtuyen,#pdf .bgtt{display:grid;gap:12px 16px;padding:14px 0;border-bottom:1px solid #dfe4ec}
+#pdf .bgtuyen{grid-template-columns:repeat(4,minmax(0,1fr))}#pdf .bgtt.c3{grid-template-columns:repeat(3,minmax(0,1fr))}#pdf .bgtt.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#pdf .bgo{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
+#pdf .bgo small,#pdf .bgtong small{font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#8a919e}
+#pdf .bgo b{color:#163a70;font-size:14px}#pdf .bgo span{color:#6b7280;font-size:12px}
+#pdf .bgtong{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:16px;margin-top:16px;padding-top:14px;border-top:3px solid #163a70;break-inside:avoid}
+#pdf .bgtong>div:first-child{display:flex;flex-direction:column;gap:4px}#pdf .bgtong b{color:#163a70;font-size:20px}#pdf .bgtong>div:last-child{color:#6b7280;font-size:11.5px;line-height:1.6}
+@media screen{
+#view>#pdf.xem{top:16px;bottom:16px;width:min(680px,100% - 24px);padding:22px;border-radius:8px}
+.pdfnut button{padding:6px 10px;font-size:12px}
+@media(min-width:1000px){.pdfnut{left:auto;right:12px;top:auto;bottom:16px;flex-direction:column;align-items:stretch}}
+@media(max-width:999px){#view>#pdf.xem{top:52px;bottom:0}}
+@media(max-width:600px){#pdf .bgtuyen{grid-template-columns:repeat(2,minmax(0,1fr))}#pdf .bgtong{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1100px){html #view[data-tab=bg]>.tgbox{top:16px}html #view[data-tab=bg]>.tgbox>summary,html #view>.card.noibo:not([open]){box-sizing:border-box;height:38px;display:flex;align-items:center}
+html[data-khung] #view>.card.noibo{right:64px!important}}
+}
 </style></head><body><main>
 <h1><span class="logo">HT</span><span>HT Sale<small>Logistics CRM</small></span></h1>
 <nav id="nav"></nav>
@@ -865,7 +889,7 @@ const GIOCTY = (() => {
   inp.placeholder = 'Mã hoặc tên cảng';
   inp.addEventListener('focus', nap);
   return goiY(inp, q => { if (!q || !ds) return []; const bay = loai() === 'AIR', gon_ = t => t.replace(/[^a-z0-9]/g, ''), d = x => (x.ma.toLowerCase() === q ? 0 : gon_(bo(x.ten)).startsWith(gon_(q)) ? 1 : 2);
-    return ds.filter(c => (bay ? c.loai === 'S' || c.loai === 'A' : c.loai === 'B' || c.loai === 'D') && khop(c.k, q)).sort((x, y) => d(x) - d(y) || (x.loai === 'A') - (y.loai === 'A') || hg(x.nc) - hg(y.nc)).slice(0, 8).map(c => ({ c, ten: c.ten + ' (' + c.ma + ')', phu: c.nuoc + (bay ? ' · ' + c.du : '') })) },
+    return ds.filter(c => (bay ? c.loai === 'S' || c.loai === 'A' : c.loai !== 'S' && !/\b(apt|airport)\b/i.test(c.du)) && khop(c.k, q)).sort((x, y) => d(x) - d(y) || (x.loai === 'A') - (y.loai === 'A') || hg(x.nc) - hg(y.nc)).slice(0, 8).map(c => ({ c, ten: c.ten + ' (' + c.ma + ')', phu: c.nuoc + (bay ? ' · ' + c.du : '') })) },
    x => { inp.value = x.ten; inp.dispatchEvent(new Event('input', { bubbles: true })) });
  }
  function oChon(inp, ds) {
@@ -1012,7 +1036,7 @@ function field([k,l,t],v){
 }
 async function run(fn){try{await fn();$('st').textContent='';return true}catch(e){$('st').textContent='Chưa lưu được, hãy thử lại.';return false}}
 function draw(){
- $('nav').replaceChildren(...Object.keys(TAB).map(k=>el('button',{title:TAB[k],className:k===tab?'on':'',onclick:()=>{tab=k;editing=null;draw()}},el('span',{textContent:({hn:'🏠',kpi:'🎯',kh:'👥',iq:'💬',gia:'🏷️',bg:'🧾',job:'📦',mc:'⚓',cd:'⚙️'})[k]}),el('span',{className:'ten',textContent:TAB[k]}))));
+ $('nav').replaceChildren(...Object.keys(TAB).map(k=>el('button',{title:TAB[k],className:k===tab?'on':'',onclick:()=>{tab=k;editing=null;BGMO=false;draw()}},el('span',{textContent:({hn:'🏠',kpi:'🎯',kh:'👥',iq:'💬',gia:'🏷️',bg:'🧾',job:'📦',mc:'⚓',cd:'⚙️'})[k]}),el('span',{className:'ten',textContent:TAB[k]}))));
  const v=$('view');v.replaceChildren();v.dataset.tab=tab;v.dataset.title=tab==='kh'?'THÔNG TIN KHÁCH HÀNG':TAB[tab];
  if(!col){window.dangNhap&&window.dangNhap();return}
  if(tab==='cd')return caidat(v);
@@ -1568,7 +1592,7 @@ function importer(v){
  v.append(el('div',{className:'card'},el('b',{textContent:'Dán từ Excel (6 cột, đúng thứ tự)'}),a,el('div',{className:'row'},b),msg));
 }
 let Q=null;
-const blank=()=>({kind:'bq',khach:'',tuyen:'',tg:'',tge:'',ngay:'',kl:'',han:'',lines:[],so:'',nhan:'',lap:'Thanh Thảo',inco:'',loaihinh:'FCL',noinhan:'',soluong:'',tl:'',hh:'',pol:'',pod:'',hangtau:'',note:''});
+const blank=()=>({kind:'bq',khach:'',tuyen:'',tg:'',tge:'',ngay:'',kl:'',han:'',lines:[],so:'',nhan:'',lap:'Thanh Thảo',inco:'',loaihinh:'FCL',noinhan:'',soluong:'',tl:'',hh:'',pol:'',pod:'',hangtau:'',hs:'',note:''});
 const NHOM=['Cước vận chuyển chính','Phí cảng đi','Phí cảng đến','Giao hàng','Thông quan','Phí phát sinh'];
 const num=(n,c)=>n.toLocaleString('en-US',c!=='VND'?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumFractionDigits:0})+' '+c;
 const line=(nhom,o={})=>({nhom,ten:'',dv:'',mua:'',tien:'USD',ban:'',bt:'VND',sl:'1',hien:true,...o});
@@ -1620,24 +1644,29 @@ const vnd=n=>Math.round(n).toLocaleString('vi-VN');
 function pio(pdf,rate,vd){
  const p=(t,c='')=>el('div',{textContent:t,className:c});
  const tr=(a,t='td')=>el('tr',{},...a.map(x=>el(t,{textContent:x})));
- const sec=[],extra=[];let total=0,coEur=false;const tong={},gop=o=>['USD','EUR','VND'].filter(c=>o[c]).map(c=>num(o[c],c)).join(' + '),thieuTG=o=>['USD','EUR'].some(c=>o[c]&&!rate[c]);
+ const sec=[],extra=[];let total=0,coEur=false,coUsd=false;const tong={},gop=o=>['USD','EUR','VND'].filter(c=>o[c]).map(c=>num(o[c],c)).join(' + '),thieuTG=o=>['USD','EUR'].some(c=>o[c]&&!rate[c]);
  NHOM.forEach((n,i)=>{
   const ls=Q.lines.filter(x=>x.nhom===n&&x.hien);if(!ls.length)return;
   const by={};let sub=0;
-  const rows=ls.map(x=>{const u=doc(x.ban,x.bt),t=u*(+x.sl||0);if(x.bt==='EUR')coEur=true;by[x.bt]=(by[x.bt]||0)+t;sub+=vd(t,x.bt);return tr([x.ten,x.dv,x.sl,num(u,x.bt),num(t,x.bt)])});
+  const rows=ls.map(x=>{const u=doc(x.ban,x.bt),t=u*(+x.sl||0);if(x.bt==='EUR')coEur=true;if(x.bt==='USD')coUsd=true;by[x.bt]=(by[x.bt]||0)+t;sub+=vd(t,x.bt);return tr([x.ten,x.dv,x.sl,num(u,x.bt),num(t,x.bt)])});
   const table=el('table',{},tr(['Tên phí','Đơn vị','SL','Đơn giá','Thành tiền'],'th'),...rows);
   if(i===5){extra.push(el('div',{className:'ps'},el('h4',{textContent:'Phí phát sinh (chỉ thu khi có, không cộng vào tổng)'}),table));return}
   total+=sub;Object.keys(by).forEach(c=>tong[c]=(tong[c]||0)+by[c]);
   sec.push(el('h4',{textContent:n}),table,p('Cộng '+n.toLowerCase()+': '+(thieuTG(by)?gop(by):(by.USD||by.EUR?gop(by)+' ~ ':'')+num(sub,'VND')),'r'));
  });
+ const o=(k,...c)=>el('div',{className:'bgo'},el('small',{textContent:k}),...c);
+ const cang=(k,t)=>{const m=String(t||'').match(/^(.*?)\s*\(([A-Z]{5}|[A-Z]{3})\)$/);let nuoc='';if(m&&m[2].length===5)try{nuoc=new Intl.DisplayNames(['en'],{type:'region'}).of(m[2].slice(0,2))}catch(e){}
+  return o(k,el('b',{textContent:m?m[1]:t||'—'}),...(m?[el('span',{textContent:[m[2],nuoc].filter(Boolean).join(' - ')})]:[]))};
+ const tt=[['Incoterm',Q.inco],['Mode',Q.loaihinh],['Số lượng',Q.soluong||Q.kl],['Hàng hóa',Q.hh],['Trọng lượng',Q.tl],['HS Code',Q.hs]].filter(x=>String(x[1]||'').trim());
+ const tg=[coUsd&&rate.USD&&'1 USD = '+rate.USD.toLocaleString('en-US')+' VND',coEur&&rate.EUR&&'1 EUR = '+rate.EUR.toLocaleString('en-US')+' VND'].filter(Boolean).join('; ');
  pdf.replaceChildren(
   el('div',{className:'hd'},el('div',{className:'top'},el('img',{src:LOGO,alt:''}),el('div',{},el('h2',{textContent:'PIO Logistics'}),p('Khách hàng: '+Q.khach),p('Người nhận: '+(Q.nhan||'')),p('Người lập: '+(Q.lap||TEN||'Thanh Thảo')))),
-   el('div',{className:'r'},el('h2',{textContent:'BÁO GIÁ'}),p(Q.so||''),p('Ngày: '+day(Q.ngay||today())),p('Hiệu lực đến: '+(day(Q.han)||'sẽ xác nhận')))),
-  el('div',{className:'box'},...[['Chiều hàng',Q.chieu==='Xuất'?'Hàng xuất':'Hàng nhập'],['Incoterms',Q.inco],['Mode',Q.loaihinh],[Q.chieu==='Xuất'?'Địa chỉ lấy hàng':'Địa chỉ nhận hàng',Q.noinhan],['Số lượng',Q.soluong||Q.kl],['Trọng lượng',Q.tl||'Chờ xác nhận'],['Hàng hóa',Q.hh]].map(([k,x])=>p(k+': '+(x||'')))),
-  el('div',{className:'box'},p('Cảng đi: '+(Q.pol||'')),p('Cảng đến: '+(Q.pod||'')),p('Hãng: '+(Q.hangtau||''))),
+   el('div',{className:'r'},el('h2',{textContent:'BÁO GIÁ'}),p(Q.so||''),el('div',{className:'bgngay'},el('span',{textContent:'Ngày: '+day(Q.ngay||today())}),el('span',{textContent:'Hiệu lực đến: '+(day(Q.han)||'sẽ xác nhận')})))),
+  el('div',{className:'bgtuyen'},cang('Cảng đi',Q.pol),cang('Cảng đến',Q.pod),o('Hãng tàu',el('b',{textContent:Q.hangtau||'—'})),o(Q.chieu==='Xuất'?'Địa chỉ lấy hàng':'Địa chỉ nhận hàng',el('b',{textContent:Q.noinhan||'—'}))),
+  ...(tt.length?[el('div',{className:'bgtt '+(tt.length===4?'c2':tt.length<3?'c'+tt.length:'c3')},...tt.map(([k,x])=>o(k,el('b',{textContent:x}))))]:[]),
   ...sec,
-  el('div',{className:'tong r'},p('TỔNG CỘNG: '+(thieuTG(tong)?gop(tong):num(total,'VND')))),
-  p('Giá trên chưa bao gồm VAT.'+(rate.USD||(coEur&&rate.EUR)?' Tỷ giá tham khảo'+(Q.tgTay?'':Q.tgNgay?' (Vietcombank bán ra ngày '+day(Q.tgNgay)+')':'')+': '+[rate.USD&&'1 USD = '+vnd(rate.USD)+' VND',rate.EUR&&'1 EUR = '+vnd(rate.EUR)+' VND'].filter(Boolean).join('; ')+'.':'')),
+  el('div',{className:'bgtong'},el('div',{},el('small',{textContent:'Tổng tiền khách trả'}),el('b',{textContent:thieuTG(tong)?gop(tong):num(total,'VND')})),
+   el('div',{},p('Giá trên chưa bao gồm VAT.'),...(tg?[p('Tỷ giá: '+tg+(Q.tgTay?'':Q.tgNgay?' (Vietcombank Bán, '+day(Q.tgNgay)+')':'')),p('Số VND của cước vận chuyển là quy đổi tham khảo; thanh toán theo tỷ giá ngày xuất hoá đơn.')]:[]))),
   ...extra,el('h4',{textContent:'Ghi chú khách hàng'}),p(Q.note||'','note'));
 }
 const TG={};
@@ -1651,7 +1680,37 @@ function layTG(ngay){
 const soBG=ngay=>{const d=ngay.split('-'),dau='BG'+d[2]+d[1]+d[0].slice(2)+'-';
  const n=Math.max(0,...list('bq').filter(x=>x.id!==Q.id&&String(x.so||'').startsWith(dau)).map(x=>parseInt(x.so.slice(dau.length),10)||0));
  return dau+String(n+1).padStart(2,'0')};
+let BGMO=false,BGTIM='';
+const BGTT=['Đã lưu','Đã gửi khách','Đã chốt','Không chốt'];
+function moBG(s){
+ Q=s?{...blank(),...JSON.parse(JSON.stringify(s))}:blank();
+ Q.lines.forEach(x=>{x.nhom={'Cước chính':NHOM[0],'Local charges':NHOM[2]}[x.nhom]||x.nhom;x.bt=x.bt||'VND'});
+ if(Q.id&&Q.loaihinh==='Hàng không')Q.loaihinh='AIR';
+ BGMO=true;draw();scrollTo(0,0)}
+function dsBaoGia(v){
+ const than=el('tbody'),ds=list('bq').slice().sort((a,b)=>String(b.ngay||'').localeCompare(String(a.ngay||''))||String(b.so||'').localeCompare(String(a.so||'')));
+ const chuan=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase();
+ const veDong=()=>{const q=chuan(BGTIM),loc=ds.filter(x=>chuan([x.so,x.khach,x.pol,x.pod,x.tuyen,x.hh].join(' ')).includes(q));
+  than.replaceChildren(...loc.map(x=>{
+   const tt=el('select',{onclick:e=>e.stopPropagation(),onchange:async()=>{const {id,...o}=x;tt.disabled=true;if(await run(()=>col.doc(id).set({...o,tt:tt.value})))draw();else tt.disabled=false}},...BGTT.map(t=>el('option',{textContent:t})));
+   tt.value=x.tt||BGTT[0];tt.setAttribute('aria-label','Trạng thái '+(x.so||''));
+   const het=x.han&&x.han<today()&&tt.value!=='Đã chốt';
+   return el('tr',{onclick:()=>moBG(x)},el('td',{},el('button',{type:'button',className:'bgso',textContent:x.so||'(chưa có số)'})),el('td',{textContent:day(x.ngay)}),el('td',{textContent:x.khach||''}),
+    el('td',{textContent:[x.pol,x.pod].filter(Boolean).join(' → ')||x.tuyen||''}),el('td',{textContent:[x.loaihinh,x.soluong].filter(Boolean).join(' · ')}),
+    el('td',{textContent:day(x.han)+(het?' (hết hạn)':''),className:het?'het':''}),el('td',{},tt))}));
+  if(!loc.length)than.append(el('tr',{},el('td',{colSpan:7,textContent:ds.length?'Không tìm thấy báo giá nào.':'Chưa có báo giá nào được lưu.'})))};
+ const tim=el('input',{type:'search',placeholder:'Tìm số báo giá, khách, cảng…',value:BGTIM,oninput:e=>{BGTIM=e.target.value;veDong()}});
+ tim.setAttribute('aria-label','Tìm báo giá');
+ const nhap=Q&&!Q.id&&(Q.khach||Q.pol||Q.pod||(Q.lines||[]).some(x=>x.mua||x.ban));
+ v.append(el('div',{className:'card bgds'},el('div',{className:'bgds-dau'},el('b',{textContent:'Báo giá đã lưu ('+ds.length+')'}),tim,
+   ...(nhap?[el('button',{type:'button',textContent:'Soạn tiếp bản đang dở',onclick:()=>{BGMO=true;draw()}})]:[]),
+   el('button',{type:'button',className:'pri',textContent:'+ Thêm báo giá',onclick:()=>moBG()})),
+  el('div',{className:'bgds-cuon'},el('table',{},el('thead',{},el('tr',{},...['Số báo giá','Ngày','Khách hàng','Tuyến','Hàng','Hiệu lực đến','Trạng thái'].map(t=>el('th',{textContent:t})))),than))));
+ veDong();
+}
 function quote(v){
+ if(!BGMO)return dsBaoGia(v);
+ v.append(el('button',{type:'button',className:'bgve',textContent:'← Danh sách báo giá',onclick:()=>{BGMO=false;draw();scrollTo(0,0)}}));
  Q=Q||blank();
  if(!Q.id){Q.ngay=Q.ngay||today();if(!Q.so||Q.so===Q.soTu)Q.so=Q.soTu=soBG(Q.ngay)}else if(!Q.so)Q.so=soBG(Q.ngay||today());
  if(Q.tuyen&&!Q.pol&&!Q.pod){const a=String(Q.tuyen).split(/\s+[-–]\s+|\s*→\s*/);Q.pol=a[0];Q.pod=a.slice(1).join(' - ')}
@@ -1660,9 +1719,6 @@ function quote(v){
   if(Array.isArray(t))t.forEach(x=>{const [value,textContent]=Array.isArray(x)?x:[x,x];i.append(el('option',{value,textContent}))});else i.type=t;
   i.value=o[k]??'';i.oninput=()=>{o[k]=i.value;after?after():calc()};return el('label',{},l,i)};
  const DV_CHUAN=['CBM','KG','Bill','Lô','Bộ','Đơn vị'];
- const saved=el('select',{onchange:()=>{const s=items.find(i=>i.id===saved.value);Q=s?{...blank(),...JSON.parse(JSON.stringify(s))}:blank();Q.lines.forEach(x=>{x.nhom={'Cước chính':NHOM[0],'Local charges':NHOM[2]}[x.nhom]||x.nhom;x.bt=x.bt||'VND'});if(Q.id&&Q.loaihinh==='Hàng không')Q.loaihinh='AIR';draw()}},el('option',{value:'',textContent:'+ Báo giá mới'}));
- list('bq').forEach(x=>saved.append(el('option',{value:x.id,textContent:[x.so,x.khach,x.tuyen].filter(Boolean).join(' · ')})));
- saved.value=Q.id||'';
  const chu=(o,k,l,t,after)=>inp(o,k,l,t,after);
  const goiO=(lb,w)=>{lb.append(w(lb.lastChild));return lb};
  const kh=goiO(chu(Q,'khach','Công ty'),i=>ThiTruong.oChon(i,()=>list('kh')));kh.className='rong2';
@@ -1688,7 +1744,6 @@ function quote(v){
  ghiTG();
  const han=chu(Q,'han','Hiệu lực đến','date');
  const the=(t,...c)=>el('div',{className:'card bgk'},el('b',{textContent:t}),...c);
- const savedL=el('label',{},'Mở báo giá đã lưu',saved);
  const redraw=()=>{const y=scrollY;draw();scrollTo(0,y)};
  Q.loaikh=Q.loaikh||(Q.chieu==='Xuất'?'Shipper':'Cnee');Q.chieu=Q.chieu||(Q.loaikh==='Shipper'?'Xuất':'Nhập');Q.inco=Q.inco||'FOB';Q.loaihinh=Q.loaihinh||'FCL';
  if(!Q.id&&!Q.init){Q.init=1;if(!Q.lines.length)Q.lines=mau()}
@@ -1701,7 +1756,8 @@ function quote(v){
  const doiChieu=()=>{Q.loaikh=Q.chieu==='Xuất'?'Shipper':'Cnee';doi()};
  const doiHinh=()=>{Q.soluong=Q.kl=Q.tl='';Q.conts=null;Q.tuTinh=0;CMO=DAN=false;Q.hangtau='';doi()};
  let vung,nutC='';
- const diaChi=()=>{const l=chu(Q,'noinhan',Q.chieu==='Xuất'?'Địa chỉ lấy hàng':'Địa chỉ nhận hàng');l.className='rong2';return l};
+ const diaChi=()=>{const l=chu(Q,'noinhan',Q.chieu==='Xuất'?'Địa chỉ lấy hàng':'Địa chỉ nhận hàng');if(Q.loaihinh!=='FCL')l.className='rong2';return l};
+ let oCont='';
  if(Q.loaihinh==='FCL'){
   Q.conts=Q.conts||docCont(Q.soluong);
   const tong=()=>{const n=Object.values(Q.conts).reduce((a,b)=>a+b,0);Q.kl=n?String(n):'';Q.soluong=chuCont(Q.conts)};
@@ -1717,7 +1773,8 @@ function quote(v){
    i.oninput=()=>{const cu=String(Q.conts[m]);Q.conts[m]=parseInt(i.value)||1;tong();slIn.forEach(([x,o])=>{if(x.dv===m&&x.sl===cu){x.sl=String(Q.conts[m]);o.value=x.sl}});calc()};
    return el('label',{},'Số cont '+m,i)});
   nutC=el('button',{type:'button',className:'themc',textContent:CMO?'✕ Đóng bảng cont':'+ Thêm container',onclick:()=>{CMO=!CMO;redraw()}});
-  if(CMO||oSo.length)vung=el('div',{className:'vunghang'},...(CMO?[chonCont(Q.conts,doiCont)]:[]),...(oSo.length?[el('div',{className:'socont'},...oSo)]:[]));
+  if(oSo.length)oCont=el('div',{className:'socont'},...oSo);
+  if(CMO)vung=el('div',{className:'vunghang'},chonCont(Q.conts,doiCont));
  }else{
   const air=Q.loaihinh==='AIR';
   Q.kien=Q.kien&&Q.kien.length?Q.kien:[{}];Q.dvkt=Q.dvkt||'cm';Q.kgMode=Q.kgMode||'kien';
@@ -1744,13 +1801,13 @@ function quote(v){
    ...(DAN?[dan]:[]),el('div',{className:'cuonk'},bang),kq);
   tinh();
  }
- v.append(tg_,the('Thông Tin Khách Hàng',kh,nhan,lap,savedL,so,ngay,han),
+ v.append(tg_,the('Thông Tin Khách Hàng',kh,nhan,lap,so,ngay,han),
   the('Lô hàng',inp(Q,'chieu','Chiều hàng',[['Xuất','Hàng xuất'],['Nhập','Hàng nhập']],doiChieu),inp(Q,'loaikh','Loại khách',[['Cnee','Consignee'],['Shipper','Shipper']],doi),
    inp(Q,'inco','Incoterms',['FOB','CIF','FCA','CFR','EXW','DAP','DDP'],redraw),inp(Q,'loaihinh','Mode',['FCL','LCL','AIR'],doiHinh),
    cang('pol','POL (cảng đi)'),cang('pod','POD (cảng đến)'),
    diaChi(),
-   chu(Q,'hh','Hàng hóa'),
-   el('div',{className:'bgchon'},nutC,tick('xe','Trucking'),tick('hq','Thủ tục hải quan'),tao),...(vung?[vung]:[])));
+   chu(Q,'hh','Hàng hóa'),...(oCont?[oCont]:[]),
+   el('div',{className:'bgchon'},nutC,tick('xe','Trucking'),tick('hq','Thủ tục hải quan'),tao),chu(Q,'hs','HS Code'),...(Q.loaihinh==='FCL'?[chu(Q,'tl','Trọng lượng')]:[]),...(vung?[vung]:[])));
  v.lastChild.classList.add('lohang');
  const dvLuu=()=>{let a=[];try{a=JSON.parse(localStorage.getItem('dvLuu'))||[]}catch(e){}
   return[...new Set([...a,...list('bq').flatMap(q=>(q.lines||[]).map(x=>x.dv)),...Q.lines.map(x=>x.dv)])].filter(d=>d&&!laCont(d)&&!DV_CHUAN.includes(d))};
@@ -1780,7 +1837,7 @@ function quote(v){
  });
  const pick=el('select',{onchange:()=>{const g=items.find(i=>i.id===pick.value);if(g){Q.lines.push(line(NHOM[0],{ten:Q.loaihinh==='AIR'?'Air Freight (AF)':'Ocean Freight (OF)',hang:g.hang||'',dv:g.dv,mua:g.gia}));if(!Q.pol&&!Q.pod){const a=g.pol||g.pod?[g.pol||'',g.pod||'']:String(g.tuyen||'').split(/\s+[-–]\s+|\s*→\s*/);Q.pol=a[0]||'';Q.pod=a.slice(1).join(' - ');Q.tuyen=g.tuyen||''}if(g.han&&(!Q.han||g.han<Q.han))Q.han=g.han;redraw()}}},el('option',{value:'',textContent:'Lấy cước từ bảng giá…'}));
  list('gia').filter(g=>!g.han||g.han>=today()).forEach(g=>pick.append(el('option',{value:g.id,textContent:[g.loai,g.tuyen,g.hang,g.dv,g.gia+' USD'].join(' · ')})));
- const xepTG=()=>requestAnimationFrame(()=>{tg_.style.right=innerWidth>=1100&&sum.offsetWidth?sum.offsetWidth+26+'px':''});
+ const xepTG=()=>requestAnimationFrame(()=>{tg_.style.right=innerWidth>=1100&&sum.offsetWidth?document.documentElement.clientWidth-sum.getBoundingClientRect().left+10+'px':''});
  const sum=el('details',{className:'card',ontoggle:()=>xepTG()}),pdf=el('div',{id:'pdf',className:'card'});
  const save=el('button',{className:'pri',textContent:'Lưu báo giá',onclick:async()=>{
   if(!Q.khach){$('st').textContent='Nhập tên khách trước khi lưu.';return}
@@ -1920,6 +1977,7 @@ function login(){
   el('button',{className:'vao',textContent:'Đăng nhập',onclick:go}));
  $('view').replaceChildren(el('div',{className:'dnw'},trai,phai));
 }
+if(self!==top)document.documentElement.dataset.khung='1';
 if(!sb)$('st').textContent=LOI;
 else sb.auth.getSession().then(({data})=>data.session?vao():(window.dangNhap=login)());
 setInterval(()=>{const g=$('gio');if(g)g.textContent=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})},15000);

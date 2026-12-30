@@ -193,3 +193,26 @@ dialog#web[open]{display:flex;flex-direction:column}
 .giomoc{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin:3px 0 12px}
 .giotuan>div{display:grid;grid-template-columns:50px 1fr auto;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
 @media(max-height:560px){#nut>button{height:40px}#nut small{display:none}}
+
+/* Nhật ký khoá */
+.khu-nhat-ky .khoa{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0}.khu-nhat-ky .khoa input{width:min(260px,100%);margin:0;text-align:center}.khu-nhat-ky .khoa .sai{color:#a83b28;min-height:16px}
+/* Lịch tháng kiểu mới */
+#hop[data-kieu=lich] .lich-dieu-huong{background:linear-gradient(135deg,#2f5d62,#23454f);border-radius:14px;padding:8px 10px;box-shadow:0 4px 0 #19343c55}
+#hop[data-kieu=lich] .lich-thang{color:#fff3d6;letter-spacing:.02em}
+#hop[data-kieu=lich] .lich-chuyen{border-radius:50%;box-shadow:none;border:0;background:#ffffff1f;color:#fff3d6}
+#hop[data-kieu=lich] .lich-hom-nay{border-radius:999px;border:0;background:#e9c47f;color:#2b3f45;padding:7px 12px}
+#hop[data-kieu=lich] .lich-grid{gap:6px}
+#hop[data-kieu=lich] .lich-thu{font-size:11px;background:#efe2c2;border-radius:999px}#hop[data-kieu=lich] .lich-thu.cuoi-tuan{background:#f7d9c4;color:#a8502f}
+#hop[data-kieu=lich] .lich-trong{background:transparent;border:0}
+#hop[data-kieu=lich] .lich-o{min-height:54px;border-radius:12px;border:0;background:#fffdf6;box-shadow:0 2px 0 #e2cda4;gap:2px;font-size:16px}
+#hop[data-kieu=lich] .lich-o:hover{background:#fff3d2;transform:translateY(-1px)}
+#hop[data-kieu=lich] .lich-o.ca-nghi{background:#fdeee3;color:#b0603f}
+#hop[data-kieu=lich] .lich-o.ca-le{background:linear-gradient(160deg,#ffd9cc,#ffc2b0);color:#a02c17}
+#hop[data-kieu=lich] .lich-o.hom-nay{background:#ffe7a3;box-shadow:0 0 0 2px #d99a2b,0 3px 0 #c9a15a}
+#hop[data-kieu=lich] .lich-o.dang-chon{background:linear-gradient(160deg,#3d7178,#25474f);color:#fff3d6;box-shadow:0 3px 0 #16323a}
+#hop[data-kieu=lich] .lich-cham{width:5px;height:5px;border-radius:50%}
+#hop[data-kieu=lich] .lich-o.ky-niem::after{font-size:12px;top:2px;right:6px}
+#hop[data-kieu=lich] .lich-chi-tiet{border-radius:14px;border:0;border-left:6px solid #56856e;background:#fffdf6;box-shadow:0 2px 0 #e2cda4;padding:14px}
+#hop[data-kieu=lich] .lich-chi-tiet.nghi{border-left-color:#d9a066}#hop[data-kieu=lich] .lich-chi-tiet.le{border-left-color:#c8452f;background:#fff0ea}
+#hop[data-kieu=lich] .lich-gio{background:#e3efe6;border-radius:999px;padding:6px 12px}
+@media(max-width:520px){#hop[data-kieu=lich] .lich-grid{gap:3px}#hop[data-kieu=lich] .lich-o{min-height:44px;border-radius:8px;font-size:14px}}

@@ -356,6 +356,60 @@ const TT = (() => {
       veKhach(x, y, ao, toc, v > 0, t);
     }
   }
+  // ----- phố đông vui: xe chạy bên phải đường, người đi bộ trên hai vỉa hè -----
+  const vong = (t, v, pha, dai) => (((t / 1000 * v + pha) % dai) + dai) % dai - 60;
+  const XE = [ // [làn y, tốc độ (âm = chạy sang trái), lệch pha, loại, màu]
+    [215,-46,0,'cont','#2f6fb5'], [215,-46,230,'oto','#e8694f'], [213,-46,420,'xemay','#f2a03d'],
+    [243,38,60,'buyt','#f6b93b'], [244,38,270,'xemay','#e8588a'], [243,38,460,'oto','#56856e'] ];
+  const banh = (x, y) => { tron('#1f252e', x, y, 4); tron('#aeb6c2', x, y, 2); };
+  function veXeMoi(x, y, loai, mau, phai) {
+    g.save(); g.translate(x, y); if (!phai) g.scale(-1, 1);   // vẽ đầu xe hướng sang phải
+    g.fillStyle = '#10203040'; g.beginPath(); g.ellipse(0, 1, loai === 'xemay' ? 10 : loai === 'oto' ? 21 : 33, 3, 0, 0, 7); g.fill();
+    if (loai === 'cont') {
+      o('#263344', -33, -7, 66, 4); o('#22415f', -34, -25, 47, 19); o(mau, -33, -24, 45, 17);
+      for (let i = -29; i < 10; i += 6) o('#ffffff30', i, -23, 2, 15);
+      g.save(); g.translate(-10, -13); if (!phai) g.scale(-1, 1); g.fillStyle = '#fff'; g.font = 'bold 7px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('PIO', 0, 0); g.restore();
+      o('#8c2f2a', 16, -22, 18, 18); o('#d95545', 17, -21, 16, 16); o('#bfe8ff', 24, -19, 8, 7);
+      for (const i of [-26, -16, 8, 26]) banh(i, -3);
+    } else if (loai === 'buyt') {
+      o('#7a5a20', -32, -24, 64, 21); o(mau, -31, -23, 62, 19); o('#fff3d6', -31, -23, 62, 3);
+      for (let i = -27; i < 24; i += 10) o('#bfe8ff', i, -18, 7, 8); o('#c64b34', -31, -8, 62, 2);
+      banh(-19, -3); banh(20, -3);
+    } else if (loai === 'oto') {
+      o('#3a2430', -12, -18, 22, 8); o(mau, -11, -17, 20, 7); o('#bfe8ff', -8, -15, 7, 5); o('#bfe8ff', 1, -15, 7, 5);
+      o('#3a2430', -20, -11, 40, 9); o(mau, -19, -10, 38, 7); o('#fff2a8', 17, -9, 3, 3); o('#c0332b', -19, -9, 2, 3);
+      banh(-12, -3); banh(12, -3);
+    } else {
+      banh(-7, -3); banh(7, -3); o(mau, -8, -9, 14, 4); o('#3a2430', 6, -14, 2, 9);
+      o('#4a5a8f', -3, -13, 7, 5); o('#4fb3a9', -4, -21, 7, 9); o('#ffd7b0', -3, -26, 6, 5); tron(mau, 0, -26, 4);
+    }
+    g.restore();
+  }
+  function veNguoiDi(x, y, phai, mau, t) {
+    bong(x, y, 6);
+    if (!(ART && nhanVatMoi.complete && nhanVatMoi.naturalWidth)) return veKhach(x, y, '#e8588a', '#2a1a20', phai, t);
+    g.save(); g.translate(x, y - Math.floor(t / 220) % 2); if (!phai) g.scale(-1, 1);
+    g.filter = mau;
+    g.drawImage(nhanVatMoi, (Math.floor(t / 220) % 2) * 32, 0, 32, 55, -7, -23, 14, 24);
+    g.restore();
+  }
+  function phoDong(t) {
+    const ds = XE.map(([y, v, pha, loai, mau]) => [y, () => veXeMoi(Math.round(vong(t, v, pha, 640)), y, loai, mau, v > 0)]);
+    for (const [y, v, pha, mau] of [[190,13,40,'saturate(1.5)'],[194,-10,330,'brightness(.78)'],[269,11,200,'hue-rotate(340deg)'],[273,-14,520,'sepia(.5)'],[188,8,480,'none']]) {
+      const x = Math.round(vong(t, v, pha, 640));
+      ds.push([y, () => veNguoiDi(x, y, v > 0, mau, t + pha * 7)]);
+    }
+    return ds;
+  }
+  // vẽ lại tán hai cây ven đường để xe chạy phía sau tán lá
+  function veTanCay() {
+    const anh = nen.lang;
+    if (!anh.complete || !anh.naturalWidth) return;
+    g.save(); g.beginPath();
+    for (const x of [103, 436]) { g.moveTo(x + 20, 239); g.ellipse(x, 239, 20, 19, 0, 0, 7); }
+    g.clip(); g.drawImage(anh, 0, 0, W, H); g.restore();
+  }
+
   function veTroi(t) {
     for (let i = 0; i < (tenBD === 'trai' ? 2 : 0); i++) {
       const x = Math.round(40 + i * 68 + Math.sin(t / 900 + i * 2) * 22), y = Math.round(50 + nhieu(i, 7) * 230 + Math.sin(t / 500 + i) * 9), xoe = Math.floor(t / 130 + i) % 2 ? 3 : 1, m = ['#ffd93d', '#ff8fb8', '#8ec5ff'][i % 3];
@@ -586,7 +640,9 @@ const TT = (() => {
       // Nền đã có toàn bộ kiến trúc, không vẽ chồng tile cũ.
       if (tenBD === 'lang') veNhanPho();
       const thu = tenBD === 'lang' ? [] : THU.filter(v=>v.map===tenBD).map(v=>[v.y,()=>veThu(v,t)]);
-      [...thu,[p.y,()=>veNguoi(t)]].sort((a,b)=>a[0]-b[0]).forEach(v=>v[1]());
+      const dong = tenBD === 'lang' && !matchMedia('(prefers-reduced-motion: reduce)').matches ? phoDong(t) : [];
+      [...thu,...dong,[p.y,()=>veNguoi(t)]].sort((a,b)=>a[0]-b[0]).forEach(v=>v[1]());
+      if (tenBD === 'lang') veTanCay();
     } else if (ART && tenBD === 'lang') {
       // Chính ảnh nền đã có nhà, biển và công viên. Không vẽ đè bộ tile cũ.
       veNhanPho();
@@ -704,7 +760,7 @@ const TT = (() => {
       const oCty=el('small'), khoa=chon.y+'-'+String(chon.m).padStart(2,'0')+'-'+String(chon.d).padStart(2,'0');
       GIOCTY.doc(khoa).then(ds=>{
         const p=GIOCTY.tong(ds);
-        if(p)oCty.textContent='⏱ Mở web: '+GIOCTY.lau(p)+' ('+GIOCTY.gio(ds[0][0])+' – '+GIOCTY.gio(ds[ds.length-1][1])+')';
+        if(p)oCty.textContent='🕰️ Mở web: '+GIOCTY.lau(p)+' ('+GIOCTY.gio(ds[0][0])+' – '+GIOCTY.gio(ds[ds.length-1][1])+')';
       }).catch(()=>{});
       chiTiet.replaceChildren(
         el('div',{},el('b',{textContent:THU_VI[thu]+', '+chon.d+'/'+chon.m+'/'+chon.y}),
@@ -803,10 +859,10 @@ const TT = (() => {
 
   // Bảng giờ mở web trong ngày và 7 ngày gần đây (dữ liệu do GIOCTY trong lich.js ghi).
   async function moGioLam() {
-    const v = moHop('⏱️ Thời gian ở công ty', 'gio');
+    const v = moHop('🕰️ Một ngày của bà', 'gio');
     const tom = el('p', { textContent:'Đang tải…' }), thanh = el('div', { className:'giothanh' }), tuan = el('div', { className:'giotuan' });
-    v.append(tom, thanh, el('div', { className:'giomoc' }, ...['06:00','09:00','12:00','15:00','18:00','21:00'].map(t => el('span', { textContent:t }))), tuan);
-    const D = 360, C = 1260, pt = x => (Math.max(D, Math.min(C, x)) - D) / (C - D) * 100;
+    v.append(tom, thanh, el('div', { className:'giomoc' }, ...['00:00','06:00','12:00','18:00','24:00'].map(t => el('span', { textContent:t }))), tuan);
+    const D = 0, C = 1440, pt = x => (Math.max(D, Math.min(C, x)) - D) / (C - D) * 100;
     const khoang = (a, b, o = {}) => { const i = el('i', o); i.style.left = pt(a) + '%'; i.style.width = Math.max(.5, pt(b) - pt(a)) + '%'; return i; };
     const dau = ds => ds.length ? GIOCTY.gio(ds[0][0]) + ' – ' + GIOCTY.gio(ds[ds.length - 1][1]) : '—';
     try {
@@ -814,9 +870,9 @@ const TT = (() => {
       const homNay = GIOCTY.bayGio().ngay;
       const ngay = [...Array(7)].map((_, i) => new Date(Date.parse(homNay) - i * 864e5).toISOString().slice(0, 10));
       const kq = await Promise.all(ngay.map(GIOCTY.doc));
-      const [y, m, d] = homNay.split('-').map(Number), ca = lichCa(thuCuaNgay(y, m, d), y, m, d), ds = kq[0];
-      tom.textContent = ds.length ? 'Hôm nay mở web từ ' + GIOCTY.gio(ds[0][0]) + ' · tổng ' + GIOCTY.lau(GIOCTY.tong(ds)) + (ca.den ? ' · trong giờ làm ' + GIOCTY.lau(GIOCTY.tong(ds, ca.tu, ca.den)) : '') : 'Chưa có dữ liệu hôm nay.';
-      thanh.replaceChildren(...(ca.den ? [khoang(ca.tu, ca.den, { className:'ca' })] : []), ...ds.map(([a, b]) => khoang(a, b, { title:GIOCTY.gio(a) + ' – ' + GIOCTY.gio(b) })));
+      const ds = kq[0];
+      tom.textContent = ds.length ? 'Hôm nay mở web từ ' + GIOCTY.gio(ds[0][0]) + ' · tổng ' + GIOCTY.lau(GIOCTY.tong(ds)) : 'Chưa có dữ liệu hôm nay.';
+      thanh.replaceChildren(...ds.map(([a, b]) => khoang(a, b, { title:GIOCTY.gio(a) + ' – ' + GIOCTY.gio(b) })));
       tuan.replaceChildren(...ngay.map((n, i) => el('div', {}, el('span', { textContent:n.slice(8) + '/' + n.slice(5, 7) }), el('span', { textContent:dau(kq[i]) }), el('b', { textContent:kq[i].length ? GIOCTY.lau(GIOCTY.tong(kq[i])) : '' }))));
     } catch (e) { tom.textContent = 'Chưa tải được giờ, kiểm tra mạng rồi mở lại nha.'; }
   }
