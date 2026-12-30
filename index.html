@@ -459,8 +459,23 @@ html nav button.on{background:color-mix(in srgb,var(--acc) 14%,transparent)!impo
 #view[data-tab=hn] .chao .viecnhanh{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}#view[data-tab=hn] .chao .viecnhanh .viec{min-width:104px;padding:6px 10px}
 #view[data-tab=hn] .dau{margin:0}
 #nutle{width:26px!important;height:26px!important;font-size:15px!important;left:215px;border-width:1px!important}:root[data-le=gon] #nutle{left:55px}
-html #nutle#nutle{left:214px;top:24px;width:28px!important;height:28px!important;border-radius:50%!important;border:2px solid var(--acc)!important;background:var(--card)!important;color:var(--acc)!important;box-shadow:none!important;display:none;place-items:center;padding:0;line-height:1;z-index:20}
-@media screen and (min-width:800px){html #nutle#nutle{display:grid}html:root[data-le=gon] #nutle#nutle{left:54px}}
+html #nutle#nutle{left:217px;top:27px;width:22px!important;height:22px!important;min-width:0;border-radius:50%!important;border:1px solid var(--line)!important;background:var(--card)!important;color:var(--fg)!important;font-size:14px!important;box-shadow:none!important;display:none;place-items:center;padding:0;line-height:1;z-index:20}
+@media screen and (min-width:800px){html #nutle#nutle{display:grid}html:root[data-le=gon] #nutle#nutle{left:57px}}
+/* ma cang: chia cot vua phai, cot Luu y khong chiem het */
+#view .bangcang table{table-layout:fixed}#view .bangcang th:nth-child(1){width:11%}#view .bangcang th:nth-child(2){width:36%}#view .bangcang th:nth-child(3){width:18%}#view .bangcang th:nth-child(4){width:13%}#view .bangcang th:nth-child(5){width:22%}
+#view .bangcang td{white-space:normal;overflow-wrap:anywhere}
+/* bao gia: o noi bo gon, cac dong phi deu nhau */
+@media screen and (min-width:1100px){main:has(.noibo){padding-right:280px}html #view>.card.noibo{position:fixed!important;top:16px!important;right:16px!important;bottom:auto!important;left:auto!important;width:240px;padding:12px}}
+#view .noibo small{font-size:12px;line-height:1.6;white-space:pre-line;display:block}
+#view[data-tab=bg] :is(input:not([type=checkbox]),select){height:34px;box-sizing:border-box;padding:4px 8px;margin:0}
+#view .card.dong{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;padding:10px 12px;margin-top:8px}
+#view .card.dong>*{grid-column:auto;margin:0;min-width:0}
+#view .card.dong>label{display:flex;flex-direction:column;gap:3px;font-size:12px}
+#view .card.dong>label input:not([type=checkbox]),#view .card.dong>label select{width:100%}
+#view .card.dong>label:has(input[type=checkbox]){flex-direction:row;align-items:center;gap:6px;height:34px;white-space:nowrap}
+#view .card.dong>.lai{display:flex;align-items:center;height:34px;font-size:12px}
+#view .card.dong>button{height:34px;width:34px;padding:0;justify-self:end}
+@media screen and (min-width:1400px){#view .card.dong{grid-template-columns:minmax(0,2fr) minmax(0,.8fr) minmax(0,1fr) 80px minmax(0,1fr) 80px 70px 90px minmax(100px,1fr) 34px}}
 .ttxem{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:8px;white-space:normal}.ttxem i{font-style:normal}
 .amlich{display:flex;flex-direction:column;gap:2px;text-align:left}
 #view .dau .dongho{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -1547,7 +1562,7 @@ function quote(v){
   Q.lines.filter(x=>x.nhom===n).forEach(x=>{
    const c=el('input',{type:'checkbox',checked:x.hien,style:'width:auto',onchange:()=>{x.hien=c.checked;calc()}});
    const ten=inp(x,'ten','Tên phí');ten.className='rong';
-   v.append(el('div',{className:'card dong'},ten,inp(x,'dv','Đơn vị'),inp(x,'mua','Giá mua'),inp(x,'tien','Tiền mua',['USD','VND']),inp(x,'ban','Giá bán'),inp(x,'bt','Tiền bán',['VND','USD']),inp(x,'sl','Số lượng','number'),el('label',{},c,' Gửi khách'),Object.assign(el('b',{className:'lai'}),{x}),el('button',{textContent:'Xóa dòng',onclick:()=>{Q.lines.splice(Q.lines.indexOf(x),1);redraw()}})));
+   v.append(el('div',{className:'card dong'},ten,inp(x,'dv','Đơn vị'),inp(x,'mua','Giá mua'),inp(x,'tien','Tiền mua',['USD','VND']),inp(x,'ban','Giá bán'),inp(x,'bt','Tiền bán',['VND','USD']),inp(x,'sl','Số lượng','number'),el('label',{},c,' Gửi khách'),Object.assign(el('b',{className:'lai'}),{x}),el('button',{textContent:'✕',title:'Xóa dòng',onclick:()=>{Q.lines.splice(Q.lines.indexOf(x),1);redraw()}})));
   });
   v.append(el('div',{className:'row'},el('button',{textContent:'+ Thêm dòng',onclick:()=>{Q.lines.push(line(n));redraw()}})));
  });
@@ -1562,7 +1577,7 @@ function quote(v){
  v.append(pick,sum,el('div',{className:'row'},save,copy));
  v.prepend(pdf);
  function calc(){
-  const rate=doc(Q.tg,'VND'),warn=[];let ban=0,mua=0;
+  const rate=doc(Q.tg,'VND'),warn=[],thieu=[];let ban=0,mua=0;
   v.querySelectorAll('.lai').forEach(e=>{const x=e.x,l=((x.bt==='USD'?rate:1)*(doc(x.ban,x.bt))-(x.tien==='USD'?rate:1)*(doc(x.mua,x.tien)))*(+x.sl||0);e.textContent='Lãi: '+vnd(l)+' VND';e.style.color=l<0?'#ff6b6b':'#4ade80'});
   sum.className='card noibo';
   if(['CIF','CFR','DAP','DDP'].includes(Q.inco)!==(Q.loaikh==='Shipper'))warn.push(Q.loaikh+' + '+Q.inco+': thường không báo cước chính, xóa dòng đó nếu không báo.');
@@ -1572,8 +1587,9 @@ function quote(v){
    if(!rate&&(x.tien==='USD'&&doc(x.mua,x.tien)||x.bt==='USD'&&doc(x.ban,x.bt)))warn.push('Chưa nhập tỷ giá, tổng đang sai.');
    const u=vd(doc(x.ban,x.bt),x.bt),c=vd(doc(x.mua,x.tien),x.tien),q=+x.sl||0;
    if(x.nhom!==NHOM[5]){ban+=u*q;mua+=c*q}
-   if(!doc(x.ban,x.bt))warn.push((x.ten||'Một dòng')+': chưa có giá bán.');else if(u<c)warn.push((x.ten||'Một dòng')+': đang bán lỗ.');
+   if(!doc(x.ban,x.bt))thieu.push(x.ten||'Một dòng');else if(u<c)warn.push((x.ten||'Một dòng')+': đang bán lỗ.');
   });
+  if(thieu.length)warn.push('Chưa có giá bán: '+thieu.join(', ')+'.');
   sum.replaceChildren(el('b',{textContent:'Nội bộ (chỉ chị thấy)'}),el('small',{textContent:`Tổng bán: ${vnd(ban)} VND\nTổng chi phí: ${vnd(mua)} VND\nLãi gộp: ${vnd(ban-mua)} VND (${ban?((ban-mua)/ban*100).toFixed(1):0}%)${[...new Set(warn)].map(w=>'\n⚠ '+w).join('')}`}));
   pio(pdf,rate,vd);
  }
