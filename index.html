@@ -727,6 +727,46 @@ html #view[data-tab=bg]>.card.noibo{margin:0;box-sizing:border-box;min-height:36
 @media screen and (min-width:1280px){
 #view[data-tab=bg] .card.dong{grid-template-columns:minmax(0,.85fr) minmax(0,1.6fr) minmax(0,.85fr) minmax(0,.95fr) 68px minmax(0,.95fr) 68px 52px 80px 126px 32px}
 }
+/* 31/12 chieu: nut nho, cuoc all-in, ban in A4 gon */
+#view .card.dong>.gom{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:12px;color:var(--mute)}
+#view .gom label{display:flex;align-items:center;gap:4px;margin:0;color:var(--fg)}#view .gom input[type=checkbox]{width:auto;margin:0}
+#view[data-tab=bg] .gom input.gomthem{width:110px;height:24px;font-size:12px}
+@media screen{
+#view[data-tab=bg]:has(>.bgve)::before{display:inline-block;vertical-align:middle;margin:0 14px 10px 0}
+#view[data-tab=bg]>button.bgve{display:inline-block;vertical-align:middle;margin:0 0 10px}
+#view[data-tab=bg] .nhomdau{min-height:26px}
+#view[data-tab=bg] .nhomdau :is(button,select){height:26px;min-height:0;padding:0 10px;font-size:12px;line-height:1;border-radius:8px}
+#view[data-tab=bg] .card.dong>button{height:24px;width:24px;min-height:0;font-size:11px;border-radius:6px;margin-bottom:4px}
+#view>#pdf.xem{width:min(794px,100% - 24px);padding:38px}
+}
+@media screen and (min-width:1100px){
+#view[data-tab=bg] .bgk.lohang>label:nth-of-type(5),#view[data-tab=bg] .bgk.lohang>label:nth-of-type(6),#view[data-tab=bg] .bgk.lohang>label:nth-of-type(8){grid-column:span 4}
+#view[data-tab=bg] .bgk.lohang>label:nth-of-type(7){grid-column:span 6;order:1}
+#view[data-tab=bg] .bgk.lohang>label:nth-of-type(n+9),#view[data-tab=bg] .lohang>.socont{order:1}
+#view[data-tab=bg] .lohang>.bgchon{order:2;grid-column:span 11}
+#view[data-tab=bg] .lohang>.vunghang{order:3}
+#view[data-tab=bg] .lohang:has(>.socont>label+label)>label:nth-of-type(7){grid-column:span 4}
+#view[data-tab=bg] .lohang:has(>.socont>label+label)>label:nth-of-type(8){grid-column:span 4}
+html #view[data-tab=bg]>.tgbox:not([open]),html #view[data-tab=bg]>.card.noibo:not([open]){width:210px!important;height:36px!important;min-height:0;box-sizing:border-box}
+html #view[data-tab=bg]>.tgbox>summary,html #view[data-tab=bg]>.card.noibo:not([open])>summary{display:flex;align-items:center;justify-content:center}
+html #view[data-tab=bg]>.card.noibo:not([open]){padding:0 8px!important;display:flex!important;align-items:center;justify-content:center}
+}
+#pdf{font-size:11.5px;line-height:1.45}
+#pdf h2{font-size:15px;margin:0 0 2px}
+#pdf .top{font-size:11px}
+#pdf .bgngay{font-size:11px}
+#pdf .hd{padding-bottom:10px}
+#pdf .bgtuyen,#pdf .bgtt{gap:8px 14px;padding:9px 12px;margin-top:8px;border:1px solid #dfe4ec;border-radius:4px;background:#fafbfd}
+#pdf .bgo{gap:1px}
+#pdf .bgo small,#pdf .bgtong small{font-size:9px}
+#pdf .bgo b{font-size:11.5px}#pdf .bgo span{font-size:10px}
+#pdf table{font-size:11px}
+#pdf td,#pdf th{padding:5px 6px}
+#pdf>h4{margin:10px 0 0;padding:8px 0 4px;font-size:11.5px}
+#pdf>table+.r,#pdf>.bggom+.r{padding:6px 6px;color:#4b5563;font-weight:600}
+#pdf .bggom{padding:4px 6px 0;color:#163a70;font-size:11px}
+#pdf .bgtong{margin-top:12px;padding-top:10px;border-top-width:2px}
+#pdf .bgtong b{font-size:16px}#pdf .bgtong>div:last-child{font-size:10px}
 </style></head><body><main>
 <h1><span class="logo">HT</span><span>HT Sale<small>Logistics CRM</small></span></h1>
 <nav id="nav"></nav>
@@ -1691,6 +1731,9 @@ function doc(v,c){
  return Number(t)||0;
 }
 const vnd=n=>Math.round(n).toLocaleString('vi-VN');
+const PHI_GOM=['THC','BL','SEAL','TLX','AFS','CIC'];
+const coPhi=(ten,f)=>{const tu=t=>' '+String(t||'').normalize('NFC').toUpperCase().replace(/\//g,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean).join(' ')+' ';return tu(ten).includes(tu(f))};
+const dsGom=()=>[...new Set(Q.lines.filter(x=>x.nhom===NHOM[0]&&x.hien).flatMap(x=>x.gom||[]))];
 function pio(pdf,rate,vd){
  const p=(t,c='')=>el('div',{textContent:t,className:c});
  const tr=(a,t='td')=>el('tr',{},...a.map(x=>el(t,{textContent:x})));
@@ -1702,7 +1745,7 @@ function pio(pdf,rate,vd){
   const table=el('table',{},tr(['Tên phí','Đơn vị','SL','Đơn giá','Thành tiền'],'th'),...rows);
   if(i===5){extra.push(el('div',{className:'ps'},el('h4',{textContent:'Phí phát sinh (chỉ thu khi có, không cộng vào tổng)'}),table));return}
   total+=sub;Object.keys(by).forEach(c=>tong[c]=(tong[c]||0)+by[c]);
-  sec.push(el('h4',{textContent:n}),table,p('Cộng '+n.toLowerCase()+': '+(thieuTG(by)?gop(by):(by.USD||by.EUR?gop(by)+' ~ ':'')+num(sub,'VND')),'r'));
+  sec.push(el('h4',{textContent:n}),table,...(i===0&&dsGom().length?[p('Giá cước đã gồm: '+dsGom().join(', '),'bggom')]:[]),p('Cộng '+n.toLowerCase()+': '+(thieuTG(by)?gop(by):(by.USD||by.EUR?gop(by)+' ~ ':'')+num(sub,'VND')),'r'));
  });
  const o=(k,...c)=>el('div',{className:'bgo'},el('small',{textContent:k}),...c);
  const cang=(k,t)=>{const m=String(t||'').match(/^(.*?)\s*\(([A-Z]{5}|[A-Z]{3})\)$/);let nuoc='';if(m&&m[2].length===5)try{nuoc=new Intl.DisplayNames(['en'],{type:'region'}).of(m[2].slice(0,2))}catch(e){}
@@ -1888,12 +1931,19 @@ function quote(v){
  const oHang=x=>{if(x.hang===undefined)x.hang=String(Q.hangtau||'').includes(' / ')?'':Q.hangtau||'';
   const gom=()=>{Q.hangtau=[...new Set(Q.lines.filter(y=>y.nhom===NHOM[0]).map(y=>y.hang).filter(Boolean))].join(' / ')};
   return goiO(inp(x,'hang',Q.loaihinh==='AIR'?'Hãng bay':'Hãng tàu','text',()=>{gom();calc()}),i=>ThiTruong.oChon(i,()=>(Q.loaihinh==='AIR'?HANG_BAY:HANG_TAU).map(ten=>({ten}))))};
+ const oGom=x=>{
+  const nhomPhi=Q.loaikh==='Shipper'?NHOM[1]:NHOM[2];
+  const doiGom=(f,co)=>{x.gom=(x.gom||[]).filter(y=>y!==f);if(co)x.gom.push(f);
+   const con=Q.lines.some(y=>y.nhom===NHOM[0]&&(y.gom||[]).includes(f));
+   Q.lines.filter(y=>y.nhom===nhomPhi&&coPhi(y.ten,f)).forEach(y=>{if(con&&y.hien&&!y.ban){y.hien=false;y.gomAn=1}else if(!con&&y.gomAn){y.hien=true;delete y.gomAn}});redraw()};
+  const khac=el('input',{className:'gomthem',placeholder:'+ phí khác',onchange:()=>{const f=khac.value.trim().toUpperCase();if(f)doiGom(f,true)}});
+  return el('div',{className:'gom'},el('span',{textContent:'Giá cước đã gồm:'}),...[...new Set([...PHI_GOM,...(x.gom||[])])].map(f=>{const c=el('input',{type:'checkbox',checked:(x.gom||[]).includes(f),onchange:()=>doiGom(f,c.checked)});return el('label',{},c,f)}),khac)};
  const nhomHop=NHOM.map(n=>{
   const dau=el('div',{className:'nhomdau'},el('h3',{textContent:n}),el('button',{textContent:'+ Thêm dòng',onclick:()=>{Q.lines.push(line(n));redraw()}})),hop=el('div',{className:'nhomphi'},dau);
   Q.lines.filter(x=>x.nhom===n).forEach(x=>{
    const c=el('input',{type:'checkbox',checked:x.hien,style:'width:auto',onchange:()=>{x.hien=c.checked;calc()}});
    const ten=inp(x,'ten','Tên phí');ten.className='rong';const sl=inp(x,'sl','Số lượng','number');slIn.push([x,sl.lastChild]);
-   hop.append(el('div',{className:'card dong'+(n===NHOM[0]?' cohang':'')},...(n===NHOM[0]?[oHang(x)]:[]),ten,oDV(x),inp(x,'mua','Giá mua'),inp(x,'tien','Tiền mua',['USD','EUR','VND']),inp(x,'ban','Giá bán'),inp(x,'bt','Tiền bán',['VND','USD','EUR']),sl,el('label',{},c,' Gửi khách'),Object.assign(el('b',{className:'lai'}),{x}),el('button',{textContent:'✕',title:'Xóa dòng',onclick:()=>{Q.lines.splice(Q.lines.indexOf(x),1);redraw()}})));
+   hop.append(el('div',{className:'card dong'+(n===NHOM[0]?' cohang':'')},...(n===NHOM[0]?[oHang(x)]:[]),ten,oDV(x),inp(x,'mua','Giá mua'),inp(x,'tien','Tiền mua',['USD','EUR','VND']),inp(x,'ban','Giá bán'),inp(x,'bt','Tiền bán',['VND','USD','EUR']),sl,el('label',{},c,' Gửi khách'),Object.assign(el('b',{className:'lai'}),{x}),el('button',{textContent:'✕',title:'Xóa dòng',onclick:()=>{Q.lines.splice(Q.lines.indexOf(x),1);redraw()}}),...(n===NHOM[0]?[oGom(x)]:[])));
   });
   v.append(hop);
   return dau;
@@ -1923,6 +1973,7 @@ function quote(v){
   sum.className='card noibo';
   if(['CIF','CFR','DAP','DDP'].includes(Q.inco)!==(Q.loaikh==='Shipper'))warn.push((Q.loaikh==='Cnee'?'Consignee':Q.loaikh)+' + '+Q.inco+': thường không báo cước chính, xóa dòng đó nếu không báo.');
   if(Q.han&&Q.han<today())warn.push('Báo giá đã hết hạn.');
+  dsGom().forEach(f=>{if(Q.lines.some(y=>y.nhom===(Q.loaikh==='Shipper'?NHOM[1]:NHOM[2])&&y.hien&&coPhi(y.ten,f)))warn.push(f+' đã gồm trong cước nhưng vẫn còn dòng phí gửi khách, coi chừng thu 2 lần.')});
   const vd=(n,c)=>n*(R[c]??1);
   Q.lines.forEach(x=>{
    if(!R[x.tien]&&doc(x.mua,x.tien)||!R[x.bt]&&doc(x.ban,x.bt))warn.push('Chưa có tỷ giá, tổng đang sai.');
