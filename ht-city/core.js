@@ -27,7 +27,7 @@ const TT = (() => {
     const k = khu.find(x => x.id === id);
     if (!k) return;
     if (k.web) {
-      if(id==='ben-cang') ghiChuyenDi('port');
+      if(id==='ben-cang') ghiChuyenDi('company');
       $('hop').close();
       // khung web chỉ tạo một lần, đóng rồi mở lại vẫn giữ nguyên trang đang xem
       if (!$('khung-web').firstChild) $('khung-web').append(el('iframe', { src:k.web, title:'HT Sale' }));
@@ -105,7 +105,7 @@ const TT = (() => {
         [62,98,43,78],[108,98,26,30],[230,100,63,36],[251,135,24,11],
         [295,69,37,59],[59,193,29,34]] }
   });
-  if (WORLD) for (const z of WORLD.zones) BD[z.id]=WORLD.map(z);
+  if (WORLD) for (const z of WORLD.zones) if(!z.legacy&&z.available) BD[z.id]=WORLD.map(z);
   let tenBD = 'nha', CUA = BD.nha.cua, W = BD.nha.w, H = BD.nha.h;
   const p = { x:MOI ? 192 : 120, y:MOI ? 214 : 120, huong:'xuong', buoc:0 };
   const giu = new Set();
@@ -290,11 +290,6 @@ const TT = (() => {
   };
   let nhinPhai = true;
   function veNguoi(t) {
-    if(SPRITES) {
-      const z=WORLD?.info(tenBD);
-      const size=z?1 : tenBD==='nha'?1.06:tenBD==='trai'?.96:.83;
-      return SPRITES.person(g,p.x,p.y,p.huong,t,p.buoc>0,0,size);
-    }
     if (ART && nhanVatMoi.complete && nhanVatMoi.naturalWidth) {
       const x = Math.round(p.x), y = Math.round(p.y);
       const di = p.buoc > 0, f = di ? Math.floor(p.buoc * 1.6) % 2 : Math.floor(t / 600) % 2;
@@ -403,10 +398,6 @@ const TT = (() => {
     g.restore();
   }
   function veNguoiDi(x, y, phai, mau, t) {
-    if(SPRITES) {
-      const kind=1+({'saturate(1.5)':0,'brightness(.78)':1,'hue-rotate(340deg)':2,'sepia(.5)':3,'none':1}[mau]||0);
-      return SPRITES.person(g,x,y,phai?'phai':'trai',t,true,kind,.75);
-    }
     bong(x, y, 6);
     if (!(ART && nhanVatMoi.complete && nhanVatMoi.naturalWidth)) return veKhach(x, y, '#e8588a', '#2a1a20', phai, t);
     g.save(); g.translate(x, y - Math.floor(t / 220) % 2); if (!phai) g.scale(-1, 1);
@@ -425,14 +416,13 @@ const TT = (() => {
   // Actors in new districts use the real lane coordinates and are clipped to the map.
   function dongKhu(z,t) {
     const ds=[];
-    for(const [y,v,pha,loai,mau] of z.traffic){
-      const yy=y-z.crop[1], x=vong(t,v,pha,z.crop[2]+120);
-      ds.push([yy,()=>veXeMoi(Math.round(x),yy,loai,mau,v>0,t,loai==='cont'?.72:.69)]);
-    }
-    const lines=z.id==='coastal'||z.id==='square'?[318]:z.id==='residential'?[544]:z.id==='port'?[610]:z.id==='fun'?[856]:z.id==='beach'?[848]:[];
-    for(const [j,yy] of lines.entries()) for(let i=0;i<3;i++){
-      const x=vong(t,i%2?-12:10,120+i*227+j*49,z.crop[2]+120), y=yy-z.crop[1];
-      if(x>15 && x<z.crop[2]-15 && WORLD.walkable(z,x,y)) ds.push([y,()=>SPRITES?.person(g,x,y,i%2?'trai':'phai',t+i*171,true,i+1,.77)]);
+    const colors=['none','saturate(1.25)','hue-rotate(330deg)','brightness(.85)'];
+    for(const [j,y] of (z.pedestrians||[]).entries()) {
+      for(let i=0;i<2;i++){
+        const v=i%2?-12:10, x=vong(t,v,90+i*270+j*83,z.crop[2]+120);
+        if(x>12&&x<z.crop[2]-12&&WORLD.walkable(z,x,y))
+          ds.push([y,()=>veNguoiDi(Math.round(x),y,v>0,colors[(j*2+i)%colors.length],t+i*170+j*91)]);
+      }
     }
     return ds;
   }
@@ -543,6 +533,7 @@ const TT = (() => {
     p.x = x; p.y = y; p.huong = huong; loTrinh = []; dich = null; khoaCua = null; toi = 1; bao = '📍 ' + b.ten; giu.clear(); canKhung();
     if($('vi-tri'))$('vi-tri').textContent=b.ten;
     if(WORLD?.info(ten)||['lang','trai','nha'].includes(ten)) ghiChuyenDi(ten);
+    if(ten==='lang'&&WORLD?.info('square')) ghiChuyenDi('square');
   }
 
   // Ca làm việc theo giờ Việt Nam, không phụ thuộc múi giờ thiết bị.
@@ -582,14 +573,9 @@ const TT = (() => {
     if ($('web').open) { caDaVao=ca; return; }
     // Không giành màn hình khi đang nhập nhật ký hoặc sử dụng tiện ích khác.
     if (dangMo()) return;
-    if(WORLD?.info('port')) {
-      const z=WORLD.info('port');
-      doiMap('port',...WORLD.local(z,...z.spawn),'len');
-    } else {
-      const [x,y] = BD.lang.cua['ben-cang'];
-      doiMap('lang', x, y+(MOI?8:7), 'len');
-      ghiChuyenDi('port');
-    }
+    const [x,y] = BD.lang.cua['ben-cang'];
+    doiMap('lang', x, y+(MOI?8:7), 'len');
+    ghiChuyenDi('company');
     khoaCua=null; // có thể bấm hoặc đi lên cửa PIO ngay sau khi hiện cảnh
     bao='🏢 Trước PIO · Bấm vào công ty để mở HT Sale';
     caDaVao=ca;
@@ -725,7 +711,7 @@ const TT = (() => {
     const vua = Math.max(1, Math.floor(Math.min(rong / 200, cao / 280)));
     const vuaMoi = Math.min(rong/W,cao/H);
     // Desktop giữ đúng góc nhìn đã duyệt; màn hình dọc có camera cuộn theo nhân vật.
-    const coMoi = tenBD==='nha' ? vuaMoi : WORLD?.info(tenBD) ? Math.max(vuaMoi,cao/H*.90) : Math.max(vuaMoi,cao/H*.78);
+    const coMoi = tenBD==='nha' ? vuaMoi : WORLD?.info(tenBD) ? Math.max(rong/W,cao/H) : Math.max(vuaMoi,cao/H*.78);
     S = (MOI||WORLD?.info(tenBD)) ? Math.max(.65, coMoi*Math.pow(1.25,chinh)) : ART && tenBD === 'lang' ? Math.max(.75, Math.min(rong / W, cao / H) * Math.pow(1.25, chinh)) : Math.max(1, vua + chinh);
     VW = Math.ceil(rong / S); VH = Math.ceil(cao / S);
     c.width = VW * S; c.height = VH * S; c.style.width = c.width / dpr + 'px'; c.style.height = c.height / dpr + 'px';
@@ -785,11 +771,12 @@ const TT = (() => {
   function vaoKhu(id) {
     if($('hop').open) $('hop').close();
     const z=WORLD?.info(id);
-    if(z) return doiMap(id,...WORLD.local(z,...z.spawn),'xuong');
+    if(z&&!z.legacy&&z.available) return doiMap(id,...WORLD.local(z,...z.spawn),'xuong');
+    if(z?.legacy) id=z.legacy;
     if(id==='nha') return doiMap('nha',MOI?192:120,MOI?214:120,'xuong');
     if(id==='trai') return doiMap('trai',MOI?168:90,MOI?150:112,'xuong');
-    if(id==='lang'||id==='port') {
-      const at=BD.lang.cua[id==='port'?'ben-cang':'truong-hoc'];
+    if(id==='lang'||id==='port'||id==='company') {
+      const at=BD.lang.cua[id==='port'||id==='company'?'ben-cang':'truong-hoc'];
       return doiMap('lang',at[0],at[1]+(MOI?8:7),'len');
     }
   }
@@ -838,7 +825,10 @@ const TT = (() => {
       const all=Object.values(a.days).filter(Array.isArray).reduce((sum,day)=>sum+VIEC.filter(([id])=>day.includes(id)).length,0);
       const work=VIEC.filter(([id])=>today.includes(id)).length, coins=allVisited.length*15+all*10, level=coins>=300?3:coins>=100?2:1;
       const xp=Number($('diem')?.textContent)||0;
-      const profile=el('div',{className:'journey-profile'},SPRITES?SPRITES.portrait():el('span',{textContent:'👩🏻‍💼'}));
+      const avatar=el('canvas',{width:64,height:110,className:'city-avatar'});avatar.setAttribute('aria-hidden','true');
+      const ag=avatar.getContext('2d');ag.imageSmoothingEnabled=false;
+      if(nhanVatMoi.complete&&nhanVatMoi.naturalWidth) ag.drawImage(nhanVatMoi,64,0,32,55,0,0,64,110);
+      const profile=el('div',{className:'journey-profile'},nhanVatMoi.complete&&nhanVatMoi.naturalWidth?avatar:el('span',{textContent:'👩🏻‍💼'}));
       const name=el('input',{type:'text',maxLength:24,value:a.name||'Thảo',ariaLabel:'Tên nhân vật'});
       const save=el('button',{textContent:'Lưu tên',onclick:async()=>{const n=name.value.trim();if(!n)return;save.disabled=true;try{ve(await suaHT(x=>{x.name=n;}));}catch(e){save.disabled=false;}}});
       const prog=el('progress',{max:100,value:work*25,ariaLabel:'Tiến độ công việc hôm nay'});
@@ -852,9 +842,9 @@ const TT = (() => {
         check.onchange=async()=>{const wanted=check.checked;check.disabled=true;try{ve(await suaHT(x=>{const values=new Set(Array.isArray(x.days[ngay])?x.days[ngay]:[]);if(wanted)values.add(id);else values.delete(id);x.days={...x.days,[ngay]:[...values]};}));}catch(e){check.checked=!wanted;check.disabled=false;}};
         return el('label',{className:'journey-task'},check,el('span',{textContent:title}),el('small',{textContent:'+10 xu'}));
       });
-      const main=card('Nhiệm vụ chính',el('b',{textContent:a.visited.port?'✓ Đã đến công ty PIO':'⭐ Bắt đầu hành trình tại PIO'}),
+      const main=card('Nhiệm vụ chính',el('b',{textContent:(a.visited.company||a.visited.port)?'✓ Đã đến công ty PIO':'⭐ Bắt đầu hành trình tại PIO'}),
         el('p',{textContent:'Đi đến công ty để mở HT Sale và làm việc.'}),
-        el('button',{className:'chinh',textContent:'Đi đến PIO',onclick:()=>vaoKhu('port')}));
+        el('button',{className:'chinh',textContent:'Đi đến PIO',onclick:()=>vaoKhu('company')}));
       const workCard=card('Công việc hôm nay',el('small',{textContent:'Tự đánh dấu sau khi hoàn thành; chưa đồng bộ trạng thái từ HT Sale.'}),...tasks,
         el('button',{textContent:'Mở HT Sale',onclick:()=>moKhu('ben-cang')}));
       const explore=card('Khám phá thành phố',el('strong',{textContent:visited.length+' / '+ids.length+' khu đã ghé'}),

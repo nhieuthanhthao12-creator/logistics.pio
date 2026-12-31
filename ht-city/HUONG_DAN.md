@@ -48,8 +48,8 @@ Màn hình game lấp đầy cửa sổ. Nút tiện ích nằm trong `index.htm
 
 
 ## Bản đồ tổng quan & hành trình (city-world)
-- `map-world.js`: ảnh WebP bản đồ 1536×1024 do chủ hệ thống cung cấp, đóng gói vào JS để tương thích Worker hiện tại.
-- `city-world.js`: 7 phân khu, tọa độ ảnh gốc, lối đi, điểm đến, bộ sprite nhân vật / NPC / xe. Không đổi toạ độ ảnh nguồn nếu chưa chỉnh đồng thời các vùng đi bộ.
+- `map-world.js`: ảnh WebP tổng quan mới, vẽ theo bố cục người dùng cung cấp và phong cách HT City cũ.
+- `city-world.js`: 7 phân khu, mỗi phân khu mới là một cảnh hoàn chỉnh 512×288. Các ảnh mới nằm trong map-coastal.js, map-residential.js, map-port.js, map-forest.js, map-beach.js, map-fun.js. Trung tâm giữ nguyên map-pho-3.js; nhân vật dùng lại sprite chibi gốc trong canh-moi.js. Không đổi tọa độ ảnh nếu chưa chỉnh các vùng đi bộ.
 - Nút Bản đồ hoặc phím M để chuyển khu; bấm vào địa điểm / dùng phím mũi tên để đi. Phố cũ và phòng trọ vẫn mở từ bản đồ tổng quan.
-- Công ty PIO ở map cảng biển mở lại iframe HT Sale như trước. Ca làm vẫn theo lịch Việt Nam.
+- Cả văn phòng PIO cũ và văn phòng cảng đều mở HT Sale. Trong giờ làm nhân vật xuất hiện trước tòa nhà PIO ở map phố cũ như trước.
 - Hành trình dùng một khoá riêng theo tài khoản: `city:journey:v1`. Việc hôm nay đánh dấu thủ công, xu/huy hiệu là tiến trình trò chơi; không đọc hay ghi dữ liệu khách hàng.

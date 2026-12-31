@@ -260,3 +260,8 @@ dialog#web[open]{display:flex;flex-direction:column}
 .journey-event{border-bottom:1px solid #e5d4b6;font-size:13px;padding:5px 0}
 @media(max-width:720px){#city-actions{left:7px;top:116px}#city-actions button{font-size:12px;padding:6px 8px}.city-map-pin{width:27px;height:27px;font-size:14px}.journey-grid{grid-template-columns:1fr}}
 @media(max-width:460px){#city-actions{top:111px}.city-zone-list{grid-template-columns:1fr 1fr}.city-zone-list button{font-size:12px;padding:7px}.journey-places{grid-template-columns:1fr 1fr}.city-map-pin{width:24px;height:24px;font-size:13px}}
+
+/* Overview uses small clickable place-name plaques rather than the old large emoji pins. */
+.city-map-pin{width:auto;height:auto;min-height:28px;padding:4px 8px;border-radius:6px;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:750;white-space:nowrap}
+.city-pin-icon{font-size:15px}.city-pin-name{line-height:1}
+@media(max-width:650px){.city-map-pin{width:26px;height:26px;min-height:0;padding:0;justify-content:center;border-radius:50%}.city-pin-name{display:none}.city-pin-icon{font-size:15px}}

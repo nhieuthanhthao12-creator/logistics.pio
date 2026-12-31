@@ -1,143 +1,92 @@
-// HT City — original district navigation, map artwork supplied by the owner.
-// All coordinates below use the exact 1536×1024 source; districts are viewport crops,
-// not stretched screenshots. Walkable lanes are deliberately separate from artwork.
-const CITY_WORLD = (() => {
-  const image = new Image();
-  image.src = typeof HT_WORLD_MAP === 'string' ? HT_WORLD_MAP : '';
-  const zone = (id, name, icon, crop, spawn, walk, spots, traffic=[]) => ({
-    id, name, icon, crop, spawn, walk, spots, traffic
-  });
-  const zones = [
-    zone('coastal', 'Hải đăng & phố mua sắm', '⚓', [0,0,768,368], [450,318],
-      [[28,307,736,60],[154,252,65,78],[35,287,293,38],[346,120,43,209],[351,116,413,46],[390,101,100,44]], [
-      ['lighthouse','Hải đăng',[275,7,255,117],[438,129],'place','Ngắm biển và những chuyến tàu từ ngọn hải đăng.'],
-      ['park','Công viên ven biển',[32,135,317,174],[184,316],'place','Góc đi dạo bên đài phun nước.'],
-      ['market','Siêu thị',[391,176,112,131],[449,319],'place','Khu mua sắm của thành phố.'],
-      ['shop','Shop',[500,177,105,130],[552,319],'place','Một cửa hàng nhỏ trên phố.'],
-      ['flowers','Tiệm hoa',[610,178,116,130],[655,319],'khu','vuon']
-    ], [[341,-28,15,'oto','#487da3'],[354,24,300,'buyt','#e2b04f']]),
-    zone('square','Quảng trường & phố cà phê','☕',[768,0,768,368],[1118,319],
-      [[768,303,768,64],[782,156,60,165],[1012,158,106,164],[795,145,323,33],[1100,118,40,207],[768,113,768,49],[1245,108,53,61]],[
-      ['square','Quảng trường thành phố',[783,133,335,170],[1038,317],'place','Một góc thành phố để gặp gỡ và thư giãn.'],
-      ['cafe','Quán cà phê',[1140,168,139,139],[1205,319],'khu','quan-ca-phe'],
-      ['tea','Quán trà',[1315,170,125,137],[1374,319],'khu','quan-tra'],
-      ['pier','Bến tàu',[1180,6,231,125],[1270,133],'place','Bến tàu nhỏ nhìn ra đại dương.']
-    ],[[342,-30,100,'cont','#3378bc'],[354,26,450,'oto','#d7594b']]),
-    zone('residential','Khu dân cư & rạp phim','🏡',[0,320,832,304],[225,544],
-      [[8,328,810,49],[10,532,797,64],[494,366,45,214],[73,500,35,47],[203,502,42,48],[642,509,33,43]],[
-      ['home','Về khu trọ',[35,371,460,160],[218,544],'old','trai'],
-      ['cinema','Rạp phim',[550,374,205,166],[650,544],'place','Khu giải trí đang chờ câu chuyện mới.']
-    ],[[342,-26,60,'oto','#4d95aa'],[567,30,390,'oto','#d35b6b']]),
-    zone('port','Công ty PIO & cảng biển','🚢',[768,320,768,328],[1012,610],
-      [[778,328,758,49],[794,363,49,282],[830,592,674,65],[985,574,66,51],[1176,565,58,58],[1292,571,52,55]],[
-      ['pio','PIO Logistics',[867,365,302,227],[1012,610],'khu','ben-cang'],
-      ['harbor','Cảng biển',[1190,367,341,233],[1318,610],'place','Container, tàu hàng và bến cảng của thành phố PIO.']
-    ],[[342,-29,25,'cont','#3378bc'],[639,27,220,'oto','#d77348'],[639,27,565,'cont','#3e8a98']]),
-    zone('forest','Rừng sinh thái','🌿',[0,592,576,432],[482,751],
-      [[463,637,62,152],[427,739,72,68],[329,773,140,47],[276,791,83,34],[175,788,119,28],[461,790,51,58]],[
-      ['forest','Hồ & chòi nghỉ',[294,701,153,83],[376,796],'place','Đi bộ bên hồ và ngồi nghỉ dưới mái chòi.'],
-      ['lake','Cầu gỗ',[170,773,130,45],[285,805],'place','Dừng chân ngắm mặt hồ trong xanh.']
-    ]),
-    zone('beach','Bãi biển','🏖️',[512,640,624,384],[663,848],
-      [[528,776,551,86],[534,839,572,55],[549,750,95,104],[623,742,76,110],[748,763,156,98],[912,800,85,75],[932,855,44,85]],[
-      ['sand','Bãi biển',[544,680,394,165],[660,850],'place','Bãi biển cát vàng, dù nhỏ và tiếng sóng.'],
-      ['beach-house','Nhà bên biển',[970,721,83,101],[1008,846],'place','Một ngôi nhà nhỏ nhìn ra biển.'],
-      ['dock','Cầu tàu',[896,850,130,124],[953,881],'place','Cầu tàu gỗ dẫn ra mặt nước.']
-    ]),
-    zone('fun','Khu vui chơi','🎡',[1056,640,480,384],[1198,854],
-      [[1070,662,57,115],[1094,750,83,84],[1135,810,88,47],[1152,835,349,51],[1481,761,42,101]],[
-      ['rides','Vòng đu quay',[1345,674,156,167],[1423,856],'place','Ngắm thành phố từ vòng đu quay.'],
-      ['carousel','Đu quay ngựa gỗ',[1238,738,126,96],[1293,855],'place','Một góc lễ hội đầy màu sắc.'],
-      ['games','Khu trò chơi',[1145,687,110,147],[1198,854],'place','Các trò vui của thành phố.']
-    ])
+// HT City atlas: independently illustrated, full-scene maps at the original 512×288 scale.
+// The original downtown and rental room maps remain unchanged.
+const CITY_WORLD=(()=>{
+  const image=new Image();
+  image.src=typeof HT_WORLD_MAP==='string'?HT_WORLD_MAP:'';
+  const imgs={
+    coastal:typeof HT_SCENE_COASTAL==='string'?HT_SCENE_COASTAL:'',
+    residential:typeof HT_SCENE_RESIDENTIAL==='string'?HT_SCENE_RESIDENTIAL:'',
+    port:typeof HT_SCENE_PORT==='string'?HT_SCENE_PORT:'',
+    forest:typeof HT_SCENE_FOREST==='string'?HT_SCENE_FOREST:'',
+    beach:typeof HT_SCENE_BEACH==='string'?HT_SCENE_BEACH:'',
+    fun:typeof HT_SCENE_FUN==='string'?HT_SCENE_FUN:''
+  };
+  const scene=(id,name,short,icon,spawn,walk,spots,pedestrians=[])=>{
+    const art=new Image();if(imgs[id])art.src=imgs[id];
+    return {id,name,short,icon,crop:[0,0,512,288],spawn,walk,spots,pedestrians,traffic:[],art,available:!!imgs[id]};
+  };
+  const zones=[
+    scene('coastal','Hải đăng & phố mua sắm','Phố mua sắm','⚓',[255,241],
+      [[8,210,496,60],[92,170,28,54]],[
+        ['lighthouse','Hải đăng',[0,0,172,55],[101,220],'place','Ngắm ngọn hải đăng từ công viên ven biển.'],
+        ['park','Công viên ven biển',[12,85,175,123],[101,220],'place','Dạo bên đài phun nước và những luống hoa.'],
+        ['market','Siêu thị',[193,67,132,139],[255,216],'place','Siêu thị của thành phố.'],
+        ['shop','Shop',[327,78,82,129],[367,216],'place','Cửa hàng thời trang trên phố.'],
+        ['flowers','Tiệm hoa',[411,101,101,106],[462,216],'khu','vuon']
+      ],[235,255]),
+    {id:'square',name:'Trung tâm PIO & trường học',short:'Trung tâm',icon:'☕',legacy:'lang',available:true,crop:[0,0,512,288],spawn:[179,184],walk:[],spots:[],traffic:[],pedestrians:[]},
+    scene('residential','Khu dân cư & rạp phim','Khu dân cư','🏡',[182,240],
+      [[8,209,496,62],[44,188,28,34],[162,188,25,34],[276,188,31,34]],[
+        ['home','Về khu trọ',[8,82,112,122],[60,213],'old','trai'],
+        ['house','Khu dân cư',[121,83,224,121],[176,213],'place','Những ngôi nhà ven biển của HT City.'],
+        ['cinema','Rạp phim',[350,54,160,150],[428,216],'place','Rạp phim nhỏ của thành phố.']
+      ],[239,260]),
+    scene('port','Công ty PIO & cảng biển','Cảng PIO','🚢',[118,204],
+      [[8,193,496,77],[97,177,38,27]],[
+        ['pio','Văn phòng PIO tại cảng',[39,53,168,133],[116,200],'khu','ben-cang'],
+        ['harbor','Bến container',[224,27,288,164],[374,202],'place','Ngắm tàu, container và hoạt động của bến cảng.']
+      ],[224,254]),
+    scene('forest','Rừng sinh thái','Rừng sinh thái','🌿',[252,224],
+      [[8,202,496,57],[90,175,43,34],[269,166,26,50],[341,169,28,47],[357,151,101,30]],[
+        ['forest','Hồ & chòi nghỉ',[42,63,120,131],[108,199],'place','Nghỉ chân tại chòi gỗ, ngắm hồ và rừng xanh.'],
+        ['lake','Sàn ngắm hồ',[206,126,137,46],[282,184],'place','Ngồi bên mặt hồ trong xanh.'],
+        ['bridge','Cầu gỗ',[373,121,108,52],[359,177],'place','Cây cầu nhỏ dẫn qua hồ.']
+      ],[225]),
+    scene('beach','Bãi biển','Bãi biển','🏖️',[255,235],
+      [[8,147,496,124]],[
+        ['dock','Cầu tàu',[8,77,134,48],[94,151],'place','Cầu tàu nhỏ bên bờ biển.'],
+        ['beach-house','Tháp cứu hộ',[397,69,66,69],[431,151],'place','Ngắm biển từ khu tháp cứu hộ.'],
+        ['sand','Bãi biển',[159,92,232,52],[256,157],'place','Bãi cát vàng và tiếng sóng của HT City.']
+      ],[234,253]),
+    scene('fun','Khu vui chơi','Khu vui chơi','🎡',[260,235],
+      [[8,200,496,71]],[
+        ['games','Quầy trò chơi',[12,99,168,95],[87,205],'place','Gian trò chơi và quà lưu niệm.'],
+        ['carousel','Đu quay ngựa gỗ',[198,59,138,135],[266,205],'place','Đu quay ngựa gỗ rực rỡ ngay bên bờ biển.'],
+        ['rides','Vòng đu quay',[370,6,137,188],[435,205],'place','Ngắm thành phố từ vòng đu quay.']
+      ],[224,252])
   ];
   const byId=Object.fromEntries(zones.map(z=>[z.id,z]));
-  const inside = (px,py,[x,y,w,h]) => px>=x && px<=x+w && py>=y && py<=y+h;
-  const local=(z,x,y)=>[x-z.crop[0],y-z.crop[1]];
-  const info = id=>byId[id] || null;
-  const map = z=>({ten:z.name,w:z.crop[2],h:z.crop[3],cua:{},cay:[],vat:[],duong:[]});
-  const walkable = (z,x,y) => {
-    const gx=x+z.crop[0], gy=y+z.crop[1];
-    return [[-4,0],[4,0],[0,-4]].every(([dx,dy])=>z.walk.some(r=>inside(gx+dx,gy+dy,r)));
+  const inside=(x,y,[a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h;
+  const info=id=>byId[id]||null;
+  const local=(z,x,y)=>[x,y];
+  const map=z=>({ten:z.name,w:512,h:288,cua:{},cay:[],vat:[],duong:[]});
+  const walkable=(z,x,y)=>[[-4,0],[4,0],[0,-4]].every(([dx,dy])=>z.walk.some(r=>inside(x+dx,y+dy,r)));
+  const paint=(g,z)=>{
+    if(z.art?.complete&&z.art.naturalWidth)g.drawImage(z.art,0,0,512,288);
+    else{g.fillStyle='#d7e3e1';g.fillRect(0,0,512,288);g.fillStyle='#34566c';g.font='bold 10px system-ui';g.textAlign='center';g.fillText('Đang tải cảnh thành phố…',256,144);}
   };
-  const paint = (g,z) => {
-    if(image.complete && image.naturalWidth) g.drawImage(image,...z.crop,0,0,z.crop[2],z.crop[3]);
-    else {g.fillStyle='#155777';g.fillRect(0,0,z.crop[2],z.crop[3]);}
-  };
-  // Areas retain their original art, and access to the old street/room remains.
-  const select = (v, el, enter, current) => {
-    v.className='city-world';
+  const select=(v,el,enter,current)=>{
+    v.className='city-world';const selected=current==='lang'?'square':current;
     const mapWrap=el('div',{className:'city-overview'});
-    const pic=el('img',{src:image.src,alt:'Bản đồ tổng quan thành phố PIO: biển, quảng trường, khu dân cư, công ty, cảng, rừng, bãi biển và khu vui chơi.'});
+    const pic=el('img',{src:image.src,alt:'Bản đồ HT City: phố ven biển, trung tâm, dân cư, cảng, rừng, bãi biển và khu vui chơi.'});
     mapWrap.append(pic);
-    const marks=[[19,25],[73,25],[24,47],[72,54],[17,77],[51,79],[86,78]];
+    const marks=[[21,34.7],[74,34.7],[24,57.5],[75,62.2],[15,88],[51,87],[86,88]];
     zones.forEach((z,i)=>{
-      const b=el('button',{className:'city-map-pin'+(z.id===current?' active':''),type:'button',textContent:z.icon,title:z.name,ariaLabel:'Đi đến '+z.name,onclick:()=>enter(z.id)});
+      const b=el('button',{className:'city-map-pin'+(z.id===selected?' active':''),type:'button',title:z.name,ariaLabel:'Đi đến '+z.name,disabled:!z.available,onclick:()=>enter(z.id)},
+        el('span',{className:'city-pin-icon',textContent:z.icon}),el('span',{className:'city-pin-name',textContent:z.short}));
       b.style.left=marks[i][0]+'%';b.style.top=marks[i][1]+'%';mapWrap.append(b);
     });
-    v.append(el('p',{className:'city-map-hint',textContent:'Chọn một khu trên bản đồ hoặc bên dưới để đi đến đó.'}),mapWrap,
-      el('div',{className:'city-zone-list'},...zones.map(z=>el('button',{type:'button',className:z.id===current?'selected':'',textContent:z.icon+' '+z.name,onclick:()=>enter(z.id)})),
-        el('button',{type:'button',textContent:'🏫 Phố cũ & trường học',onclick:()=>enter('lang')}),
-        el('button',{type:'button',textContent:'🏠 Khu trọ',onclick:()=>enter('trai')}),
+    v.append(el('p',{className:'city-map-hint',textContent:'Chọn một khu để đi đến đó.'}),mapWrap,
+      el('div',{className:'city-zone-list'},...zones.map(z=>el('button',{type:'button',className:z.id===selected?'selected':'',disabled:!z.available,textContent:z.icon+' '+z.name,onclick:()=>enter(z.id)})),
+        el('button',{type:'button',textContent:'🏠 Khu trọ quen thuộc',onclick:()=>enter('trai')}),
         el('button',{type:'button',textContent:'🛏️ Phòng riêng',onclick:()=>enter('nha')})));
   };
   return {zones,info,local,map,walkable,paint,select,image};
 })();
 
-// Native-resolution, shaded pixel sprites. The shadows and all parts move together;
-// no stretched icons, repeated whole-body recolouring or flat rectangle vehicles.
-const CITY_SPRITES = (() => {
-  const head={
-    front:[
-      '......ooooooo.......','....oohhhHhhhoo.....','...ohHHHHhhhhho.....','..ohHHhhhhhhhHho....','..ohHhhhhHHhhhhho...','.ohHhhHHhhhhhhHho...','.ohhhHhhshhhhhhho...','.ohhhhsSSshhhsHho...','.ohhhsSSSSSshsHho...','.ohhsSSSSSSSshhho...','.ohsSewSSweSshhho...','.ohsSeeSSeeSshhho...','.ohsSmSSSSmSshhho...','..ohsSSrrSSshhho....','..ohhsSSSSshhhho....','...oohsssshhhoo.....','....oohhoohhoo......'],
-    side:[
-      '......ooooooo.......','....oohhhhHhhoo.....','...ohHHHHhhhhho.....','..ohHHhhhhhhHHho....','..ohHhhhhhhhHhhho...','.ohHhhHHhhhhhuuho...','.ohhhhHHhhhhusuho...','.ohhhhhhhhhhsSSso...','.ohhhHhhhhhsSSSso...','.ohhhHhhhhhsSweso...','.ohhhHhhhhhsSeeso...','.ohhhhHHhhhsSmSSso..','.ohhhhhhhhhsSSrso...','..ohhhhhhhhssSSo....','..ohhhhhhhssooo.....','...oohhhohhoo.......','.....oo.oo..........'],
-    back:[
-      '......ooooooo.......','....oohhhHhhhoo.....','...ohHHHHhhhhho.....','..ohHHhhhhhhhHho....','..ohHhhhHHhhhhhho...','.ohHhhhhhhHhhhHho...','.ohhhhHHhhhhhhhho...','.ohhhhhhhHhhhhhho...','.ohhHHhhhhhhhHhho...','.ohhhhHhhhhhhhhho...','.ohhhhhhhhhhhhHho...','.ohhhhHhhhhhhHhho...','.ohhhhhhHhhhhhhho...','..ohhhhhhHhhhhho....','..ohhhhhhhhhhho.....','...oohhhhhhoo.......','.....oooooo.........']
-  };
-  const cache=new Map();
-  const palette={o:'#34252e',h:'#6b4235',H:'#aa7354',u:'#885641',s:'#d99477',S:'#ffe0bd',w:'#fffafa',e:'#292332',m:'#f19792',r:'#a54f55'};
+// Detailed moving vehicle sprites. Human art remains the original canh-moi.js sheet.
+const CITY_SPRITES=(()=>{
   const fill=(g,color,x,y,w,h)=>{g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),w,h);};
-  const make=(direction, frame, kind)=>{
-    const k=direction+':'+frame+':'+kind;if(cache.has(k))return cache.get(k);
-    const c=document.createElement('canvas');c.width=26;c.height=35;const g=c.getContext('2d');
-    const side=direction==='side',back=direction==='back',p={...palette};
-    if(kind===1)Object.assign(p,{h:'#3e3030',H:'#6d5350',u:'#55403c'});
-    if(kind===2)Object.assign(p,{h:'#84533b',H:'#bf8953',u:'#9d6947'});
-    if(kind===3)Object.assign(p,{h:'#343447',H:'#646682',u:'#49495d'});
-    const shirt=['#e8f5ff','#f5bc75','#74b8ba','#dc8eb8','#d9e4c3'][kind%5];
-    const shade=['#7eadd1','#c28659','#438f9c','#ad628c','#8ca67b'][kind%5];
-    const pants=kind===0?'#354969':'#465369';
-    const row=(s,x,y)=>[...s].forEach((v,i)=>{if(p[v])fill(g,p[v],x+i,y,1,1);});
-    // Hair gathered at the back; outlined ponytail moves one pixel as the body bobs.
-    if(kind===0||kind===3){
-      const xx=side?1:back?4:2;
-      fill(g,p.o,xx+2,7,7,16);fill(g,p.o,xx,11,10,10);fill(g,p.h,xx+1,11,8,9);fill(g,p.H,xx+2,9,3,9);
-      fill(g,p.h,xx+4,17,5,7);fill(g,'#577baf',xx+3,8,5,2);
-    }
-    const stride=frame===1?1:frame===3?-1:0;
-    const leg=((x,y)=>{fill(g,p.o,x,y,5,7);fill(g,pants,x+1,y,3,5);fill(g,'#1f334b',x,y+5,5,2);fill(g,'#677e93',x+1,y+5,2,1);});
-    if(side){leg(9,27+Math.max(0,stride));leg(14,27+Math.max(0,-stride));}
-    else{leg(7,27+Math.max(0,stride));leg(14,27+Math.max(0,-stride));}
-    // Outfit / sleeve shading and smart-casual ID lanyard.
-    fill(g,p.o,8,16,11,13);fill(g,p.o,6,19,15,7);fill(g,shirt,8,18,11,7);fill(g,shirt,10,17,7,1);fill(g,shade,8,24,11,3);fill(g,pants,8,27,11,2);
-    fill(g,p.o,side?7:4,20+(side?stride:0),5,8);fill(g,shirt,side?8:5,20+(side?stride:0),3,5);fill(g,p.S,side?8:5,25+(side?stride:0),3,2);
-    if(!side){fill(g,p.o,18,20-stride,5,8);fill(g,shirt,19,20-stride,3,5);fill(g,p.S,19,25-stride,3,2);}
-    if(!back){fill(g,shade,10,18,1,5);fill(g,shade,16,18,1,5);fill(g,'#365d99',12,21,2,6);fill(g,'#f8f6e7',11,23,4,4);fill(g,'#5486b9',12,24,2,2);}
-    else{fill(g,shade,10,22,7,2);}
-    (head[direction]||head.front).forEach((s,y)=>row(s,3,y));
-    cache.set(k,c);return c;
-  };
-  const person=(g,x,y,direction,time,moving,kind=0,scale=1)=>{
-    const side=direction==='trai'||direction==='phai',dir=side?'side':direction==='len'?'back':'front';
-    const f=moving?Math.floor(time/115)%4:0;
-    const bob=moving?(f%2):Math.floor(time/620)%2;
-    g.save();g.translate(Math.round(x),Math.round(y));g.fillStyle='#27384755';g.beginPath();g.ellipse(0,0,9*scale,2.8*scale,0,0,Math.PI*2);g.fill();
-    g.scale((direction==='trai'?-1:1)*scale,scale);
-    // Side sprite looks right; reverse only for westward walking.
-    g.imageSmoothingEnabled=false;g.drawImage(make(dir,f,kind),-13,-34-bob);g.restore();
-  };
-
   const vehicle=(g,x,y,type,color,right,scale=1,t=0)=>{
     g.save();g.translate(Math.round(x),Math.round(y));g.scale((right?1:-1)*scale,scale);
     const p=(c,x,y,w,h)=>fill(g,c,x,y,w,h);
@@ -178,8 +127,5 @@ const CITY_SPRITES = (() => {
     }
     g.restore();
   };
-  const portrait=()=>{
-    const c=document.createElement('canvas');c.width=104;c.height=140;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(make('front',0,0),0,0,104,140);c.className='city-avatar';c.setAttribute('aria-hidden','true');return c;
-  };
-  return {person,vehicle,portrait};
+  return {vehicle};
 })();
