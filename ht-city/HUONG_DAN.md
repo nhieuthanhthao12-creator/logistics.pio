@@ -45,3 +45,11 @@ Cần đăng nhập (chung tài khoản HT Sale). Dữ liệu các khu lưu trê
 Trong `core.js`, hằng `BD` chứa 3 map: `nha` (phòng trọ), `trai` (khu trọ), `lang` (thành phố). Bấm / chạm để đi. Trường `viTri` trong file khu không còn dùng.
 
 Màn hình game lấp đầy cửa sổ. Nút tiện ích nằm trong `index.html` và `core.js`. Khu có trường `web` thì mở trang đó ngay trong game.
+
+
+## Bản đồ tổng quan & hành trình (city-world)
+- `map-world.js`: ảnh WebP bản đồ 1536×1024 do chủ hệ thống cung cấp, đóng gói vào JS để tương thích Worker hiện tại.
+- `city-world.js`: 7 phân khu, tọa độ ảnh gốc, lối đi, điểm đến, bộ sprite nhân vật / NPC / xe. Không đổi toạ độ ảnh nguồn nếu chưa chỉnh đồng thời các vùng đi bộ.
+- Nút Bản đồ hoặc phím M để chuyển khu; bấm vào địa điểm / dùng phím mũi tên để đi. Phố cũ và phòng trọ vẫn mở từ bản đồ tổng quan.
+- Công ty PIO ở map cảng biển mở lại iframe HT Sale như trước. Ca làm vẫn theo lịch Việt Nam.
+- Hành trình dùng một khoá riêng theo tài khoản: `city:journey:v1`. Việc hôm nay đánh dấu thủ công, xu/huy hiệu là tiến trình trò chơi; không đọc hay ghi dữ liệu khách hàng.

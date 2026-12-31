@@ -50,7 +50,7 @@ const TT = (() => {
   // cua = chân cửa các nhà; cay = cây; vat = vật cản khác [x, y, rộng, cao]
   // Cảnh đồ hoạ mới dùng toạ độ game 464×288, giữ bản đồ cũ nếu file ảnh không tải cùng bản cập nhật.
   const ART = typeof HT_ART === 'undefined' ? null : HT_ART;
-  const WORLD = null; // Bản đồ mới sẽ bật khi có quyền xuất bản ảnh.
+  const WORLD = typeof CITY_WORLD !== 'undefined' && typeof HT_WORLD_MAP === 'string' ? CITY_WORLD : null;
   const SPRITES = typeof CITY_SPRITES !== 'undefined' ? CITY_SPRITES : null;
   const nenMoi = new Image(), nhanVatMoi = new Image();
   if (ART) { nenMoi.src = ART.nen; nhanVatMoi.src = ART.nguoi; }
@@ -542,7 +542,7 @@ const TT = (() => {
     tenBD = ten; const b = BD[ten]; CUA = b.cua; W = b.w; H = b.h;
     p.x = x; p.y = y; p.huong = huong; loTrinh = []; dich = null; khoaCua = null; toi = 1; bao = '📍 ' + b.ten; giu.clear(); canKhung();
     if($('vi-tri'))$('vi-tri').textContent=b.ten;
-    if(['lang','trai','nha','port'].includes(ten)) ghiChuyenDi(ten);
+    if(WORLD?.info(ten)||['lang','trai','nha'].includes(ten)) ghiChuyenDi(ten);
   }
 
   // Ca làm việc theo giờ Việt Nam, không phụ thuộc múi giờ thiết bị.
@@ -781,14 +781,14 @@ const TT = (() => {
   }
 
   // ---------- Bản đồ tổng quan và hành trình ----------
-  const LEGACY_ZONES=[{id:'port',name:'Công ty PIO',icon:'🏢'},{id:'lang',name:'Thành phố',icon:'🏙️'},{id:'trai',name:'Khu trọ',icon:'🏡'},{id:'nha',name:'Phòng riêng',icon:'🛏️'}];
+  const LEGACY_ZONES=[{id:'port',name:'Công ty PIO',icon:'🏢'},{id:'lang',name:'Thành phố cũ',icon:'🏙️'},{id:'trai',name:'Khu trọ',icon:'🏡'},{id:'nha',name:'Phòng riêng',icon:'🛏️'}];
   function vaoKhu(id) {
     if($('hop').open) $('hop').close();
     const z=WORLD?.info(id);
     if(z) return doiMap(id,...WORLD.local(z,...z.spawn),'xuong');
     if(id==='nha') return doiMap('nha',MOI?192:120,MOI?214:120,'xuong');
     if(id==='trai') return doiMap('trai',MOI?168:90,MOI?150:112,'xuong');
-    if(id==='port' || id==='lang') {
+    if(id==='lang'||id==='port') {
       const at=BD.lang.cua[id==='port'?'ben-cang':'truong-hoc'];
       return doiMap('lang',at[0],at[1]+(MOI?8:7),'len');
     }
@@ -831,10 +831,12 @@ const TT = (() => {
     const ve=a=>{
       if(!v.isConnected)return;
       const ngay=ngayVN(), today=Array.isArray(a.days[ngay])?a.days[ngay]:[];
-      const zoneList=LEGACY_ZONES;
+      const zoneList=WORLD?.zones||LEGACY_ZONES;
+      const info={...Object.fromEntries(LEGACY_ZONES.map(z=>[z.id,z])),...Object.fromEntries(zoneList.map(z=>[z.id,z]))};
       const ids=zoneList.map(z=>z.id), visited=ids.filter(id=>a.visited[id]);
+      const allVisited=Object.keys(info).filter(id=>a.visited[id]);
       const all=Object.values(a.days).filter(Array.isArray).reduce((sum,day)=>sum+VIEC.filter(([id])=>day.includes(id)).length,0);
-      const work=VIEC.filter(([id])=>today.includes(id)).length, coins=visited.length*15+all*10, level=coins>=300?3:coins>=100?2:1;
+      const work=VIEC.filter(([id])=>today.includes(id)).length, coins=allVisited.length*15+all*10, level=coins>=300?3:coins>=100?2:1;
       const xp=Number($('diem')?.textContent)||0;
       const profile=el('div',{className:'journey-profile'},SPRITES?SPRITES.portrait():el('span',{textContent:'👩🏻‍💼'}));
       const name=el('input',{type:'text',maxLength:24,value:a.name||'Thảo',ariaLabel:'Tên nhân vật'});
@@ -857,11 +859,12 @@ const TT = (() => {
         el('button',{textContent:'Mở HT Sale',onclick:()=>moKhu('ben-cang')}));
       const explore=card('Khám phá thành phố',el('strong',{textContent:visited.length+' / '+ids.length+' khu đã ghé'}),
         el('progress',{max:Math.max(1,ids.length),value:visited.length,ariaLabel:'Số khu đã khám phá'}),
-        el('div',{className:'journey-places'},...zoneList.map(z=>el('button',{textContent:(visited.includes(z.id)?'✓ ':z.icon+' ')+z.name,onclick:()=>vaoKhu(z.id)}))));
-      const ach=[['⚓','Bắt đầu hành trình',visited.length>=1],['🧭','Nhà thám hiểm',visited.length>=3],['🌎','Khám phá mọi khu',visited.length===ids.length&&ids.length>0],['🏆','Một ngày năng suất',Object.values(a.days).some(d=>Array.isArray(d)&&VIEC.every(([id])=>d.includes(id)))]];
+        el('div',{className:'journey-places'},...zoneList.map(z=>el('button',{textContent:(visited.includes(z.id)?'✓ ':z.icon+' ')+z.name,onclick:()=>vaoKhu(z.id)}))),
+        ...(WORLD?[el('button',{textContent:'Mở bản đồ',onclick:moBanDo})]:[]));
+      const ach=[['⚓','Bắt đầu hành trình',allVisited.length>=1],['🧭','Nhà thám hiểm',allVisited.length>=3],['🌎','Khám phá mọi khu',visited.length===ids.length&&ids.length>0],['🏆','Một ngày năng suất',Object.values(a.days).some(d=>Array.isArray(d)&&VIEC.every(([id])=>d.includes(id)))]];
       const awards=card('Thành tựu',el('div',{className:'journey-awards'},...ach.map(([icon,txt,done])=>el('div',{className:done?'earned':'locked'},el('span',{textContent:icon}),el('b',{textContent:txt}),el('small',{textContent:done?'Đã đạt':'Chưa mở'})))));
       const growth=card('Phát triển PIO trong game',el('div',{className:'journey-growth'},...['🏠','🏢','🏙️'].map((icon,i)=>el('div',{className:level>=i+1?'earned':'locked'},el('span',{textContent:icon}),el('b',{textContent:'Lv.'+(i+1)}),el('small',{textContent:[0,100,300][i]+' xu'})))),el('small',{textContent:'Cấp độ là tiến trình trò chơi, không phải doanh thu thật.'}));
-      const history=card('Nhật ký khám phá',...(visited.length?visited.sort((x,y)=>String(a.visited[y]).localeCompare(String(a.visited[x]))).map(id=>el('div',{className:'journey-event',textContent:zoneList.find(z=>z.id===id).icon+' '+zoneList.find(z=>z.id===id).name+' · '+a.visited[id].split('-').reverse().join('/')})):[el('p',{textContent:'Chưa có chuyến khám phá nào.'})]),
+      const history=card('Nhật ký khám phá',...(allVisited.length?allVisited.sort((x,y)=>String(a.visited[y]).localeCompare(String(a.visited[x]))).map(id=>el('div',{className:'journey-event',textContent:info[id].icon+' '+info[id].name+' · '+a.visited[id].split('-').reverse().join('/')})):[el('p',{textContent:'Chưa có chuyến khám phá nào.'})]),
         el('button',{textContent:'📔 Mở sổ nhật ký riêng',onclick:()=>moKhu('nhat-ky')}));
       v.replaceChildren(profile,el('div',{className:'journey-grid'},main,workCard,explore,awards,growth,history));
     };
