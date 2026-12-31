@@ -27,6 +27,7 @@ const TT = (() => {
     const k = khu.find(x => x.id === id);
     if (!k) return;
     if (k.web) {
+      if(id==='ben-cang') ghiChuyenDi('port');
       $('hop').close();
       // khung web chỉ tạo một lần, đóng rồi mở lại vẫn giữ nguyên trang đang xem
       if (!$('khung-web').firstChild) $('khung-web').append(el('iframe', { src:k.web, title:'HT Sale' }));
@@ -49,6 +50,8 @@ const TT = (() => {
   // cua = chân cửa các nhà; cay = cây; vat = vật cản khác [x, y, rộng, cao]
   // Cảnh đồ hoạ mới dùng toạ độ game 464×288, giữ bản đồ cũ nếu file ảnh không tải cùng bản cập nhật.
   const ART = typeof HT_ART === 'undefined' ? null : HT_ART;
+  const WORLD = null; // Bản đồ mới sẽ bật khi có quyền xuất bản ảnh.
+  const SPRITES = typeof CITY_SPRITES !== 'undefined' ? CITY_SPRITES : null;
   const nenMoi = new Image(), nhanVatMoi = new Image();
   if (ART) { nenMoi.src = ART.nen; nhanVatMoi.src = ART.nguoi; }
   // Ba nền đã duyệt: cùng tỷ lệ pixel, tách khỏi nhân vật và vật thể tương tác.
@@ -102,6 +105,7 @@ const TT = (() => {
         [62,98,43,78],[108,98,26,30],[230,100,63,36],[251,135,24,11],
         [295,69,37,59],[59,193,29,34]] }
   });
+  if (WORLD) for (const z of WORLD.zones) BD[z.id]=WORLD.map(z);
   let tenBD = 'nha', CUA = BD.nha.cua, W = BD.nha.w, H = BD.nha.h;
   const p = { x:MOI ? 192 : 120, y:MOI ? 214 : 120, huong:'xuong', buoc:0 };
   const giu = new Set();
@@ -117,7 +121,12 @@ const TT = (() => {
     ];
   };
   // chân nhân vật là khung 10x6
-  const dung = (x, y) => x < 5 || x > W - 5 || y < 8 || y > H - 2 || vatCan().some(([a, b, w, h]) => x + 5 > a && x - 5 < a + w && y > b && y - 6 < b + h);
+  const dung = (x, y) => {
+    if (x < 5 || x > W - 5 || y < 8 || y > H - 2) return true;
+    const z=WORLD?.info(tenBD);
+    if(z) return !WORLD.walkable(z,x,y);
+    return vatCan().some(([a, b, w, h]) => x + 5 > a && x - 5 < a + w && y > b && y - 6 < b + h);
+  };
 
   // ----- cọ vẽ -----
   const tron = (mau, cx, cy, r) => { g.fillStyle = mau; for (let y = -r; y < r; y++) { const w = Math.round(Math.sqrt(r * r - (y + .5) * (y + .5))); g.fillRect(cx - w, cy + y, w * 2, 1); } };
@@ -141,6 +150,8 @@ const TT = (() => {
 
   // ----- nền -----
   function veNen(t) {
+    const z=WORLD?.info(tenBD);
+    if(z) return WORLD.paint(g,z);
     if (MOI) {
       const anh = nen[tenBD];
       if (anh.complete && anh.naturalWidth) {
@@ -279,6 +290,11 @@ const TT = (() => {
   };
   let nhinPhai = true;
   function veNguoi(t) {
+    if(SPRITES) {
+      const z=WORLD?.info(tenBD);
+      const size=z?1 : tenBD==='nha'?1.06:tenBD==='trai'?.96:.83;
+      return SPRITES.person(g,p.x,p.y,p.huong,t,p.buoc>0,0,size);
+    }
     if (ART && nhanVatMoi.complete && nhanVatMoi.naturalWidth) {
       const x = Math.round(p.x), y = Math.round(p.y);
       const di = p.buoc > 0, f = di ? Math.floor(p.buoc * 1.6) % 2 : Math.floor(t / 600) % 2;
@@ -362,7 +378,8 @@ const TT = (() => {
     [215,-46,0,'cont','#2f6fb5'], [215,-46,230,'oto','#e8694f'], [213,-46,420,'xemay','#f2a03d'],
     [243,38,60,'buyt','#f6b93b'], [244,38,270,'xemay','#e8588a'], [243,38,460,'oto','#56856e'] ];
   const banh = (x, y) => { tron('#1f252e', x, y, 4); tron('#aeb6c2', x, y, 2); };
-  function veXeMoi(x, y, loai, mau, phai) {
+  function veXeMoi(x, y, loai, mau, phai, t=0, scale=1) {
+    if(SPRITES) return SPRITES.vehicle(g,x,y,loai,mau,phai,scale,t);
     g.save(); g.translate(x, y); if (!phai) g.scale(-1, 1);   // vẽ đầu xe hướng sang phải
     g.fillStyle = '#10203040'; g.beginPath(); g.ellipse(0, 1, loai === 'xemay' ? 10 : loai === 'oto' ? 21 : 33, 3, 0, 0, 7); g.fill();
     if (loai === 'cont') {
@@ -386,6 +403,10 @@ const TT = (() => {
     g.restore();
   }
   function veNguoiDi(x, y, phai, mau, t) {
+    if(SPRITES) {
+      const kind=1+({'saturate(1.5)':0,'brightness(.78)':1,'hue-rotate(340deg)':2,'sepia(.5)':3,'none':1}[mau]||0);
+      return SPRITES.person(g,x,y,phai?'phai':'trai',t,true,kind,.75);
+    }
     bong(x, y, 6);
     if (!(ART && nhanVatMoi.complete && nhanVatMoi.naturalWidth)) return veKhach(x, y, '#e8588a', '#2a1a20', phai, t);
     g.save(); g.translate(x, y - Math.floor(t / 220) % 2); if (!phai) g.scale(-1, 1);
@@ -394,10 +415,24 @@ const TT = (() => {
     g.restore();
   }
   function phoDong(t) {
-    const ds = XE.map(([y, v, pha, loai, mau]) => [y, () => veXeMoi(Math.round(vong(t, v, pha, 640)), y, loai, mau, v > 0)]);
+    const ds = XE.map(([y, v, pha, loai, mau]) => [y, () => veXeMoi(Math.round(vong(t, v, pha, 640)), y, loai, mau, v > 0,t,.88)]);
     for (const [y, v, pha, mau] of [[190,13,40,'saturate(1.5)'],[194,-10,330,'brightness(.78)'],[269,11,200,'hue-rotate(340deg)'],[273,-14,520,'sepia(.5)'],[188,8,480,'none']]) {
       const x = Math.round(vong(t, v, pha, 640));
       ds.push([y, () => veNguoiDi(x, y, v > 0, mau, t + pha * 7)]);
+    }
+    return ds;
+  }
+  // Actors in new districts use the real lane coordinates and are clipped to the map.
+  function dongKhu(z,t) {
+    const ds=[];
+    for(const [y,v,pha,loai,mau] of z.traffic){
+      const yy=y-z.crop[1], x=vong(t,v,pha,z.crop[2]+120);
+      ds.push([yy,()=>veXeMoi(Math.round(x),yy,loai,mau,v>0,t,loai==='cont'?.72:.69)]);
+    }
+    const lines=z.id==='coastal'||z.id==='square'?[318]:z.id==='residential'?[544]:z.id==='port'?[610]:z.id==='fun'?[856]:z.id==='beach'?[848]:[];
+    for(const [j,yy] of lines.entries()) for(let i=0;i<3;i++){
+      const x=vong(t,i%2?-12:10,120+i*227+j*49,z.crop[2]+120), y=yy-z.crop[1];
+      if(x>15 && x<z.crop[2]-15 && WORLD.walkable(z,x,y)) ds.push([y,()=>SPRITES?.person(g,x,y,i%2?'trai':'phai',t+i*171,true,i+1,.77)]);
     }
     return ds;
   }
@@ -465,6 +500,11 @@ const TT = (() => {
 
   // ----- các điểm bấm vào được: r = vùng bấm, dung = chỗ đứng -----
   function diem() {
+    const z=WORLD?.info(tenBD);
+    if(z) return z.spots.map(([id,ten,r,stand,type,value])=>({
+      id,ten:'📍 '+ten,r:[...WORLD.local(z,r[0],r[1]),r[2],r[3]],dung:WORLD.local(z,...stand),
+      lam:()=>type==='khu'?moKhu(value):type==='old'?vaoKhu(value):moDiemMoi(ten,value)
+    }));
     if (MOI) {
       const vung = tenBD === 'lang' ? {
         'truong-hoc':TRUONG_MOI ? [2,49,89,128] : [10,49,60,127],
@@ -502,6 +542,7 @@ const TT = (() => {
     tenBD = ten; const b = BD[ten]; CUA = b.cua; W = b.w; H = b.h;
     p.x = x; p.y = y; p.huong = huong; loTrinh = []; dich = null; khoaCua = null; toi = 1; bao = '📍 ' + b.ten; giu.clear(); canKhung();
     if($('vi-tri'))$('vi-tri').textContent=b.ten;
+    if(['lang','trai','nha','port'].includes(ten)) ghiChuyenDi(ten);
   }
 
   // Ca làm việc theo giờ Việt Nam, không phụ thuộc múi giờ thiết bị.
@@ -541,8 +582,14 @@ const TT = (() => {
     if ($('web').open) { caDaVao=ca; return; }
     // Không giành màn hình khi đang nhập nhật ký hoặc sử dụng tiện ích khác.
     if (dangMo()) return;
-    const [x,y] = BD.lang.cua['ben-cang'];
-    doiMap('lang', x, y+(MOI?8:7), 'len');
+    if(WORLD?.info('port')) {
+      const z=WORLD.info('port');
+      doiMap('port',...WORLD.local(z,...z.spawn),'len');
+    } else {
+      const [x,y] = BD.lang.cua['ben-cang'];
+      doiMap('lang', x, y+(MOI?8:7), 'len');
+      ghiChuyenDi('port');
+    }
     khoaCua=null; // có thể bấm hoặc đi lên cửa PIO ngay sau khi hiện cảnh
     bao='🏢 Trước PIO · Bấm vào công ty để mở HT Sale';
     caDaVao=ca;
@@ -607,7 +654,9 @@ const TT = (() => {
     p.x += dx; p.y += dy; p.buoc = phim || loTrinh.length ? p.buoc + dt * 9 : 0;
 
     // qua map khác
-    if (MOI) {
+    if (WORLD?.info(tenBD)) {
+      // Use the overview to switch districts; edges of the supplied map are not exits.
+    } else if (MOI) {
       if (tenBD==='trai' && p.x>W-10 && p.y>=150 && p.y<=173) return doiMap('lang',22,188,'phai');
       if (tenBD==='lang' && p.x<10 && p.y>=175 && p.y<=201) return doiMap('trai',W-22,162,'trai');
       if (tenBD==='nha' && p.y>244 && Math.abs(p.x-192)<18) return doiMap('trai',168,150,'xuong');
@@ -635,8 +684,15 @@ const TT = (() => {
     g.imageSmoothingEnabled = false;
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#241a2e'; g.fillRect(0, 0, c.width, c.height);
     g.setTransform(S, 0, 0, S, -camX * S, -camY * S);
+    // Clip actors, shadows and the scene at the true map boundary so they never float in the margins.
+    g.save();g.beginPath();g.rect(0,0,W,H);g.clip();
     veRia(); veNen(t);
-    if (MOI) {
+    const z=WORLD?.info(tenBD);
+    if(z) {
+      const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const dong=motion?dongKhu(z,t):[];
+      [...dong,[p.y,()=>veNguoi(t)]].sort((a,b)=>a[0]-b[0]).forEach(v=>v[1]());
+    } else if (MOI) {
       // Nền đã có toàn bộ kiến trúc, không vẽ chồng tile cũ.
       if (tenBD === 'lang') veNhanPho();
       const thu = tenBD === 'lang' ? [] : THU.filter(v=>v.map===tenBD).map(v=>[v.y,()=>veThu(v,t)]);
@@ -655,6 +711,7 @@ const TT = (() => {
       .sort((a, b) => a[0] - b[0]).forEach(v => v[1]());
     veTroi(t);
     }
+    g.restore();
     // dấu chỗ sắp tới
     if (loTrinh.length) { const [x, y] = loTrinh[loTrinh.length - 1], r = 4 + Math.round(Math.sin(t / 120)); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(x, y, r + 2, r / 2 + 1, 0, 0, 7); g.stroke(); }
     if (toi > 0) { g.globalAlpha = Math.min(1, toi); o('#1b1026', camX, camY, VW, VH); g.globalAlpha = 1; }
@@ -668,8 +725,8 @@ const TT = (() => {
     const vua = Math.max(1, Math.floor(Math.min(rong / 200, cao / 280)));
     const vuaMoi = Math.min(rong/W,cao/H);
     // Desktop giữ đúng góc nhìn đã duyệt; màn hình dọc có camera cuộn theo nhân vật.
-    const coMoi = tenBD==='nha' ? vuaMoi : Math.max(vuaMoi,cao/H*.78);
-    S = MOI ? Math.max(.65, coMoi*Math.pow(1.25,chinh)) : ART && tenBD === 'lang' ? Math.max(.75, Math.min(rong / W, cao / H) * Math.pow(1.25, chinh)) : Math.max(1, vua + chinh);
+    const coMoi = tenBD==='nha' ? vuaMoi : WORLD?.info(tenBD) ? Math.max(vuaMoi,cao/H*.90) : Math.max(vuaMoi,cao/H*.78);
+    S = (MOI||WORLD?.info(tenBD)) ? Math.max(.65, coMoi*Math.pow(1.25,chinh)) : ART && tenBD === 'lang' ? Math.max(.75, Math.min(rong / W, cao / H) * Math.pow(1.25, chinh)) : Math.max(1, vua + chinh);
     VW = Math.ceil(rong / S); VH = Math.ceil(cao / S);
     c.width = VW * S; c.height = VH * S; c.style.width = c.width / dpr + 'px'; c.style.height = c.height / dpr + 'px';
   }
@@ -721,6 +778,94 @@ const TT = (() => {
     addEventListener('keyup', e => giu.delete(PHIM[e.key.toLowerCase()]));
     addEventListener('blur', () => giu.clear());
     requestAnimationFrame(khungHinh);
+  }
+
+  // ---------- Bản đồ tổng quan và hành trình ----------
+  const LEGACY_ZONES=[{id:'port',name:'Công ty PIO',icon:'🏢'},{id:'lang',name:'Thành phố',icon:'🏙️'},{id:'trai',name:'Khu trọ',icon:'🏡'},{id:'nha',name:'Phòng riêng',icon:'🛏️'}];
+  function vaoKhu(id) {
+    if($('hop').open) $('hop').close();
+    const z=WORLD?.info(id);
+    if(z) return doiMap(id,...WORLD.local(z,...z.spawn),'xuong');
+    if(id==='nha') return doiMap('nha',MOI?192:120,MOI?214:120,'xuong');
+    if(id==='trai') return doiMap('trai',MOI?168:90,MOI?150:112,'xuong');
+    if(id==='port' || id==='lang') {
+      const at=BD.lang.cua[id==='port'?'ben-cang':'truong-hoc'];
+      return doiMap('lang',at[0],at[1]+(MOI?8:7),'len');
+    }
+  }
+  function moBanDo() {
+    if(!WORLD) return;
+    WORLD.select(moHop('Bản đồ thành phố PIO','world'),el,vaoKhu,tenBD);
+  }
+  function moDiemMoi(ten,noiDung) {
+    const v=moHop('📍 '+ten,'journey');
+    v.append(el('p',{textContent:noiDung}),el('button',{textContent:'🗺️ Xem bản đồ',onclick:moBanDo}));
+  }
+  const HANH_TRINH='city:journey:v1';
+  const VIEC=[
+    ['contact','Liên hệ khách hàng'],
+    ['quote','Gửi báo giá'],
+    ['booking','Theo dõi booking lô hàng'],
+    ['status','Cập nhật tình hình vận chuyển']
+  ];
+  const ngayVN=()=>{const a=phanGioVN();return [a.year,a.month,a.day].join('-');};
+  const macDinhHT=()=>({name:'Thảo',visited:{},days:{}});
+  const docHT=async()=>{
+    const a=await doc(HANH_TRINH,macDinhHT());
+    return {name:typeof a?.name==='string'?a.name:'Thảo',visited:a?.visited&&typeof a.visited==='object'?a.visited:{},days:a?.days&&typeof a.days==='object'?a.days:{}};
+  };
+  let dayQueue=Promise.resolve();
+  function suaHT(fn){
+    const task=dayQueue.catch(()=>{}).then(async()=>{const a=await docHT();if(fn(a)!==false) await luu(HANH_TRINH,a);return a;});
+    dayQueue=task.catch(()=>{});return task;
+  }
+  const daTham=new Set();
+  function ghiChuyenDi(id){
+    if(daTham.has(id))return;
+    daTham.add(id);
+    suaHT(a=>{if(a.visited[id])return false;a.visited={...a.visited,[id]:ngayVN()};}).catch(()=>{daTham.delete(id);});
+  }
+  async function moHanhTrinh(){
+    const v=moHop('Nhật ký hành trình','journey');v.className='city-journey';
+    v.append(el('p',{textContent:'Đang tải hành trình…'}));
+    const ve=a=>{
+      if(!v.isConnected)return;
+      const ngay=ngayVN(), today=Array.isArray(a.days[ngay])?a.days[ngay]:[];
+      const zoneList=LEGACY_ZONES;
+      const ids=zoneList.map(z=>z.id), visited=ids.filter(id=>a.visited[id]);
+      const all=Object.values(a.days).filter(Array.isArray).reduce((sum,day)=>sum+VIEC.filter(([id])=>day.includes(id)).length,0);
+      const work=VIEC.filter(([id])=>today.includes(id)).length, coins=visited.length*15+all*10, level=coins>=300?3:coins>=100?2:1;
+      const xp=Number($('diem')?.textContent)||0;
+      const profile=el('div',{className:'journey-profile'},SPRITES?SPRITES.portrait():el('span',{textContent:'👩🏻‍💼'}));
+      const name=el('input',{type:'text',maxLength:24,value:a.name||'Thảo',ariaLabel:'Tên nhân vật'});
+      const save=el('button',{textContent:'Lưu tên',onclick:async()=>{const n=name.value.trim();if(!n)return;save.disabled=true;try{ve(await suaHT(x=>{x.name=n;}));}catch(e){save.disabled=false;}}});
+      const prog=el('progress',{max:100,value:work*25,ariaLabel:'Tiến độ công việc hôm nay'});
+      profile.append(el('div',{className:'journey-profile-info'},el('div',{className:'journey-name'},name,save),
+        el('b',{textContent:'Cấp '+(1+Math.floor(xp/100))+' · '+xp+' XP'}),
+        el('span',{textContent:'Công việc hôm nay: '+work*25+'%'}),prog,
+        el('span',{textContent:'🪙 '+coins+' xu hành trình (điểm trò chơi)'})));
+      const card=(title,...children)=>el('section',{className:'journey-card'},el('h3',{textContent:title}),...children);
+      const tasks=VIEC.map(([id,title])=>{
+        const check=el('input',{type:'checkbox',checked:today.includes(id)});
+        check.onchange=async()=>{const wanted=check.checked;check.disabled=true;try{ve(await suaHT(x=>{const values=new Set(Array.isArray(x.days[ngay])?x.days[ngay]:[]);if(wanted)values.add(id);else values.delete(id);x.days={...x.days,[ngay]:[...values]};}));}catch(e){check.checked=!wanted;check.disabled=false;}};
+        return el('label',{className:'journey-task'},check,el('span',{textContent:title}),el('small',{textContent:'+10 xu'}));
+      });
+      const main=card('Nhiệm vụ chính',el('b',{textContent:a.visited.port?'✓ Đã đến công ty PIO':'⭐ Bắt đầu hành trình tại PIO'}),
+        el('p',{textContent:'Đi đến công ty để mở HT Sale và làm việc.'}),
+        el('button',{className:'chinh',textContent:'Đi đến PIO',onclick:()=>vaoKhu('port')}));
+      const workCard=card('Công việc hôm nay',el('small',{textContent:'Tự đánh dấu sau khi hoàn thành; chưa đồng bộ trạng thái từ HT Sale.'}),...tasks,
+        el('button',{textContent:'Mở HT Sale',onclick:()=>moKhu('ben-cang')}));
+      const explore=card('Khám phá thành phố',el('strong',{textContent:visited.length+' / '+ids.length+' khu đã ghé'}),
+        el('progress',{max:Math.max(1,ids.length),value:visited.length,ariaLabel:'Số khu đã khám phá'}),
+        el('div',{className:'journey-places'},...zoneList.map(z=>el('button',{textContent:(visited.includes(z.id)?'✓ ':z.icon+' ')+z.name,onclick:()=>vaoKhu(z.id)}))));
+      const ach=[['⚓','Bắt đầu hành trình',visited.length>=1],['🧭','Nhà thám hiểm',visited.length>=3],['🌎','Khám phá mọi khu',visited.length===ids.length&&ids.length>0],['🏆','Một ngày năng suất',Object.values(a.days).some(d=>Array.isArray(d)&&VIEC.every(([id])=>d.includes(id)))]];
+      const awards=card('Thành tựu',el('div',{className:'journey-awards'},...ach.map(([icon,txt,done])=>el('div',{className:done?'earned':'locked'},el('span',{textContent:icon}),el('b',{textContent:txt}),el('small',{textContent:done?'Đã đạt':'Chưa mở'})))));
+      const growth=card('Phát triển PIO trong game',el('div',{className:'journey-growth'},...['🏠','🏢','🏙️'].map((icon,i)=>el('div',{className:level>=i+1?'earned':'locked'},el('span',{textContent:icon}),el('b',{textContent:'Lv.'+(i+1)}),el('small',{textContent:[0,100,300][i]+' xu'})))),el('small',{textContent:'Cấp độ là tiến trình trò chơi, không phải doanh thu thật.'}));
+      const history=card('Nhật ký khám phá',...(visited.length?visited.sort((x,y)=>String(a.visited[y]).localeCompare(String(a.visited[x]))).map(id=>el('div',{className:'journey-event',textContent:zoneList.find(z=>z.id===id).icon+' '+zoneList.find(z=>z.id===id).name+' · '+a.visited[id].split('-').reverse().join('/')})):[el('p',{textContent:'Chưa có chuyến khám phá nào.'})]),
+        el('button',{textContent:'📔 Mở sổ nhật ký riêng',onclick:()=>moKhu('nhat-ky')}));
+      v.replaceChildren(profile,el('div',{className:'journey-grid'},main,workCard,explore,awards,growth,history));
+    };
+    try{await dayQueue;ve(await docHT());}catch(e){v.textContent='Chưa đọc được hành trình. Kiểm tra mạng rồi mở lại (không làm mất dữ liệu cũ).';}
   }
 
   // ---------- các nút tiện ích ----------
@@ -889,6 +1034,9 @@ const TT = (() => {
       $('n-dienthoai').onclick = moDienThoai;
       $('n-nhatky').onclick = () => moKhu('nhat-ky');
       $('n-giolam').onclick = moGioLam;
+      if($('n-world')){$('n-world').onclick=moBanDo;$('n-world').disabled=!WORLD;}
+      if($('n-journey'))$('n-journey').onclick=moHanhTrinh;
+      addEventListener('keydown',e=>{if(e.key.toLowerCase()==='m'&&!dangMo()&&!e.repeat&&WORLD)moBanDo();});
       $('n-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
       $('dong').onclick = () => $('hop').close();
       $('ngay').onclick=moLich;
@@ -896,6 +1044,7 @@ const TT = (() => {
       veDiem();
       const capNhatNgay=()=>{capNhatGio();capNhatCa();};
       capNhatNgay();
+      ghiChuyenDi(tenBD);
       setInterval(capNhatNgay,15000);
       addEventListener('focus',capNhatNgay);
       if(document.addEventListener)document.addEventListener('visibilitychange',()=>{

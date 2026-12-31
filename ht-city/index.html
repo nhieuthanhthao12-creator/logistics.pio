@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HT City</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏙️</text></svg>">
-<link rel="stylesheet" href="style.css?v=city-life-9">
+<link rel="stylesheet" href="style.css?v=city-journey-1">
 </head>
 <body>
 <main><div id="ban-do"></div></main>
@@ -27,6 +27,9 @@
     </div>
   </div>
 </header>
+<nav id="city-actions" aria-label="Thành phố">
+  <button id="n-journey" type="button"><span>📖</span> Hành trình</button>
+</nav>
 <nav id="nut" aria-label="Tiện ích">
   <button id="n-thoitiet">🌤️<small>Thời tiết</small></button>
   <button id="n-dienthoai">📱<small>Điện thoại</small></button>
@@ -50,7 +53,8 @@
 <script src="map-tro.js"></script>
 <script src="map-phong.js"></script>
 <script src="lich.js?v=2"></script>
-<script src="core.js?v=city-life-9"></script>
+<script src="city-sprites.js?v=1"></script>
+<script src="core.js?v=city-journey-1"></script>
 <script src="khu/nha.js"></script>
 <script src="khu/ben-cang.js"></script>
 <script src="khu/truong-hoc.js"></script>
@@ -61,3 +65,4 @@
 <script>TK.canDangNhap().then(TT.khoiDong)</script>
 </body>
 </html>
+
