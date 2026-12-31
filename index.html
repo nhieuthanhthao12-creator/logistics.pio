@@ -677,6 +677,56 @@ html:root:root:root:not([data-mau=sang]):not([data-mau=hong]) #view .bang tr.kh:
 @media(min-width:1100px){html #view[data-tab=bg]>.tgbox{top:16px}html #view[data-tab=bg]>.tgbox>summary,html #view>.card.noibo:not([open]){box-sizing:border-box;height:38px;display:flex;align-items:center}
 html[data-khung] #view>.card.noibo{right:64px!important}}
 }
+/* Bao gia: gon, thang hang */
+#pdf.tai{width:718px;box-sizing:border-box;margin:0!important;padding:8px!important;border:0;border-radius:0;box-shadow:none;background:#fff}
+#pdf.tai::after{display:none!important}
+@media screen{
+#view[data-tab=bg] label{gap:3px;margin:0}
+#view[data-tab=bg] .bgve{margin:0 0 6px;padding:6px 12px;font-size:13px}
+#view[data-tab=bg] .bgk{gap:8px 12px!important;padding:10px 14px 12px!important;margin:0 0 8px!important;position:relative}
+#view[data-tab=bg] :is(input:not([type=checkbox]),select){height:32px}
+#view[data-tab=bg] .nhomphi{gap:4px;margin:0;padding:4px 0}
+#view[data-tab=bg] .nhomdau{min-height:30px}
+#view[data-tab=bg] .nhomdau :is(button,select){height:30px}
+#view[data-tab=bg] .card.dong{padding:6px 10px;gap:6px 8px;border-radius:8px}
+#view[data-tab=bg] .card.dong>.lai,#view[data-tab=bg] .card.dong>label:has(>input[type=checkbox]),#view[data-tab=bg] .card.dong>button{height:32px}
+#view[data-tab=bg] .bgcuoi{flex-wrap:wrap;gap:8px}
+.pdfnut{flex-wrap:wrap}
+}
+@media screen and (min-width:1100px){
+#view[data-tab=bg] .bgk:not(.lohang):has(>.rong2){grid-template-columns:repeat(12,minmax(0,1fr))!important}
+#view[data-tab=bg] .bgk:not(.lohang):has(>.rong2)>label{grid-column:span 4}
+#view[data-tab=bg] .bgk:not(.lohang)>label.rong2{grid-column:span 6}
+#view[data-tab=bg] .bgk:not(.lohang)>label.rong2~label:nth-of-type(-n+3){grid-column:span 3}
+#view[data-tab=bg] .bgk.lohang{grid-template-columns:repeat(24,minmax(0,1fr))!important}
+#view[data-tab=bg] .bgk.lohang>label{grid-column:span 3}
+#view[data-tab=bg] .bgk.lohang>label:nth-of-type(5),#view[data-tab=bg] .bgk.lohang>label:nth-of-type(6){grid-column:span 6}
+#view[data-tab=bg] .bgk.lohang>label:nth-of-type(7),#view[data-tab=bg] .bgk.lohang>label:nth-of-type(8){grid-column:span 4}
+#view[data-tab=bg] .bgk.lohang>label:nth-of-type(10){grid-column:span 2}
+#view[data-tab=bg] .lohang>.socont{grid-column:span 2;gap:8px}
+#view[data-tab=bg] .lohang>.socont:has(>label+label){grid-column:span 4;grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}
+#view[data-tab=bg] .lohang:has(>.socont>label+label)>label:nth-of-type(7),#view[data-tab=bg] .lohang:has(>.socont>label+label)>label:nth-of-type(8){grid-column:span 3}
+#view[data-tab=bg] .lohang>.bgchon{order:1;grid-column:span 9;gap:6px 14px}
+#view[data-tab=bg] .lohang>.vunghang{order:2}
+#view[data-tab=bg] .lohang>.bgchon button{margin:0;font-size:13px;padding-left:10px;padding-right:10px}
+#view[data-tab=bg] .lohang>.bgchon>button:not(.themc){position:absolute;top:6px;right:14px;height:28px}
+html #view[data-tab=bg]>.tgbox{top:16px;margin:0}
+html #view[data-tab=bg]>.tgbox>summary b{margin-left:4px}
+html #view[data-tab=bg]>.tgbox>summary,html #view[data-tab=bg]>.card.noibo>summary{height:20px;line-height:20px;margin:0}
+html #view[data-tab=bg]>.tgbox>summary{height:36px;box-sizing:border-box;line-height:22px}
+html #view[data-tab=bg]>.card.noibo{margin:0;box-sizing:border-box;min-height:36px;padding:7px 12px}
+}
+/* dong phi: moi nhom dung chung cot de thang hang */
+@media screen and (min-width:800px){
+#view[data-tab=bg] .card.dong{grid-template-columns:repeat(6,minmax(0,1fr))}
+#view[data-tab=bg] .card.dong:not(.cohang)>.rong{grid-column:span 2}
+#view[data-tab=bg] .card.dong>label{white-space:nowrap}
+#view[data-tab=bg] .card.dong>.lai{white-space:nowrap}
+#view[data-tab=bg] .card.dong select{padding-left:3px;padding-right:0}
+}
+@media screen and (min-width:1280px){
+#view[data-tab=bg] .card.dong{grid-template-columns:minmax(0,.85fr) minmax(0,1.6fr) minmax(0,.85fr) minmax(0,.95fr) 68px minmax(0,.95fr) 68px 52px 80px 126px 32px}
+}
 </style></head><body><main>
 <h1><span class="logo">HT</span><span>HT Sale<small>Logistics CRM</small></span></h1>
 <nav id="nav"></nav>
@@ -1669,6 +1719,19 @@ function pio(pdf,rate,vd){
    el('div',{},p('Giá trên chưa bao gồm VAT.'),...(tg?[p('Tỷ giá: '+tg+(Q.tgTay?'':Q.tgNgay?' (Vietcombank Bán, '+day(Q.tgNgay)+')':'')),p('Số VND của cước vận chuyển là quy đổi tham khảo; thanh toán theo tỷ giá ngày xuất hoá đơn.')]:[]))),
   ...extra,el('h4',{textContent:'Ghi chú khách hàng'}),p(Q.note||'','note'));
 }
+// Tải thẳng file PDF về máy (không qua hộp thoại in). Thư viện chỉ tải khi bấm lần đầu.
+let H2P;
+const napH2P=()=>H2P||(H2P=new Promise((ok,loi)=>{const sc=el('script',{src:'https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js',integrity:'sha384-EaWTV/aVUkLz3tfwg3+5ycX7Q/d9ET9ruOKUgUuFIRUCfzHO1eo2J62a844iWPmY',crossOrigin:'anonymous'});
+ sc.onload=ok;sc.onerror=()=>{H2P=null;sc.remove();loi()};document.head.append(sc)}));
+async function luuPDF(pdf,nut){
+ const chu=nut.textContent,ten=['Bao gia',Q.so,Q.khach].filter(Boolean).join(' ').replace(/[^\p{L}\p{M}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim()+'.pdf';
+ nut.disabled=true;nut.textContent='Đang tạo PDF…';
+ try{await napH2P();
+  const ban=pdf.cloneNode(true);ban.className='card tai';
+  await html2pdf().set({margin:10,filename:ten,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:1100},jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:['css','legacy'],avoid:['tr','.ps','.bgtong','.bgtuyen','.bgtt','h4']}}).from(ban).save();
+  nut.textContent=chu}
+ catch(e){console.error(e);nut.textContent='Chưa lưu được, bấm thử lại'}
+ nut.disabled=false}
 const TG={};
 function layTG(ngay){
  const ban=a=>{const f=ma=>Math.round(Number(((a.Data||a.data||[]).find(x=>(x.currencyCode||x.CurrencyCode)===ma)||{}).sell)||0);return{usd:f('USD'),eur:f('EUR')}};
@@ -1843,14 +1906,16 @@ function quote(v){
   if(!Q.khach){$('st').textContent='Nhập tên khách trước khi lưu.';return}
   Q.ngay=Q.ngay||today();const {id=('q'+Date.now()),...o}=Q;save.disabled=true;
   if(await run(()=>col.doc(id).set(o))){Q.id=id;save.textContent='Đã lưu'}save.disabled=false}});
- const copy=el('button',{textContent:'Sao chép bản gửi khách',onclick:async()=>{try{await navigator.clipboard.writeText(pdf.innerText);copy.textContent='Đã sao chép'}catch(e){copy.textContent='Không sao chép được, hãy chụp màn hình'}}});
+ const copy=el('button',{textContent:'Sao chép',onclick:async()=>{try{await navigator.clipboard.writeText(pdf.innerText);copy.textContent='Đã sao chép'}catch(e){copy.textContent='Không sao chép được, hãy chụp màn hình'}}});
+ const nutLuu=()=>{const b=el('button',{type:'button',textContent:'⬇️ Lưu PDF',onclick:()=>luuPDF(pdf,b)});return b};
+ const nutIn=()=>el('button',{type:'button',textContent:'🖨️ In',onclick:()=>print()});
  const xem=b=>{pdf.classList.toggle('xem',b);thanh.hidden=!b;if(b)pdf.scrollTop=0;else removeEventListener('keydown',thoat)};
  const thoat=e=>{if(e.key==='Escape')xem(false)};
- const thanh=el('div',{className:'pdfnut',hidden:true},el('button',{className:'pri',textContent:'🖨️ In / Lưu PDF',onclick:()=>print()}),copy,el('button',{textContent:'✕ Đóng',onclick:()=>xem(false)}));
- const moPdf=el('button',{textContent:'📄 Xem file PDF',onclick:()=>{xem(true);addEventListener('keydown',thoat)}});
+ const thanh=el('div',{className:'pdfnut',hidden:true},nutLuu(),nutIn(),copy,el('button',{textContent:'✕ Đóng',onclick:()=>xem(false)}));
+ const moPdf=el('button',{textContent:'📄 Xem PDF',onclick:()=>{xem(true);addEventListener('keydown',thoat)}});
  nhomHop[0].lastChild.before(pick);
  v.append(the('Ghi chú khách hàng',el('textarea',{className:'tron',rows:3,value:Q.note||'',oninput:e=>{Q.note=e.target.value;calc()}})));
- v.append(sum,el('div',{className:'row bgcuoi'},save,moPdf),thanh);
+ v.append(sum,el('div',{className:'row bgcuoi'},save,moPdf,nutLuu(),nutIn()),thanh);
  v.prepend(pdf);
  function calc(){
   const R={USD:doc(Q.tg,'VND'),EUR:doc(Q.tge,'VND'),VND:1},warn=[],thieu=[];let ban=0,mua=0;
