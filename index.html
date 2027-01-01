@@ -767,6 +767,9 @@ html #view[data-tab=bg]>.card.noibo:not([open]){padding:0 8px!important;display:
 #pdf .bggom{padding:4px 6px 0;color:#163a70;font-size:11px}
 #pdf .bgtong{margin-top:12px;padding-top:10px;border-top-width:2px}
 #pdf .bgtong b{font-size:16px}#pdf .bgtong>div:last-child{font-size:10px}
+/* KPI: xem truoc file Word */
+#view .kpif{display:flex;flex-direction:column;gap:8px}#view .kpif h4{margin:8px 0 0}#view .kpixem td{padding:4px}#view .kpixem input{width:100%;min-width:52px;margin:0}
+#view .kpitep summary{margin:0}#view .kpitep td{vertical-align:top;white-space:pre-line}#view .kpitep p{white-space:pre-line;margin:6px 0}
 </style></head><body><main>
 <h1><span class="logo">HT</span><span>HT Sale<small>Logistics CRM</small></span></h1>
 <nav id="nav"></nav>
@@ -1586,6 +1589,87 @@ const duoi=el('div',{className:'hn2'});
  v.append(box);
 }
 let KPIK='thang',KPIT='';
+// Up kế hoạch bằng file Word: đọc chỉ tiêu, cho xem/sửa rồi mới lưu; nội dung file lưu lại để đọc trong Báo cáo.
+let MAM,KPIFILE=null;
+const napMam=()=>MAM||(MAM=new Promise((ok,loi)=>{const sc=el('script',{src:'https://cdn.jsdelivr.net/npm/mammoth@1.13.1/mammoth.browser.min.js',integrity:'sha384-bQoq4ieEm8Csj50AInBmWbAeEP4t5EXnDZS9LUXf3XyBh09kWLkOpaMb7BxarpIL',crossOrigin:'anonymous'});
+ sc.onload=ok;sc.onerror=()=>{MAM=null;sc.remove();loi(new Error('chưa tải được bộ đọc Word, thử lại'))};document.head.append(sc)}));
+const COT_KPI=[['lh','Liên hệ khách mới'],['kh','KH nhận báo giá'],['bg','Lượt báo giá'],['gap','Gặp khách'],['book','Booking'],['gp','GP (USD)']];
+const khoaKPI=t=>/gặp/.test(t)?'gap':/nhận báo giá/.test(t)?'kh':/(số|lượt) báo giá/.test(t)?'bg':/booking/.test(t)?'book':/lợi nhuận|\bgp\b/.test(t)?'gp':/liên hệ|tiếp cận/.test(t)?'lh':'';
+const soDau=t=>+((String(t||'').replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1').match(/\d+/)||[0])[0]);
+function khoiWord(html){
+ const d=new DOMParser().parseFromString(html,'text/html');d.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));
+ const chu=e=>e.textContent.normalize('NFC').trim(),kq=[];
+ for(const e of d.body.children){
+  if(e.tagName==='TABLE'){kq.push({k:'t',rows:[...e.rows].map(r=>({o:[...r.cells].map(c=>({t:([...c.querySelectorAll('p,li')].map(chu).filter(Boolean).join('\n')||chu(c)),n:c.colSpan}))}))})}
+  else if(e.tagName==='UL'||e.tagName==='OL')e.querySelectorAll('li').forEach(li=>{const t=[...li.childNodes].filter(n=>!/^(UL|OL)$/.test(n.nodeName)).map(n=>n.textContent).join('').normalize('NFC').trim();if(t)kq.push({k:'li',t})});
+  else{const t=chu(e);if(t)kq.push({k:/^H\d/.test(e.tagName)||(t.length<90&&e.querySelector('strong')?.textContent.trim()===e.textContent.trim())?'h':'p',t})}
+ }
+ return kq}
+const cacO=r=>r.o.flatMap(c=>Array.from({length:c.n},()=>c));
+function chiaTuan(th,M){
+ const [y,m]=th.split('-').map(Number),cuoi=new Date(Date.UTC(y,m,0)).getUTCDate(),ds=[];
+ for(let n=1;n<=cuoi;n++){const thu=new Date(Date.UTC(y,m-1,n)).getUTCDay();if(!ds.length||thu===1)ds.push({tu:n,den:n,lv:0});const w=ds[ds.length-1];w.den=n;if(thu>0&&thu<6)w.lv++}
+ if(ds.length>1&&ds[0].lv<3){const a=ds.shift();ds[0].tu=a.tu;ds[0].lv+=a.lv}
+ if(ds.length>1&&ds[ds.length-1].lv<3){const a=ds.pop();ds[ds.length-1].den=a.den;ds[ds.length-1].lv+=a.lv}
+ const tong=ds.reduce((n,w)=>n+w.lv,0);let don=0;
+ return ds.map(w=>{const a=don;don+=w.lv;const o={tu:th+'-'+String(w.tu).padStart(2,'0'),den:th+'-'+String(w.den).padStart(2,'0')};
+  for(const k of ['lh','kh','bg','gap'])o[k]=Math.round((M[k]||0)*don/tong)-Math.round((M[k]||0)*a/tong);return o})}
+function docKeHoach(khoi){
+ const dau=khoi.slice(0,6).flatMap(b=>b.t?[b.t]:[]).join('\n'),mt=dau.match(/kế hoạch[^\n]*?tháng\s*(\d{1,2})\s*\/\s*(\d{4})/i);
+ const thang={},quy={};const lay=th=>thang[th]||(thang[th]={});
+ const ym=(m,y)=>y+'-'+String(m).padStart(2,'0');
+ for(const b of khoi.filter(x=>x.k==='t')){
+  if(b.rows.length<2)continue;const h=cacO(b.rows[0]).map(c=>c.t.toLowerCase().replace(/\s+/g,' '));
+  const cotQ=h.map((t,i)=>{const m=t.match(/mục tiêu\s*(?:t|tháng )\s*(\d{1,2})\s*\/\s*(\d{4})/);return m&&{i,th:ym(m[1],m[2])}}).filter(Boolean);
+  let cotT=-1;
+  if(mt&&!cotQ.length&&/chỉ tiêu/.test(h[0])){cotT=h.findIndex(t=>/đề xuất/.test(t));if(cotT<0)cotT=h.findIndex((t,i)=>i&&!/thực tế/.test(t)&&new RegExp('(t|tháng )\\s*0?'+ +mt[1]+'(?!\\d)').test(t))}
+  for(const r of b.rows.slice(1)){
+   const o=cacO(r),k=khoaKPI((o[0]?.t||'').toLowerCase());
+   if(cotQ.length&&k)for(const c of cotQ){const x=o[c.i];if(!x||!/\d/.test(x.t))continue;
+    if(x.n>1){if(k==='book'||k==='gp'){lay(c.th);quy[c.th]={...quy[c.th],[k+'Q']:soDau(x.t)}}}else lay(c.th)[k]=soDau(x.t)}
+   if(cotT>0&&k&&o[cotT]&&/\d/.test(o[cotT].t))lay(ym(mt[1],mt[2]))[k]=soDau(o[cotT].t);
+  }
+ }
+ for(const b of khoi.filter(x=>x.k==='t'))for(const r of b.rows){
+  const m=mt&&(r.o[0]?.t||'').match(/^tuần\s*\d[\s\S]*?(\d{1,2})\s*[–-]\s*(\d{1,2})\s*\/\s*(\d{1,2})/i);if(!m||!r.o[1])continue;
+  const t=r.o[1].t.toLowerCase(),g=re=>+(t.match(re)||[0,0])[1],th=ym(mt[1],mt[2]);if(+m[3]!==+mt[1])continue;
+  const w={tu:th+'-'+m[1].padStart(2,'0'),den:th+'-'+m[2].padStart(2,'0'),lh:g(/(\d+)\s*lượt liên hệ/),kh:g(/(\d+)(?:\s*[-–]\s*\d+)?\s*kh nhận báo giá/),bg:g(/(\d+)\s*lượt báo giá/),gap:g(/(\d+)(?:\s*[-–]\s*\d+)?\s*buổi/)};
+  const M=lay(th);M.weeks=M.weeks||[];if(!M.weeks.some(x=>x.tu===w.tu))M.weeks.push(w);
+ }
+ return Object.keys(thang).sort().map(th=>{const M={th,...thang[th],...quy[th]};for(const [k] of COT_KPI)M[k]=M[k]||0;M.tuChia=!M.weeks;if(M.tuChia)M.weeks=chiaTuan(th,M);return M})}
+async function upWord(f){
+ try{$('st').textContent='Đang đọc file…';await napMam();
+  const {value}=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()},{convertImage:mammoth.images.imgElement(async()=>({src:''}))});
+  const khoi=khoiWord(value);if(!khoi.length){$('st').textContent='File trống, không đọc được.';return}
+  KPIFILE={tep:f.name.replace(/\.docx$/i,''),ten:(khoi.find(b=>b.t)?.t||f.name).slice(0,140),khoi,thang:docKeHoach(khoi)};$('st').textContent='';draw()}
+ catch(e){$('st').textContent='Không đọc được file: '+e.message}}
+function xemTruoc(v){
+ const F=KPIFILE,oSo=(o,k,sau)=>el('input',{type:'number',min:0,value:o[k],ariaLabel:k,oninput:e=>{o[k]=+e.target.value||0;if(sau)sau()}});
+ const bang=(dau,dong)=>el('div',{className:'bang'},el('table',{className:'kpixem'},el('tr',{},...dau.map(t=>el('th',{textContent:t}))),...dong));
+ const noi=[el('b',{textContent:'Xem trước: '+F.ten})];
+ if(!F.thang.length)noi.push(el('small',{textContent:'Không tìm thấy bảng chỉ tiêu trong file. Bấm Lưu thì chỉ lưu nội dung để đọc trong Báo cáo.'}));
+ for(const M of F.thang){
+  const dongTuan=()=>M.weeks.map((w,i)=>el('tr',{},el('td',{textContent:'Tuần '+(i+1)+' ('+w.tu.slice(8)+'–'+w.den.slice(8)+')'}),...['lh','kh','bg','gap'].map(k=>el('td',{},oSo(w,k,()=>M.tuChia=false)))));
+  const hop=el('div'),ve=()=>hop.replaceChildren(bang(['Tuần',...COT_KPI.slice(0,4).map(x=>x[1])],dongTuan()));ve();
+  const co=items.some(i=>i.id==='muc_'+M.th)||M.th==='2026-12';
+  noi.push(el('h4',{textContent:'Tháng '+M.th.slice(5)+'/'+M.th.slice(0,4)+(co?' (đã có chỉ tiêu, lưu sẽ thay số mới)':'')}),
+   bang(COT_KPI.map(x=>x[1]),[el('tr',{},...COT_KPI.map(([k])=>el('td',{},oSo(M,k,()=>{if(M.tuChia){M.weeks=chiaTuan(M.th,M);ve()}}))))]),
+   ...(M.bookQ||M.gpQ?[el('small',{textContent:'Chỉ tiêu chung cả quý: '+[M.bookQ&&M.bookQ+' booking',M.gpQ&&'GP '+M.gpQ+' USD'].filter(Boolean).join(', ')})]:[]),
+   el('details',{},el('summary',{textContent:M.tuChia?'Chia theo tuần (web tự chia đều theo ngày làm việc)':'Chia theo tuần (lấy từ file)'}),hop));
+ }
+ if(F.thang.length)noi.push(el('small',{textContent:'Số dạng khoảng (6–8) hoặc “300+” thì web lấy số đầu. Sửa trực tiếp trong ô nếu cần.'}));
+ const nut=el('button',{type:'button',className:'pri',textContent:'Lưu',onclick:async()=>{nut.disabled=true;
+  const rows=F.thang.map(({th,tuChia,...M})=>({id:'muc_'+th,data:{kind:'muc',...M}}));
+  rows.push({id:'baocao_'+ma(chuan(F.tep)),data:{kind:'baocao',ten:F.ten,tep:F.tep,ngay:today(),khoi:F.khoi}});
+  const th=F.thang[0]?.th;
+  if(await run(()=>luu(rows))){KPIFILE=null;if(th){KPIT=th;KPIK='thang'}else KPIK='bc';draw();$('st').textContent='Đã lưu.'}else nut.disabled=false}});
+ noi.push(el('div',{className:'row'},nut,el('button',{type:'button',textContent:'Hủy',onclick:()=>{KPIFILE=null;draw()}})));
+ v.append(el('div',{className:'card kpif'},...noi))}
+function fileDaUp(){
+ return list('baocao').sort((a,b)=>String(b.ngay).localeCompare(String(a.ngay))||a.ten.localeCompare(b.ten,'vi')).map(r=>{
+  const noi=(r.khoi||[]).map(b=>b.k==='t'?el('div',{className:'bang'},el('table',{},...b.rows.map(h=>el('tr',{},...h.o.map(c=>el('td',{textContent:c.t,colSpan:c.n})))))):el(b.k==='h'?'h4':'p',{textContent:(b.k==='li'?'• ':'')+b.t}));
+  const xoa=el('button',{type:'button',textContent:'Xóa file này',onclick:async()=>{if(xoa.textContent==='Xóa file này'){xoa.textContent='Bấm lần nữa để xóa';return}await run(()=>col.doc(r.id).delete())}});
+  return el('details',{className:'card kpitep'},el('summary',{textContent:'📄 '+r.tep+' · up '+day(r.ngay)}),...noi,xoa)})}
 const mucThang=th=>items.find(i=>i.id==='muc_'+th)||(th==='2026-12'?{kh:20,book:4,weeks:[['01','04',52,3,7,1],['07','11',65,4,10,2],['14','18',65,5,10,2],['21','25',65,4,9,1],['28','31',53,4,9,1]].map(([a,b,lh,kh,bg,gap])=>({tu:'2026-12-'+a,den:'2026-12-'+b,lh,kh,bg,gap}))}:null);
 function trangKPI(v){
  const t=today();KPIT=KPIT||t.slice(0,7);
@@ -1596,19 +1680,20 @@ function trangKPI(v){
  const dem=(tu,den)=>{const a=ev.filter(x=>x.ngay>=tu&&x.ngay<=den),u=(f,k)=>new Set(a.filter(f).map(k)).size;
   return[a.filter(x=>x.moi).length,u(x=>x.bg,x=>x.ten),u(x=>x.bg,x=>x.ten+x.ngay),u(x=>x.gap,x=>x.ten+x.ngay),a.filter(x=>x.chot).length]};
  const TEN_=['Liên hệ khách mới','KH nhận báo giá','Lượt báo giá','Gặp khách','Booking chốt'];
- const chiTieu=M=>{const g=k=>M.weeks.reduce((n,x)=>n+x[k],0);return[g('lh'),M.kh||g('kh'),g('bg'),g('gap'),M.book||0]};
- const the=(ten,so,muc)=>el('div',{className:'card'},el('b',{textContent:ten}),...TEN_.map((l,i)=>el('div',{className:'thanh muc'},el('span',{textContent:l}),el('progress',{max:muc[i]||1,value:Math.min(so[i],muc[i]||1)}),el('span',{textContent:so[i]+' / '+muc[i]+(muc[i]?' · '+Math.round(so[i]/muc[i]*100)+'%':'')}))));
+ const chiTieu=M=>{const g=k=>M[k]||M.weeks.reduce((n,x)=>n+x[k],0);return[g('lh'),g('kh'),g('bg'),g('gap'),M.book||0]};
+ const the=(ten,so,muc,M={})=>el('div',{className:'card'},el('b',{textContent:ten}),...TEN_.map((l,i)=>el('div',{className:'thanh muc'},el('span',{textContent:l}),el('progress',{max:muc[i]||1,value:Math.min(so[i],muc[i]||1)}),el('span',{textContent:i===4&&!muc[i]&&M.bookQ?so[i]+' (cả quý: '+M.bookQ+')':so[i]+' / '+muc[i]+(muc[i]?' · '+Math.round(so[i]/muc[i]*100)+'%':'')}))),...(M.gp||M.gpQ?[el('small',{textContent:'Chỉ tiêu GP: '+(M.gp?M.gp+' USD':M.gpQ+' USD (cả quý)')})]:[]));
  const nut=(k,ten)=>el('button',{type:'button',className:KPIK===k?'pri':'',textContent:ten,onclick:()=>{KPIK=k;draw()}});
  const chon=el('input',{type:'month',value:KPIT,onchange:()=>{if(chon.value){KPIT=chon.value;draw()}}});
- const file=el('input',{type:'file',accept:'.xlsx,.xls',hidden:true,onchange:async()=>{try{const wb=XLSX.read(await file.files[0].arrayBuffer());if(!wb.Sheets.KPI){$('st').textContent='File không có sheet (trang tính) tên KPI.';return}trongOGop(wb);await nhapTheoDoi(wb)}catch(e){$('st').textContent='Không đọc được file: '+e.message}}});
- v.append(el('div',{className:'kpidau'},el('div',{className:'nhanh'},nut('thang','Theo tháng'),nut('tuan','Theo tuần'),nut('quy','Theo quý'),nut('bc','📋 Báo cáo')),...(KPIK==='bc'?[]:[chon]),el('button',{type:'button',textContent:'📥 Up file KPI',onclick:()=>file.click()}),file));
+ const file=el('input',{type:'file',accept:'.xlsx,.xls,.docx',hidden:true,onchange:async()=>{if(/\.docx$/i.test(file.files[0]?.name||'')){await upWord(file.files[0]);file.value='';return}try{const wb=XLSX.read(await file.files[0].arrayBuffer());if(!wb.Sheets.KPI){$('st').textContent='File không có sheet (trang tính) tên KPI.';return}trongOGop(wb);await nhapTheoDoi(wb)}catch(e){$('st').textContent='Không đọc được file: '+e.message}}});
+ v.append(el('div',{className:'kpidau'},el('div',{className:'nhanh'},nut('thang','Theo tháng'),nut('tuan','Theo tuần'),nut('quy','Theo quý'),nut('bc','📋 Báo cáo')),...(KPIK==='bc'?[]:[chon]),el('button',{type:'button',textContent:'📥 Up file KPI (Excel / Word)',onclick:()=>file.click()}),file));
+ if(KPIFILE){xemTruoc(v);return}
  if(KPIK==='bc'){baoCao(v);return}
  const thieu=th=>el('div',{className:'card'},el('small',{textContent:'Chưa có chỉ tiêu tháng '+th.slice(5)+'/'+th.slice(0,4)+'. Bấm “Up file KPI” để nạp.'}));
  if(KPIK==='quy'){const co=dsQuy.filter(mucThang);if(!co.length){v.append(thieu(KPIT));return}
-  const cong=(a,b)=>a.map((n,i)=>n+b[i]),so=co.map(th=>dem(th+'-01',th+'-31')).reduce(cong),muc=co.map(th=>chiTieu(mucThang(th))).reduce(cong);
-  v.append(the('Quý '+quy+'/'+nam+' (tính các tháng đã có chỉ tiêu: '+co.map(th=>th.slice(5)).join(', ')+')',so,muc));return}
+  const cong=(a,b)=>a.map((n,i)=>n+b[i]),so=co.map(th=>dem(th+'-01',th+'-31')).reduce(cong),muc=co.map(th=>chiTieu(mucThang(th))).reduce(cong),Ms=co.map(mucThang),bookQ=Math.max(0,...Ms.map(M=>M.bookQ||0)),gpQ=Math.max(0,...Ms.map(M=>M.gpQ||0));if(bookQ)muc[4]=bookQ;
+  v.append(the('Quý '+quy+'/'+nam+' (tính các tháng đã có chỉ tiêu: '+co.map(th=>th.slice(5)).join(', ')+')',so,muc,{gpQ,gp:gpQ?0:Ms.reduce((n,M)=>n+(M.gp||0),0)}));return}
  const M=mucThang(KPIT);if(!M){v.append(thieu(KPIT));return}
- if(KPIK==='thang')v.append(the('Tháng '+KPIT.slice(5)+'/'+nam,dem(KPIT+'-01',KPIT+'-31'),chiTieu(M)));
+ if(KPIK==='thang')v.append(the('Tháng '+KPIT.slice(5)+'/'+nam,dem(KPIT+'-01',KPIT+'-31'),chiTieu(M),M));
  else M.weeks.forEach((w,i)=>{const so=dem(w.tu,w.den),muc=[w.lh,w.kh,w.bg,w.gap,M.book||0];so[4]=dem(KPIT+'-01',w.den)[4];v.append(the('Tuần '+(i+1)+' · '+day(w.tu).slice(0,5)+' - '+day(w.den).slice(0,5)+' (booking cộng dồn từ đầu tháng)',so,muc))});
 }
 let BCTU='',BCDEN='';
@@ -1624,7 +1709,7 @@ function baoCao(v){
  const ky=day(BCTU)+' - '+day(BCDEN),chu=['BÁO CÁO CÔNG VIỆC '+ky,...so.map(([a,b])=>'- '+a+': '+b)].join('\n');
  const chep=el('button',{type:'button',textContent:'📋 Chép vào email',onclick:async()=>{try{await navigator.clipboard.writeText(chu);chep.textContent='Đã chép ✓'}catch(e){chep.textContent='Không chép được'}}});
  const xuat=el('button',{type:'button',className:'pri',textContent:'⬇ Xuất Excel',onclick:()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Báo cáo',ky],...so]),'Tom tat');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Ngày','Khách','Nội dung'],...ds.map(x=>[day(x.ngay),x.ten,x.nd])]),'Chi tiet');XLSX.writeFile(wb,'Bao_cao_'+BCTU+'_'+BCDEN+'.xlsx')}});
- v.append(el('div',{className:'card bcloc'},oNgay('Từ ngày',BCTU,x=>BCTU=x),oNgay('Đến ngày',BCDEN,x=>BCDEN=x),nhanh('7 ngày',lui(6)),nhanh('30 ngày',lui(29)),nhanh('Tháng này',t.slice(0,7)+'-01'),nhanh('Quý này',t.slice(0,5)+String(Math.floor((+t.slice(5,7)-1)/3)*3+1).padStart(2,'0')+'-01'),chep,xuat),
+ v.append(...fileDaUp(),el('div',{className:'card bcloc'},oNgay('Từ ngày',BCTU,x=>BCTU=x),oNgay('Đến ngày',BCDEN,x=>BCDEN=x),nhanh('7 ngày',lui(6)),nhanh('30 ngày',lui(29)),nhanh('Tháng này',t.slice(0,7)+'-01'),nhanh('Quý này',t.slice(0,5)+String(Math.floor((+t.slice(5,7)-1)/3)*3+1).padStart(2,'0')+'-01'),chep,xuat),
   el('div',{className:'bcso'},...so.map(([a,b])=>el('div',{className:'card'},el('small',{textContent:a}),el('b',{textContent:b})))),
   el('div',{className:'bang'},el('table',{className:'bcbang'},el('tr',{},...['Ngày','Khách','Nội dung'].map(x=>el('th',{textContent:x}))),...ds.slice(0,300).map(x=>el('tr',{},...[day(x.ngay),x.ten,x.nd].map(y=>el('td',{textContent:y})))))),
   ...(ds.length>300?[el('small',{textContent:'Đang hiện 300 dòng đầu. Xuất Excel để xem đủ '+ds.length+' dòng.'})]:ds.length?[]:[el('small',{textContent:'Không có hoạt động trong khoảng này.'})]));
@@ -1638,13 +1723,13 @@ function mucTieu(v){
  list('bq').forEach(q=>{if(q.ngay)ev.push({ngay:q.ngay,ten:chuan(q.khach),bg:1})});
  const dem=(tu,den)=>{const a=ev.filter(x=>x.ngay>=tu&&x.ngay<=den),u=(f,k)=>new Set(a.filter(f).map(k)).size;
   return[a.filter(x=>x.moi).length,u(x=>x.bg,x=>x.ten),u(x=>x.bg,x=>x.ten+x.ngay),u(x=>x.gap,x=>x.ten+x.ngay),u(x=>x.rc,x=>x.ten+x.ngay)]};
- const tong=k=>M.weeks.reduce((n,x)=>n+x[k],0);
- const dong=(ten,n,m)=>el('div',{className:'thanh muc'},el('span',{textContent:ten}),el('progress',{max:m||1,value:n}),el('span',{textContent:n+' / '+m}));
+ const tong=k=>M[k]||M.weeks.reduce((n,x)=>n+x[k],0);
+ const dong=(ten,n,m)=>el('div',{className:'thanh muc'},el('span',{textContent:ten}),el('progress',{max:m||1,value:n}),el('span',{textContent:!m&&M.bookQ&&ten==='Booking chốt'?n+' (quý: '+M.bookQ+')':n+' / '+m}));
  const khoi=(ten,so,muc)=>el('div',{},el('b',{textContent:ten}),...['Liên hệ khách mới','KH nhận báo giá','Lượt báo giá','Gặp khách'].map((l,i)=>dong(l,so[i],muc[i])));
  const tuan=dem(w.tu,w.den),ca=dem(thang+'-01',thang+'-31'),chot=ev.filter(x=>x.chot&&x.ngay.startsWith(thang));
  const the=(cl,ten,so,muc,n)=>{const k=khoi(ten,so,muc);k.className='card rong2 '+cl;k.append(dong('Booking chốt',n,M.book));v.append(k)};
  the('kt','🎯 Tuần '+day(w.tu).slice(0,5)+' - '+day(w.den).slice(0,5),tuan,[w.lh,w.kh,w.bg,w.gap],chot.filter(x=>x.ngay>=w.tu&&x.ngay<=w.den).length);
- the('kth','📅 KPI Tháng '+thang.slice(5)+'/'+thang.slice(0,4),ca,[tong('lh'),M.kh||tong('kh'),tong('bg'),tong('gap')],chot.length);
+ the('kth','📅 KPI Tháng '+thang.slice(5)+'/'+thang.slice(0,4),ca,[tong('lh'),tong('kh'),tong('bg'),tong('gap')],chot.length);
 }
 const chuan=x=>String(x||'').normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
 const ma=x=>{let h=5381;for(const c of x)h=(h*33+c.charCodeAt(0))>>>0;return h.toString(36)};
