@@ -4,7 +4,7 @@ TT.dangKy({ id:'nha', ten:'Nhà', icon:'🏠', mau:'#e8694f', viTri:[150,150],
       'ben-cang':'HT Sale',
       'truong-hoc':'Lịch học · đang xây',
       'quan-tra':'Tiếng Trung · đang xây',
-      'quan-ca-phe':'Đang sửa sang',
+      'quan-ca-phe':'3 Phố',
       'nhat-ky':'Sổ riêng của bà',
       'vuon':'Mục tiêu · đang xây'
     };

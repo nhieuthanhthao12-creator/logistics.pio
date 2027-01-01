@@ -26,7 +26,7 @@ TT.dangKy({ id:'nhat-ky', ten:'Nhật ký', icon:'📔', mau:'#8b5a3c',
         el('summary', {}, el('span', { textContent:ngay }), el('small', { textContent:ds.length + ' trang · 🔒' })),
         ...ds.map(t => el('div', { className:'trang' }, el('small', { textContent:t.gio }), el('p', { textContent:t.chu }))))));
     };
-    const dang = el('button', { className:'chinh', textContent:'Cất vào sổ (+10 ⭐)', onclick:async () => {
+    const dang = el('button', { className:'chinh', textContent:'Viết vào sổ (+10 ⭐)', onclick:async () => {
       const chu = o.value.trim(); if (!chu) return;
       dang.disabled = true;
       try {

@@ -33,7 +33,7 @@ Hàm `ve` chạy lại mỗi lần mở khu.
 | khu/ben-cang.js | Công ty | Công việc sale log |
 | khu/truong-hoc.js | Trường học | Văn bằng 2 |
 | khu/quan-tra.js | Quán trà | Tiếng Trung |
-| khu/quan-ca-phe.js | Quán cà phê | Đang để dành cho tính năng khác |
+| khu/quan-ca-phe.js | Quán cà phê | 3 Phố (Hán Ngữ, Làm Giàu, The Mandarin): link trong danh sách PHO_CA_PHE |
 | khu/nhat-ky.js | Nhật ký | Sổ nhật ký riêng (dữ liệu ở khoá quan-ca-phe:bai) |
 | khu/vuon.js | Khu vườn | Mục tiêu |
 

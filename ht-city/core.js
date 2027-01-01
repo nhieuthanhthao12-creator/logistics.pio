@@ -20,8 +20,22 @@ const TT = (() => {
   const apiCho = k => ({
     doc: (ten, macDinh) => doc(k.id + ':' + ten, macDinh),
     luu: (ten, v) => luu(k.id + ':' + ten, v),
-    congDiem, el, moKhu
+    congDiem, el, moKhu, moWeb
   });
+
+  // mỗi trang một khung, chỉ tạo một lần: đóng rồi mở lại vẫn giữ nguyên trang đang xem
+  function moWeb(src, ten, ngoai) {
+    $('hop').close();
+    const hop = $('khung-web');
+    let f = [...hop.children].find(x => x.dataset.web === src);
+    if (!f) { f = el('iframe', { src, title:ten }); f.dataset.web = src; hop.append(f); }
+    [...hop.children].forEach(x => { x.hidden = x !== f; });
+    // trang ngoài có thể không cho nhúng, nên luôn có nút mở tab mới
+    $('web-ngoai').hidden = !ngoai;
+    if (ngoai) { $('web-ngoai').href = src; $('web-ngoai').textContent = ten + ' · mở tab mới ↗'; }
+    $('web').setAttribute('aria-label', ten);
+    $('web').showModal();
+  }
 
   async function moKhu(id) {
     const k = khu.find(x => x.id === id);
@@ -29,9 +43,7 @@ const TT = (() => {
     if (k.web) {
       if(id==='ben-cang') ghiChuyenDi('company');
       $('hop').close();
-      // khung web chỉ tạo một lần, đóng rồi mở lại vẫn giữ nguyên trang đang xem
-      if (!$('khung-web').firstChild) $('khung-web').append(el('iframe', { src:k.web, title:'HT Sale' }));
-      $('web').showModal(); return;
+      moWeb(k.web, 'HT Sale'); return;
     }
     $('hop').dataset.kieu = k.id;
     $('hop-ten').textContent = k.icon + ' ' + k.ten;

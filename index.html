@@ -770,6 +770,27 @@ html #view[data-tab=bg]>.card.noibo:not([open]){padding:0 8px!important;display:
 /* KPI: xem truoc file Word */
 #view .kpif{display:flex;flex-direction:column;gap:8px}#view .kpif h4{margin:8px 0 0}#view .kpixem td{padding:4px}#view .kpixem input{width:100%;min-width:52px;margin:0}
 #view .kpitep summary{margin:0}#view .kpitep td{vertical-align:top;white-space:pre-line}#view .kpitep p{white-space:pre-line;margin:6px 0}
+/* 1/1: KPI dang o, thanh nut ngang tieu de; bo loc khach 1 hang */
+#view .kpithe>b{display:block;margin-bottom:10px}
+#view .kpiluoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#view .kpio{--m:#ff8a3d;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-top:3px solid var(--m);border-radius:10px;padding:10px 12px;min-width:0}
+#view .kpio:nth-child(2){--m:#5aa9ff}#view .kpio:nth-child(3){--m:#22c3c9}#view .kpio:nth-child(4){--m:#fbbf24}#view .kpio:nth-child(5){--m:#4ade80}#view .kpio:nth-child(6){--m:#c084fc}
+#view .kpio>span{font-size:12px;color:var(--mute)}#view .kpio>div{display:flex;align-items:baseline;gap:5px}
+#view .kpio b{font-size:26px;line-height:1.1}#view .kpio small{font-size:14px;color:var(--mute)}
+#view .kpio progress{appearance:none;-webkit-appearance:none;width:100%;height:6px;border:0;border-radius:99px;overflow:hidden;background:color-mix(in srgb,var(--m) 18%,transparent)}
+#view .kpio progress::-webkit-progress-bar{background:color-mix(in srgb,var(--m) 18%,transparent)}
+#view .kpio progress::-webkit-progress-value{background:var(--m);border-radius:99px}#view .kpio progress::-moz-progress-bar{background:var(--m)}
+#view .kpio em{font-style:normal;font-size:11px;color:var(--mute);margin-top:auto}
+@media screen and (min-width:900px){
+#view[data-tab=kpi]:has(>.kpidau)::before{display:inline-block;vertical-align:middle;margin:0 16px 12px 0}
+#view[data-tab=kpi]>.kpidau{display:inline-flex;vertical-align:middle;margin:0 0 12px;gap:8px}
+#view .kpidau .nhanh{margin:0;gap:8px;flex-wrap:nowrap}
+#view .kpidau :is(button,input){height:34px;box-sizing:border-box;margin:0;padding:0 11px;font-size:13px;white-space:nowrap}
+#view .thanhtren{flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:8px 10px}
+#view .thanhtren>.nhanh{flex-wrap:nowrap;flex:none;gap:5px}
+#view .thanhtren>.nhacviec{padding-left:8px}
+#view .thanhtren button{padding:6px 8px;font-size:12px;white-space:nowrap;flex:none}
+}
 </style></head><body><main>
 <h1><span class="logo">HT</span><span>HT Sale<small>Logistics CRM</small></span></h1>
 <nav id="nav"></nav>
@@ -1681,7 +1702,11 @@ function trangKPI(v){
   return[a.filter(x=>x.moi).length,u(x=>x.bg,x=>x.ten),u(x=>x.bg,x=>x.ten+x.ngay),u(x=>x.gap,x=>x.ten+x.ngay),a.filter(x=>x.chot).length]};
  const TEN_=['Liên hệ khách mới','KH nhận báo giá','Lượt báo giá','Gặp khách','Booking chốt'];
  const chiTieu=M=>{const g=k=>M[k]||M.weeks.reduce((n,x)=>n+x[k],0);return[g('lh'),g('kh'),g('bg'),g('gap'),M.book||0]};
- const the=(ten,so,muc,M={})=>el('div',{className:'card'},el('b',{textContent:ten}),...TEN_.map((l,i)=>el('div',{className:'thanh muc'},el('span',{textContent:l}),el('progress',{max:muc[i]||1,value:Math.min(so[i],muc[i]||1)}),el('span',{textContent:i===4&&!muc[i]&&M.bookQ?so[i]+' (cả quý: '+M.bookQ+')':so[i]+' / '+muc[i]+(muc[i]?' · '+Math.round(so[i]/muc[i]*100)+'%':'')}))),...(M.gp||M.gpQ?[el('small',{textContent:'Chỉ tiêu GP: '+(M.gp?M.gp+' USD':M.gpQ+' USD (cả quý)')})]:[]));
+ const o_=(ten,so,muc,ghi,pt)=>el('div',{className:'kpio'},el('span',{textContent:ten}),el('div',{},el('b',{textContent:so}),el('small',{textContent:muc})),...(pt===null?[]:[el('progress',{max:100,value:Math.min(pt,100)})]),el('em',{textContent:ghi}));
+ const the=(ten,so,muc,M={})=>el('div',{className:'card kpithe'},el('b',{textContent:ten}),el('div',{className:'kpiluoi'},...TEN_.map((l,i)=>{
+   if(!muc[i])return o_(l,so[i],'',i===4&&M.bookQ?'Chỉ tiêu cả quý: '+M.bookQ:'Chưa đặt chỉ tiêu',null);
+   const pt=Math.round(so[i]/muc[i]*100);return o_(l,so[i],'/ '+muc[i],pt>=100?'✓ Đạt chỉ tiêu':pt+'% · còn '+(muc[i]-so[i]),pt)}),
+  ...(M.gp||M.gpQ?[o_('Chỉ tiêu GP',M.gp||M.gpQ,'USD',M.gp?'Trong kỳ này':'Tính chung cả quý',null)]:[])));
  const nut=(k,ten)=>el('button',{type:'button',className:KPIK===k?'pri':'',textContent:ten,onclick:()=>{KPIK=k;draw()}});
  const chon=el('input',{type:'month',value:KPIT,onchange:()=>{if(chon.value){KPIT=chon.value;draw()}}});
  const file=el('input',{type:'file',accept:'.xlsx,.xls,.docx',hidden:true,onchange:async()=>{if(/\.docx$/i.test(file.files[0]?.name||'')){await upWord(file.files[0]);file.value='';return}try{const wb=XLSX.read(await file.files[0].arrayBuffer());if(!wb.Sheets.KPI){$('st').textContent='File không có sheet (trang tính) tên KPI.';return}trongOGop(wb);await nhapTheoDoi(wb)}catch(e){$('st').textContent='Không đọc được file: '+e.message}}});
