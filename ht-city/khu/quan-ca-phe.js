@@ -7,7 +7,7 @@ const PHO_CA_PHE = [
 TT.dangKy({ id:'quan-ca-phe', ten:'Quán cà phê', icon:'☕', mau:'#b98247', viTri:[390,450],
   ve(vung, { el, moWeb }) {
     vung.append(el('div', { className:'khu-quan-ca-phe' }, ...PHO_CA_PHE.map(([icon, ten, url]) =>
-      el('button', { type:'button', onclick:() => moWeb(url, ten, true) },
+      el('button', { type:'button', onclick:() => moWeb(url, ten) },
         el('span', { textContent:icon }), el('b', { textContent:ten }), el('small', { textContent:new URL(url).hostname })))));
   }
 });

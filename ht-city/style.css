@@ -124,8 +124,7 @@ dialog#web{width:100vw;height:100vh;height:100dvh;max-width:100vw;max-height:100
 dialog#web[open]{display:flex;flex-direction:column}
 #khung-web{flex:1;min-height:0}
 #khung-web iframe{width:100%;height:100%;border:0;display:block}
-#khung-web iframe[hidden],#web-ngoai[hidden]{display:none}
-#web-ngoai{flex:none;padding:10px 60px 10px 14px;min-height:44px;box-sizing:border-box;background:#fffaf0;color:#2f5d62;font-weight:700;border-bottom:1px solid #dfc29a}
+#khung-web iframe[hidden]{display:none}
 .khu-quan-ca-phe{display:grid;gap:10px}
 .khu-quan-ca-phe button{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;text-align:left;padding:10px 14px}
 .khu-quan-ca-phe span{grid-row:1/3;font-size:24px}.khu-quan-ca-phe small{opacity:.7;overflow-wrap:anywhere}
